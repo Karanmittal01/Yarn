@@ -259,6 +259,12 @@ pick(P, "nationalconsumerhelpline")
 # (PSHVNE), which runs banks' card reward stores: its navy and blue mark from poshvine.com (no Play app).
 pick(P, "cashify")
 pick(W, "poshvine")
+# Finvu (FINVUU), the account aggregator banks use to share statements with consent: the blue "F" chevrons
+# from finvu.in (the Play icon adds a wordmark too small to read). Fold (FOLDMN), the money-tracking app that
+# reads accounts through an aggregator: its navy ring from the Play icon.
+pick(W, "finvu")
+TUNE["finvu"] = {"ops": [("crop", 0.2, 0.12, 0.8, 0.88)]}  # inside its white disc, so it sits on white
+pick(P, "fold")
 
 # Maximize (MAXMZE), gift cards and rewards: the white mark from its site icon on its green, not the
 # festive Play icon with string lights.

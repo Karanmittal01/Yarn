@@ -1472,6 +1472,12 @@ object SenderNames {
         Brand("CASHFY", "Cashify", Category.SHOPPING),
         Brand("PSHVNE", "Poshvine"),
         Brand("POSHVN", "Poshvine"),
+        Brand("FINVUU", "Finvu"),
+        Brand("FINVU", "Finvu"),
+        Brand("FOLDMN", "Fold"),
+        Brand("SSLSTP", "Shoppers Stop"),
+        Brand("TATLUX", "Tata CLiQ Luxury"),
+        Brand("AIRMCA", "Airtel", Category.UPDATES), // missed-call alerts
         Brand("COWIN", "CoWIN", Category.UPDATES),
         Brand("GOOGLE", "Google", Category.UPDATES),
         Brand("WHATSP", "WhatsApp", Category.UPDATES),

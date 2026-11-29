@@ -972,6 +972,8 @@ NEW += [
     ("National Consumer Helpline", "consumerhelpline.gov.in", ["NCHSMS"]),
     ("Cashify", "cashify.in", ["CASHIY", "CASHFY"]),
     ("Poshvine", "poshvine.com", ["PSHVNE", "POSHVN"]),
+    ("Finvu", "finvu.in", ["FINVUU", "FINVU"]),
+    ("Fold", "fold.money", ["FOLDMN"]),
 ]
 ALIASES += [
     ("UIDAI (Aadhaar)", ["ADHAAR"]),
@@ -979,5 +981,8 @@ ALIASES += [
     ("bigbasket", ["BIGBKT"]),
     ("SBI Card", ["MYSBIC"]),
     ("Parivahan", ["VAAHAN"]),
+    ("Shoppers Stop", ["SSLSTP"]),
+    ("Tata CLiQ Luxury", ["TATLUX"]),
+    ("Airtel", ["AIRMCA"]),
 ]
 
