@@ -36,7 +36,10 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.TextFields
+import app.yarn.ui.inbox.InboxViewModel.Companion.SPAM_TAB
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sms
 import androidx.compose.material3.FilledTonalButton
@@ -257,6 +260,16 @@ fun NotificationsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     }
 }
 
+/** For a row whose kinds don't agree, which of them ring (or, if none do, which are silent); null while they agree. */
+@Composable
+private fun mixedSummary(s: AppSettings, kinds: Collection<app.yarn.intelligence.CategoryGroup>): String? {
+    val modes = kinds.associateWith { s.notifyFor(it) }
+    if (modes.values.distinct().size < 2) return null
+    val ringing = kinds.filter { modes[it] == NotifyMode.SOUND }
+    val (text, which) = if (ringing.isNotEmpty()) R.string.notify_sound_for to ringing else R.string.notify_silent_for to kinds.filter { modes[it] == NotifyMode.SILENT }
+    return stringResource(text, which.map { stringResource(CategoryUi.kindLabel(it)) }.joinToString(", "))
+}
+
 internal fun androidx.compose.foundation.lazy.LazyListScope.notificationItems(
     s: AppSettings,
     update: ((AppSettings) -> AppSettings) -> Unit,
@@ -282,27 +295,50 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.notificationItems(
             if (s.sortingOn && !pro) {
                 ProLockedRow(stringResource(R.string.notify_each_tab), stringResource(R.string.pro_f_notify), Icons.Outlined.Notifications)
             } else if (s.sortingOn) {
-                // By kind of message, finer than the tabs: a bank alert can ring while other updates stay quiet.
-                // "All kinds" sets every one at once and shows a value only while they agree.
+                // One row per tab, as the inbox's tab row has them: the built-in tabs left on, then the user's
+                // own; a tab that's off has no row (it keeps its setting). Settings are kept by kind, so a
+                // tab sets the kinds it holds, less any the user's own tabs take; it shows "Mixed" while they
+                // differ (out of the box, bank alerts and trips ring while other updates stay quiet).
+                val mixed = stringResource(R.string.notify_mixed)
                 val kinds = app.yarn.intelligence.CategoryGroup.entries
-                val all = kinds.map { s.notifyFor(it) }.distinct().singleOrNull()
-                ChoiceRow<NotifyMode?>(stringResource(R.string.notify_all_tabs), modes, all, icon = Icons.Outlined.Notifications) { m ->
-                    if (m != null) update { it.copy(notifyTabs = kinds.associateWith { m }) }
+                val claimed = s.customTabs.mapNotNull { it.kind }.toSet()
+                val own = s.customTabs.filter { it.kind == null }
+                val all = (kinds.map { s.notifyFor(it) } + own.mapNotNull { it.notify }).distinct().singleOrNull()
+                ChoiceRow<NotifyMode?>(stringResource(R.string.notify_all_tabs), modes, all, icon = Icons.Outlined.Notifications, otherwise = mixed, summary = mixedSummary(s, kinds)) { m ->
+                    if (m != null) update { it.copy(notifyTabs = kinds.associateWith { m }, customTabs = it.customTabs.map { t -> if (t.kind == null) t.copy(notify = m) else t }) }
                 }
-                kinds.forEach { k ->
-                    ChoiceRow(stringResource(CategoryUi.kindLabel(k)), modes, s.notifyFor(k), icon = CategoryUi.kindIcon(k)) { m ->
-                        update { it.copy(notifyTabs = it.notifyTabs + (k to m)) }
+                InboxGroup.entries.filter { it.name !in s.hiddenTabs }.forEach { g ->
+                    val held = g.kinds - claimed
+                    if (held.isEmpty()) return@forEach
+                    val value = held.map { s.notifyFor(it) }.distinct().singleOrNull()
+                    ChoiceRow<NotifyMode?>(stringResource(g.label), modes, value, icon = CategoryUi.groupIcon(g), otherwise = mixed, summary = mixedSummary(s, held)) { m ->
+                        if (m != null) update { it.copy(notifyTabs = it.notifyTabs + held.associateWith { m }) }
+                    }
+                }
+                s.customTabs.forEach { t ->
+                    val kind = t.kind
+                    val icon = kind?.let(CategoryUi::kindIcon) ?: if (t.chats.isNotEmpty()) Icons.Outlined.Forum else Icons.Outlined.TextFields
+                    val value = if (kind != null) s.notifyFor(kind) else t.notify
+                    val followsOwn = if (value == null) stringResource(R.string.notify_as_own_tab) else null
+                    ChoiceRow<NotifyMode?>(t.name, modes, value, icon = icon, otherwise = mixed, summary = followsOwn) { m ->
+                        if (m != null) update {
+                            if (kind != null) it.copy(notifyTabs = it.notifyTabs + (kind to m))
+                            else it.copy(customTabs = it.customTabs.map { o -> if (o.id == t.id) o.copy(notify = m) else o })
+                        }
                     }
                 }
             }
-            // Spam is only filtered with Pro, so there's nothing to choose here on Yarn Free.
-            if (pro) SwitchRow(stringResource(R.string.suspected_spam), null, s.notifySpam) { v -> update { it.copy(notifySpam = v) } }
-            else ProLockedRow(stringResource(R.string.suspected_spam), stringResource(R.string.pro_f_spam))
+            // Spam is only filtered with Pro, so there's nothing to choose here on Yarn Free. With its tab
+            // off there's no row, like the other tabs.
+            if (pro && SPAM_TAB !in s.hiddenTabs) SwitchRow(stringResource(R.string.suspected_spam), null, s.notifySpam) { v -> update { it.copy(notifySpam = v) } }
+            else if (!pro) ProLockedRow(stringResource(R.string.suspected_spam), stringResource(R.string.pro_f_spam))
         }
     }
     item {
+        val someOff = s.sortingOn && s.hiddenTabs.isNotEmpty() && rememberPro()
         Text(
-            stringResource(if (s.sortingOn) R.string.notify_tabs_hint else R.string.notify_needs_sorting),
+            stringResource(if (s.sortingOn) R.string.notify_tabs_hint else R.string.notify_needs_sorting) +
+                (if (someOff) " " + stringResource(R.string.notify_tabs_off_hint) else ""),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 28.dp, vertical = 8.dp),
         )

@@ -10,8 +10,10 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.yarn.intelligence.Category
 import app.yarn.intelligence.CategoryGroup
 import app.yarn.intelligence.SpamSensitivity
+import app.yarn.intelligence.group
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -51,6 +53,31 @@ const val FREE_BIN_DAYS = 7
 /** How a message from tab [group] should notify. */
 fun AppSettings.notifyFor(group: CategoryGroup): NotifyMode = notifyTabs[group] ?: DEFAULT_NOTIFY.getValue(group)
 
+/**
+ * How a message notifies, by the tab it sits in: [tab] is the user's own tab holding it (see [holding]),
+ * null for its built-in tab, where [group] (its kind) decides. A tab of one kind shares that kind's
+ * setting; a tab of chats or words has its own, and until one is chosen its messages notify as they
+ * did before the tab was made.
+ */
+fun AppSettings.notifyFor(tab: CustomTab?, group: CategoryGroup): NotifyMode = when {
+    tab?.kind != null -> notifyFor(tab.kind)
+    tab != null -> tab.notify ?: notifyFor(group)
+    else -> notifyFor(group)
+}
+
+/**
+ * The user's own tab a received message sits in: the first, in row order, that wants it, as the inbox
+ * reads it ([app.yarn.data.repo.TabRules]); null when none does and it stays in its built-in tab.
+ * [category] is the chat's own when the user moved the chat as a whole.
+ */
+fun List<CustomTab>.holding(conversationId: Long, category: Category, body: String): CustomTab? = firstOrNull { t ->
+    when {
+        t.kind != null -> category.group == t.kind
+        t.chats.isNotEmpty() -> conversationId in t.chats
+        else -> t.words.map { it.trim() }.any { it.isNotEmpty() && body.contains(it, ignoreCase = true) }
+    }
+}
+
 /** Messages are filed into tabs only while both Smart features and Smart sorting are on. */
 val AppSettings.sortingOn: Boolean get() = aiEnabled && autoCategorize
 
@@ -64,6 +91,8 @@ data class CustomTab(
     val kind: CategoryGroup? = null,
     val chats: List<Long> = emptyList(),
     val words: List<String> = emptyList(),
+    /** How a tab of chats or words notifies; null: each message as in its built-in tab. A tab of one kind uses that kind's setting. */
+    val notify: NotifyMode? = null,
 ) {
     companion object {
         /** At most this many, so the tab row stays easy to scan. */
@@ -75,6 +104,7 @@ data class CustomTab(
                 .put("kind", t.kind?.name ?: "")
                 .put("chats", org.json.JSONArray(t.chats))
                 .put("words", org.json.JSONArray(t.words))
+                .put("notify", t.notify?.name ?: "")
         }).toString()
 
         fun fromJson(json: String?): List<CustomTab> = runCatching {
@@ -84,7 +114,8 @@ data class CustomTab(
                 val chats = o.optJSONArray("chats")?.let { c -> (0 until c.length()).map { c.getLong(it) } }.orEmpty()
                 val words = o.optJSONArray("words")?.let { w -> (0 until w.length()).map { w.getString(it) } }.orEmpty()
                 val kind = o.optString("kind").takeIf { it.isNotEmpty() }?.let { k -> runCatching { CategoryGroup.valueOf(k) }.getOrNull() }
-                CustomTab(o.getString("id"), o.getString("name"), kind, chats, words)
+                val notify = o.optString("notify").takeIf { it.isNotEmpty() }?.let { n -> runCatching { NotifyMode.valueOf(n) }.getOrNull() }
+                CustomTab(o.getString("id"), o.getString("name"), kind, chats, words, notify)
                     .takeIf { it.kind != null || it.chats.isNotEmpty() || it.words.isNotEmpty() }
             }
         }.getOrDefault(emptyList())

@@ -296,6 +296,15 @@ class UiSnapshotTest {
     @Test fun notificationsDark() = shot(true, "37_notifications_per_tab_dark") {
         app.yarn.ui.settings.SettingsScaffold("Notifications", {}) { notificationItems(myNotify, {}, {}) }
     }
+    // The user's own tabs get rows too, and a tab that's off (Offers here) has none.
+    @Test fun notificationsMyTabs() = shot(true, "102_notifications_my_tabs_dark") {
+        val tabs = listOf(
+            app.yarn.data.prefs.CustomTab("t1", "Bank & payments", kind = app.yarn.intelligence.CategoryGroup.TRANSACTIONS),
+            app.yarn.data.prefs.CustomTab("t2", "Family", chats = listOf(1, 2), notify = app.yarn.data.prefs.NotifyMode.SOUND),
+            app.yarn.data.prefs.CustomTab("t3", "Food", words = listOf("Zomato", "Swiggy")),
+        )
+        app.yarn.ui.settings.SettingsScaffold("Notifications", {}) { notificationItems(myNotify.copy(customTabs = tabs, hiddenTabs = setOf("OFFERS")), {}, {}) }
+    }
     @Test @Config(qualifiers = "hi-w411dp-h891dp-xxhdpi") fun notificationsHindi() = shot(false, "38_notifications_per_tab_hindi") {
         app.yarn.ui.settings.SettingsScaffold("सूचनाएं", {}) { notificationItems(myNotify, {}, {}) }
     }

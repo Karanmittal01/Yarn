@@ -30,6 +30,7 @@ import app.yarn.data.db.YarnDatabase
 import app.yarn.data.prefs.SettingsRepository
 import app.yarn.data.prefs.NotifyMode
 import app.yarn.data.prefs.DEFAULT_NOTIFY
+import app.yarn.data.prefs.holding
 import app.yarn.data.prefs.notifyFor
 import app.yarn.intelligence.Category
 import app.yarn.intelligence.group
@@ -161,7 +162,10 @@ class Notifier(
             conversation.spam || group == null -> if (s.notifySpam) CH_SPAM else return
             !s.sortingOn -> CH_MESSAGES
             // Choosing per tab is Pro; Yarn Free keeps the calm defaults (offers off, updates quiet).
-            else -> when (if (pro()) s.notifyFor(group) else DEFAULT_NOTIFY.getValue(group)) {
+            // With Pro, the message notifies as the tab it sits in does: one of the user's own if one
+            // takes it (as the inbox files it), else its built-in tab. A chat moved as a whole counts as
+            // its new tab.
+            else -> when (if (pro()) tabMode(s, conversation, conversationId, category, latest.body) else DEFAULT_NOTIFY.getValue(group)) {
                 NotifyMode.OFF -> return
                 NotifyMode.SILENT -> CH_QUIET
                 NotifyMode.SOUND -> if (category == Category.OTP) CH_OTP else CH_MESSAGES
@@ -256,6 +260,12 @@ class Notifier(
             )
         }
         post(conversationId.toInt(), builder.build())
+    }
+
+    private fun tabMode(s: app.yarn.data.prefs.AppSettings, conversation: ConversationEntity, conversationId: Long, category: Category, body: String): NotifyMode {
+        val filed = (if (conversation.categoryLocked) Category.fromName(conversation.category) else null) ?: category
+        val group = filed.group ?: category.group ?: app.yarn.intelligence.CategoryGroup.PERSONAL
+        return s.notifyFor(s.customTabs.holding(conversationId, filed, body), group)
     }
 
     private fun ensureShortcut(conversation: ConversationEntity, person: Person?): String {

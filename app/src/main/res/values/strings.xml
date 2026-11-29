@@ -914,7 +914,7 @@
     <string name="logo_already_requested">You\'ve already asked for this logo. It comes in an update.</string>
     <string name="logo_request_limit">That\'s enough requests for today. Try again tomorrow.</string>
     <string name="logo_request_failed">Couldn\'t send the request. Check your SIM and try again.</string>
-    <string name="notify_each_tab">Notifications for each kind of message</string>
+    <string name="notify_each_tab">Notifications for each tab</string>
     <string name="accent_colour">Accent colour</string>
     <string name="chat_wallpaper">Chat wallpaper</string>
     <string name="accent_yarn">Yarn blue</string>
@@ -986,4 +986,9 @@
     <string name="hide_tab_title">Hide the “%1$s” tab?</string>
     <string name="hide_tab_text">Its messages stay in All. Turn it back on from + at the end of the tabs.</string>
     <string name="hide_tab">Hide</string>
+    <string name="notify_mixed">Mixed</string>
+    <string name="notify_tabs_off_hint">Tabs you\'ve turned off keep their last setting.</string>
+    <string name="notify_sound_for">Sound for %1$s</string>
+    <string name="notify_silent_for">Silent for %1$s</string>
+    <string name="notify_as_own_tab">Each message as in its own tab</string>
 </resources>

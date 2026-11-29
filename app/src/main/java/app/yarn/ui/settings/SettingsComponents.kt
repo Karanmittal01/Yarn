@@ -221,11 +221,17 @@ fun ClickRow(title: String, summary: String? = null, icon: ImageVector? = null, 
 fun InfoRow(title: String, summary: String? = null) = SettingsRow(title, summary = summary)
 
 @Composable
-fun <T> ChoiceRow(title: String, options: List<Pair<T, String>>, selected: T, icon: ImageVector? = null, tint: Color = MaterialTheme.colorScheme.primary, onSelect: (T) -> Unit) {
+fun <T> ChoiceRow(
+    title: String, options: List<Pair<T, String>>, selected: T, icon: ImageVector? = null, tint: Color = MaterialTheme.colorScheme.primary,
+    /** Shown when [selected] is none of [options] (e.g. "Mixed"). */
+    otherwise: String? = null,
+    summary: String? = null,
+    onSelect: (T) -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     SettingsRow(
-        title, Modifier.clickable { open = true }, icon = icon, tint = tint,
-        trailing = { options.firstOrNull { it.first == selected }?.second?.let { ValueText(it.substringBefore(" —")) } },
+        title, Modifier.clickable { open = true }, summary = summary, icon = icon, tint = tint,
+        trailing = { (options.firstOrNull { it.first == selected }?.second?.substringBefore(" —") ?: otherwise)?.let { ValueText(it) } },
     )
     if (open) {
         AlertDialog(

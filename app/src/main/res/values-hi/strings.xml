@@ -912,7 +912,7 @@
     <string name="logo_already_requested">आप यह लोगो पहले ही मांग चुके हैं। यह किसी अपडेट में आएगा।</string>
     <string name="logo_request_limit">आज के लिए काफ़ी अनुरोध हो गए। कल फिर कोशिश करें।</string>
     <string name="logo_request_failed">अनुरोध नहीं भेजा जा सका। अपनी SIM जांचें और फिर कोशिश करें।</string>
-    <string name="notify_each_tab">हर तरह के मैसेज की सूचनाएं</string>
+    <string name="notify_each_tab">हर टैब की सूचनाएं</string>
     <string name="accent_colour">एक्सेंट रंग</string>
     <string name="chat_wallpaper">चैट वॉलपेपर</string>
     <string name="accent_yarn">Yarn नीला</string>
@@ -984,4 +984,9 @@
     <string name="hide_tab_title">“%1$s” टैब छिपाएं?</string>
     <string name="hide_tab_text">इसके मैसेज \'सभी\' में रहेंगे। टैब के आख़िर में + से इसे फिर चालू करें।</string>
     <string name="hide_tab">छिपाएं</string>
+    <string name="notify_mixed">अलग-अलग</string>
+    <string name="notify_tabs_off_hint">बंद किए गए टैब अपनी पिछली सेटिंग रखते हैं।</string>
+    <string name="notify_sound_for">%1$s के लिए आवाज़</string>
+    <string name="notify_silent_for">%1$s के लिए साइलेंट</string>
+    <string name="notify_as_own_tab">हर मैसेज अपने टैब की तरह</string>
 </resources>
