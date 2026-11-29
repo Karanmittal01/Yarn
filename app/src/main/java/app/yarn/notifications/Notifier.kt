@@ -46,6 +46,18 @@ class Notifier(
     private val pro: () -> Boolean = { true },
 ) {
     private val nm = NotificationManagerCompat.from(context)
+    private val dismissals = context.getSharedPreferences("notification_dismissals", Context.MODE_PRIVATE)
+
+    /** The user swiped [conversationId]'s notification away while it showed messages up to [upToId]. */
+    fun dismissed(conversationId: Long, upToId: Long) {
+        if (upToId <= 0) return
+        dismissals.edit().putString(conversationId.toString(), Dismissal(upToId, System.currentTimeMillis()).encode()).apply()
+    }
+
+    /** The chat was read or deleted: a past swipe no longer matters. */
+    fun clearDismissal(conversationId: Long) {
+        if (dismissals.contains(conversationId.toString())) dismissals.edit().remove(conversationId.toString()).apply()
+    }
 
     fun createChannels() {
         val manager = context.getSystemService(NotificationManager::class.java)
@@ -126,11 +138,17 @@ class Notifier(
             .build()
     }
 
-    /** Posts or refreshes the notification for a conversation with all its unread messages. */
+    /**
+     * Posts or refreshes the notification for a conversation with its unread messages: those that came
+     * after the user last swiped its notification away (what they swiped away doesn't come back).
+     */
     suspend fun notifyConversation(conversationId: Long, alert: Boolean = true) {
         if (!canPost()) return
         val conversation = db.conversations().get(conversationId) ?: return
-        val unread = db.messages().unread(conversationId).takeLast(8)
+        val allUnread = db.messages().unread(conversationId)
+        if (allUnread.isEmpty()) { clearDismissal(conversationId); cancel(conversationId); return }
+        val swiped = Dismissal.decode(dismissals.getString(conversationId.toString(), null))
+        val unread = (swiped?.newer(allUnread) ?: allUnread).takeLast(8)
         if (unread.isEmpty()) { cancel(conversationId); return }
         val s = settings.current()
         if (conversation.muted || conversation.blocked) return
@@ -187,7 +205,11 @@ class Notifier(
                     .setContentText(context.getString(R.string.n_unread, unread.size))
                     .build(),
             )
-            .setDeleteIntent(actionIntent(NotificationActionReceiver.ACTION_DISMISSED, conversationId))
+            .setDeleteIntent(
+                actionIntent(NotificationActionReceiver.ACTION_DISMISSED, conversationId, {
+                    putExtra(NotificationActionReceiver.EXTRA_MESSAGE_ID, allUnread.maxOf { it.id })
+                }),
+            )
         // Dual SIM: say which SIM the message (or code) arrived on, e.g. "SIM 2 · Airtel".
         if (sims.isMultiSim) sims.current().firstOrNull { it.subId == latest.subId }?.let { builder.setSubText(app.yarn.ui.common.simLabel(context, it)) }
 
@@ -259,7 +281,7 @@ class Notifier(
     /** Removes a deleted chat's shortcut (launcher long-press, share sheet) and its notification. */
     fun forget(conversationIds: Collection<Long>) {
         if (conversationIds.isEmpty()) return
-        conversationIds.forEach { cancel(it) }
+        conversationIds.forEach { cancel(it); clearDismissal(it) }
         runCatching { ShortcutManagerCompat.removeLongLivedShortcuts(context, conversationIds.map { "conversation_$it" }) }
     }
 

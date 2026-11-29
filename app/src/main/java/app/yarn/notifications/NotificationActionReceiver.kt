@@ -61,7 +61,10 @@ class NotificationActionReceiver : BroadcastReceiver() {
                 val id = intent.getLongExtra(EXTRA_MESSAGE_ID, -1)
                 async(context) { incoming.download(id) }
             }
-            ACTION_DISMISSED -> Unit
+            ACTION_DISMISSED -> {
+                val upTo = intent.getLongExtra(EXTRA_MESSAGE_ID, -1)
+                async(context) { notifier.dismissed(conversationId, upTo) }
+            }
         }
     }
 

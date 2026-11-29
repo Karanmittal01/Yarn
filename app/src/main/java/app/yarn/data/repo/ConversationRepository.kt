@@ -294,7 +294,7 @@ class ConversationRepository(
         val mms = db.messages().unreadProviderIds(conversationIds, MessageKind.MMS)
         db.messages().markRead(conversationIds)
         providerLock.withLock { store.markRead(sms, mms) }
-        conversationIds.forEach { db.conversations().refresh(it); notifier.cancel(it) }
+        conversationIds.forEach { db.conversations().refresh(it); notifier.cancel(it); notifier.clearDismissal(it) }
     }
 
     suspend fun markUnread(conversationIds: Collection<Long>) {
