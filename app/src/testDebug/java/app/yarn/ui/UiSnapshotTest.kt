@@ -574,6 +574,25 @@ class UiSnapshotTest {
     @Test fun accountSheetDark() = shot(true, "47_account_sheet_dark") {
         androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) { app.yarn.ui.inbox.AccountSheetContent(karan, listOf(jio, airtel), true, app.yarn.data.prefs.AppSettings(otpAutoDeleteMinutes = 240), {}, {}, {}, {}, {}) }
     }
+    // The whole menu, with a line under each setting saying what's inside.
+    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun accountSheetHintsDark() = shot(true, "103_account_sheet_hints_dark") {
+        androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) {
+            app.yarn.ui.inbox.AccountSheetContent(karan, listOf(airtel, jio), true, app.yarn.data.prefs.AppSettings(otpAutoDeleteMinutes = 240), {}, {}, {}, {}, {}, plan = app.yarn.billing.Access.Pro(lifetime = true))
+        }
+    }
+    @androidx.compose.runtime.Composable private fun SearchMock(query: String) {
+        androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 24.dp)) {
+                val card = app.yarn.ui.settings.settingsCardColor()
+                app.yarn.ui.inbox.SettingsSearchField(query, {}, {}, card)
+                app.yarn.ui.inbox.SettingsSearchResults(query, card) {}
+            }
+        }
+    }
+    @Test fun settingsSearchLock() = shot(true, "104_settings_search_lock_dark") { SearchMock("lock") }
+    @Test fun settingsSearchDarkMode() = shot(false, "105_settings_search_dark_mode_light") { SearchMock("dark mode") }
+    @Test fun settingsSearchEmpty() = shot(true, "106_settings_search_empty_dark") { SearchMock("") }
+    @Test @Config(qualifiers = "hi-w411dp-h891dp-xxhdpi") fun settingsSearchHindi() = shot(false, "107_settings_search_hindi") { SearchMock("बैकअप") }
     @Test fun accountSheetLight() = shot(false, "48_account_sheet_light") {
         androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) { app.yarn.ui.inbox.AccountSheetContent(null, listOf(jio), true, app.yarn.data.prefs.AppSettings(), {}, {}, {}, {}, {}) }
     }

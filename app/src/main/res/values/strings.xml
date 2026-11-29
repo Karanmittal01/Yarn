@@ -991,4 +991,18 @@
     <string name="notify_sound_for">Sound for %1$s</string>
     <string name="notify_silent_for">Silent for %1$s</string>
     <string name="notify_as_own_tab">Each message as in its own tab</string>
+    <string name="search_settings">Search settings</string>
+    <string name="settings_search_try">Try “dark mode”, “app lock” or “backup”</string>
+    <string name="settings_no_match">Nothing matches “%1$s”</string>
+    <string name="search_folder">Folder</string>
+    <string name="hint_appearance">Theme, colours, wallpaper, text size</string>
+    <string name="hint_notifications">Previews, and how each tab alerts you</string>
+    <string name="hint_messaging">Undo send, delivery reports, MMS, SIMs</string>
+    <string name="hint_smart">Sorting, smart replies, translation</string>
+    <string name="hint_privacy">App lock, screenshot blocking</string>
+    <string name="hint_cleanup">Old codes, offers, recycle bin</string>
+    <string name="hint_blocked">Numbers and words you’ve blocked</string>
+    <string name="hint_backup">Google Drive backup and restore</string>
+    <string name="hint_help">Report a problem or share an idea</string>
+    <string name="hint_about">Version and privacy</string>
 </resources>

@@ -989,4 +989,18 @@
     <string name="notify_sound_for">%1$s के लिए आवाज़</string>
     <string name="notify_silent_for">%1$s के लिए साइलेंट</string>
     <string name="notify_as_own_tab">हर मैसेज अपने टैब की तरह</string>
+    <string name="search_settings">सेटिंग खोजें</string>
+    <string name="settings_search_try">जैसे “थीम”, “ऐप लॉक” या “बैकअप”</string>
+    <string name="settings_no_match">“%1$s” से कुछ नहीं मिला</string>
+    <string name="search_folder">फ़ोल्डर</string>
+    <string name="hint_appearance">थीम, रंग, वॉलपेपर, टेक्स्ट साइज़</string>
+    <string name="hint_notifications">झलक, और हर टैब आपको कैसे बताए</string>
+    <string name="hint_messaging">भेजना वापस लें, डिलीवरी रिपोर्ट, MMS, SIM</string>
+    <string name="hint_smart">छंटाई, स्मार्ट जवाब, अनुवाद</string>
+    <string name="hint_privacy">ऐप लॉक, स्क्रीनशॉट पर रोक</string>
+    <string name="hint_cleanup">पुराने कोड, ऑफ़र, रीसायकल बिन</string>
+    <string name="hint_blocked">आपके ब्लॉक किए नंबर और शब्द</string>
+    <string name="hint_backup">Google Drive पर बैकअप और रीस्टोर</string>
+    <string name="hint_help">समस्या बताएं या सुझाव दें</string>
+    <string name="hint_about">वर्ज़न और प्राइवेसी</string>
 </resources>

@@ -47,6 +47,7 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.DoneAll
 import androidx.compose.material.icons.outlined.GppMaybe
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
@@ -168,6 +169,11 @@ fun AccountSheetContent(
 ) {
     val card = app.yarn.ui.settings.settingsCardColor()
     val name = me?.name?.takeIf { it.isNotBlank() }
+    // Searching settings: the search box takes the top row and its results replace the menu. Kept across
+    // a visit to a result's page, so Back returns to the same results.
+    var searching by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    var query by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    androidx.activity.compose.BackHandler(enabled = searching) { searching = false; query = "" }
     Column(
         Modifier
             .fillMaxSize()
@@ -176,7 +182,13 @@ fun AccountSheetContent(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
     ) {
+        if (searching) {
+            SettingsSearchField(query, { query = it }, onClose = { searching = false; query = "" }, color = card)
+            SettingsSearchResults(query, card) { target -> if (target != null) onNavigate(target) else onFeedback() }
+            return@Column
+        }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            IconButton(onClick = { searching = true }) { Icon(Icons.Outlined.Search, stringResource(R.string.search_settings), Modifier.size(23.dp)) }
             IconButton(onClick = onFeedback) { Icon(Icons.Outlined.Feedback, stringResource(R.string.feedback_title), Modifier.size(22.dp)) }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(24.dp)) }
         }
@@ -236,22 +248,24 @@ fun AccountSheetContent(
         Spacer(Modifier.height(8.dp))
         // Settings live right here; each row opens its own page.
         fun open(page: SettingsPage) = onNavigate(InboxDestination.Setting(page))
+        // Each with a line saying what's inside.
         SheetGroup(card) {
-            SheetItem(Icons.Outlined.Palette, stringResource(R.string.appearance), value = app.yarn.ui.settings.themeLabel(settings.theme)) { open(SettingsPage.APPEARANCE) }
-            SheetItem(Icons.Outlined.Notifications, stringResource(R.string.notifications)) { open(SettingsPage.NOTIFICATIONS) }
-            SheetItem(Icons.Outlined.Sms, stringResource(R.string.messaging)) { open(SettingsPage.MESSAGING) }
-            SheetItem(Icons.Outlined.AutoAwesome, stringResource(R.string.smart_features), value = stringResource(if (settings.aiEnabled) R.string.on else R.string.off)) { open(SettingsPage.AI) }
-            SheetItem(Icons.Outlined.Lock, stringResource(R.string.privacy_security)) { open(SettingsPage.PRIVACY) }
+            SheetItem(Icons.Outlined.Palette, stringResource(R.string.appearance), value = app.yarn.ui.settings.themeLabel(settings.theme), hint = stringResource(R.string.hint_appearance)) { open(SettingsPage.APPEARANCE) }
+            SheetItem(Icons.Outlined.Notifications, stringResource(R.string.notifications), hint = stringResource(R.string.hint_notifications)) { open(SettingsPage.NOTIFICATIONS) }
+            SheetItem(Icons.Outlined.Sms, stringResource(R.string.messaging), hint = stringResource(R.string.hint_messaging)) { open(SettingsPage.MESSAGING) }
+            SheetItem(Icons.Outlined.AutoAwesome, stringResource(R.string.smart_features), value = stringResource(if (settings.aiEnabled) R.string.on else R.string.off), hint = stringResource(R.string.hint_smart)) { open(SettingsPage.AI) }
+            SheetItem(Icons.Outlined.Lock, stringResource(R.string.privacy_security), hint = stringResource(R.string.hint_privacy)) { open(SettingsPage.PRIVACY) }
             SheetItem(
                 Icons.Outlined.CleaningServices, stringResource(R.string.clean_up),
                 value = if (app.yarn.data.repo.Cleaner.isAutoCleanOn(settings) && app.yarn.ui.settings.rememberPro()) stringResource(R.string.auto) else null,
+                hint = stringResource(R.string.hint_cleanup),
             ) { open(SettingsPage.CLEANUP) }
         }
         Spacer(Modifier.height(8.dp))
         SheetGroup(card) {
-            SheetItem(Icons.Outlined.Backup, stringResource(R.string.backup_restore)) { open(SettingsPage.BACKUP) }
-            SheetItem(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.help_feedback), onClick = onFeedback)
-            SheetItem(Icons.Outlined.Info, stringResource(R.string.about), value = app.yarn.BuildConfig.VERSION_NAME) { open(SettingsPage.ABOUT) }
+            SheetItem(Icons.Outlined.Backup, stringResource(R.string.backup_restore), hint = stringResource(R.string.hint_backup)) { open(SettingsPage.BACKUP) }
+            SheetItem(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.help_feedback), hint = stringResource(R.string.hint_help), onClick = onFeedback)
+            SheetItem(Icons.Outlined.Info, stringResource(R.string.about), value = app.yarn.BuildConfig.VERSION_NAME, hint = stringResource(R.string.hint_about)) { open(SettingsPage.ABOUT) }
         }
         Text(
             stringResource(R.string.private_on_phone),
@@ -270,16 +284,26 @@ private fun SheetGroup(color: Color, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun SheetItem(icon: ImageVector, title: String, enabled: Boolean = true, value: String? = null, onClick: () -> Unit) {
+private fun SheetItem(icon: ImageVector, title: String, enabled: Boolean = true, value: String? = null, hint: String? = null, onClick: () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.38f)
     Row(
-        // Menu-like rows: about 46dp, still an easy tap.
-        Modifier.fillMaxWidth().heightIn(min = 46.dp).clickable(enabled = enabled, onClick = onClick).padding(start = 18.dp, end = 18.dp, top = 10.dp, bottom = 10.dp),
+        // Menu-like rows: about 46dp (a little more with a hint), still an easy tap.
+        Modifier.fillMaxWidth().heightIn(min = 46.dp).clickable(enabled = enabled, onClick = onClick)
+            .padding(start = 18.dp, end = 18.dp, top = if (hint != null) 8.dp else 10.dp, bottom = if (hint != null) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, Modifier.size(20.dp), tint = ink)
         Spacer(Modifier.width(16.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 20.sp), color = ink, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        value?.let { Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 20.sp), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // What's inside, in one light line.
+            hint?.let {
+                Text(
+                    it, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 15.sp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        value?.let { Spacer(Modifier.width(8.dp)); Text(it, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
     }
 }

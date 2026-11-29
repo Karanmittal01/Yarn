@@ -155,25 +155,25 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.settingsHubItems(
     item { Spacer(Modifier.height(10.dp)) }
     item {
         SettingsGroup {
-            NavRow(Icons.Outlined.Palette, stringResource(R.string.appearance), themeLabel(s.theme), Color(0xFF7C5CFF)) { onOpen(SettingsPage.APPEARANCE) }
-            NavRow(Icons.Outlined.Notifications, stringResource(R.string.notifications), null, Color(0xFFF2453D)) { onOpen(SettingsPage.NOTIFICATIONS) }
-            NavRow(Icons.Outlined.Sms, stringResource(R.string.messaging), null, Color(0xFF34C759)) { onOpen(SettingsPage.MESSAGING) }
+            NavRow(Icons.Outlined.Palette, stringResource(R.string.appearance), themeLabel(s.theme), Color(0xFF7C5CFF), stringResource(R.string.hint_appearance)) { onOpen(SettingsPage.APPEARANCE) }
+            NavRow(Icons.Outlined.Notifications, stringResource(R.string.notifications), null, Color(0xFFF2453D), stringResource(R.string.hint_notifications)) { onOpen(SettingsPage.NOTIFICATIONS) }
+            NavRow(Icons.Outlined.Sms, stringResource(R.string.messaging), null, Color(0xFF34C759), stringResource(R.string.hint_messaging)) { onOpen(SettingsPage.MESSAGING) }
         }
     }
     item { Spacer(Modifier.height(10.dp)) }
     item {
         SettingsGroup {
-            NavRow(Icons.Outlined.AutoAwesome, stringResource(R.string.smart_features), if (s.aiEnabled) stringResource(R.string.on) else stringResource(R.string.off), Color(0xFF1466F0)) { onOpen(SettingsPage.AI) }
-            NavRow(Icons.Outlined.Lock, stringResource(R.string.privacy_security), null, Color(0xFF0FA3B1)) { onOpen(SettingsPage.PRIVACY) }
-            NavRow(Icons.Outlined.CleaningServices, stringResource(R.string.clean_up), if (app.yarn.data.repo.Cleaner.isAutoCleanOn(s) && rememberPro()) stringResource(R.string.auto) else null, Color(0xFF00A86B)) { onOpen(SettingsPage.CLEANUP) }
-            NavRow(Icons.Outlined.Block, stringResource(R.string.blocked), null, Color(0xFF8E8E93)) { onOpen(SettingsPage.BLOCKED) }
+            NavRow(Icons.Outlined.AutoAwesome, stringResource(R.string.smart_features), if (s.aiEnabled) stringResource(R.string.on) else stringResource(R.string.off), Color(0xFF1466F0), stringResource(R.string.hint_smart)) { onOpen(SettingsPage.AI) }
+            NavRow(Icons.Outlined.Lock, stringResource(R.string.privacy_security), null, Color(0xFF0FA3B1), stringResource(R.string.hint_privacy)) { onOpen(SettingsPage.PRIVACY) }
+            NavRow(Icons.Outlined.CleaningServices, stringResource(R.string.clean_up), if (app.yarn.data.repo.Cleaner.isAutoCleanOn(s) && rememberPro()) stringResource(R.string.auto) else null, Color(0xFF00A86B), stringResource(R.string.hint_cleanup)) { onOpen(SettingsPage.CLEANUP) }
+            NavRow(Icons.Outlined.Block, stringResource(R.string.blocked), null, Color(0xFF8E8E93), stringResource(R.string.hint_blocked)) { onOpen(SettingsPage.BLOCKED) }
         }
     }
     item { Spacer(Modifier.height(10.dp)) }
     item {
         SettingsGroup {
-            NavRow(Icons.Outlined.Backup, stringResource(R.string.backup_restore), null, Color(0xFFFF9500)) { onOpen(SettingsPage.BACKUP) }
-            NavRow(Icons.Outlined.Info, stringResource(R.string.about), BuildConfig.VERSION_NAME, Color(0xFF636366)) { onOpen(SettingsPage.ABOUT) }
+            NavRow(Icons.Outlined.Backup, stringResource(R.string.backup_restore), null, Color(0xFFFF9500), stringResource(R.string.hint_backup)) { onOpen(SettingsPage.BACKUP) }
+            NavRow(Icons.Outlined.Info, stringResource(R.string.about), BuildConfig.VERSION_NAME, Color(0xFF636366), stringResource(R.string.hint_about)) { onOpen(SettingsPage.ABOUT) }
         }
     }
 }

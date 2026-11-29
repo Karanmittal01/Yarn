@@ -185,9 +185,9 @@ private fun ValueText(value: String) = Text(
 
 /** Navigation row with an icon tile and an optional short value, used on the settings hub. */
 @Composable
-fun NavRow(icon: ImageVector, title: String, value: String?, tint: Color, onClick: () -> Unit) {
+fun NavRow(icon: ImageVector, title: String, value: String?, tint: Color, summary: String? = null, onClick: () -> Unit) {
     SettingsRow(
-        title, Modifier.clickable(onClick = onClick), icon = icon, tint = tint,
+        title, Modifier.clickable(onClick = onClick), summary = summary, icon = icon, tint = tint,
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (value != null) ValueText(value)
