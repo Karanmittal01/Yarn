@@ -1478,6 +1478,7 @@ object SenderNames {
         Brand("SSLSTP", "Shoppers Stop"),
         Brand("TATLUX", "Tata CLiQ Luxury"),
         Brand("AIRMCA", "Airtel", Category.UPDATES), // missed-call alerts
+        Brand("LOCKER", "DigiLocker", Category.UPDATES),
         Brand("COWIN", "CoWIN", Category.UPDATES),
         Brand("GOOGLE", "Google", Category.UPDATES),
         Brand("WHATSP", "WhatsApp", Category.UPDATES),

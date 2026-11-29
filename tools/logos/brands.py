@@ -984,5 +984,6 @@ ALIASES += [
     ("Shoppers Stop", ["SSLSTP"]),
     ("Tata CLiQ Luxury", ["TATLUX"]),
     ("Airtel", ["AIRMCA"]),
+    ("DigiLocker", ["LOCKER"]),
 ]
 

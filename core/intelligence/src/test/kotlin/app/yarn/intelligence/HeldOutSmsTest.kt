@@ -14,6 +14,7 @@ class HeldOutSmsTest {
         Triple("JX-CRED-S", "571036 is your CRED verification code. Code is valid for 10 minutes.", "OTP"),
         Triple("VK-UBERIN-T", "Your Uber code: 8835. Never share this code.", "OTP"),
         Triple("TX-DIGILK-G", "Your DigiLocker OTP is 902817. Valid for 10 minutes.", "OTP"),
+        Triple("AD-LOCKER-S", "418273 is your OTP to access DigiLocker. OTP is confidential and valid for 10 minutes. For security reasons, DO NOT share this OTP with anyone.", "OTP"),
         Triple("VM-BOBTXN-S", "Rs.15000.00 transferred from A/c ...6789 to:IMPS/P2A/512345678901/RAVI. Total Bal:Rs.84500.00CR. Avlbl Amt:Rs.84500.00 -Bank of Baroda", "TRANSACTIONS"),
         Triple("AD-PNBSMS-S", "Your A/c XXXXXXXX4521 is credited by Rs.25,000.00 on 01-04-2025 (NEFT-SALARY). Aval Bal Rs.1,02,340.50 -PNB", "TRANSACTIONS"),
         Triple("JD-AMEXIN-S", "Alert: You've spent INR 4,560.00 on your AMEX card ** 12345 at MAKEMYTRIP on 4 April 2025.", "TRANSACTIONS"),

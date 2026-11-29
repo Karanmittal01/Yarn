@@ -15,7 +15,7 @@ class SenderNamesTest {
             "VM-BIGBKT-S" to "bigbasket", "AD-MYSBIC-S" to "SBI Card", "JD-SHPFAS-S" to "Shipfast", "VM-HOIYTC-S" to "Hoi", "VK-RMATIC-S" to "Routematic", "AD-ADHAAR-G" to "UIDAI (Aadhaar)", "VM-QWKCLR-S" to "Qwikcilver", "JD-PAYRWD-S" to "Pay with Rewards",
             // Logo requests from testers, exactly as they arrived.
             "AX-CKYCR-S" to "CKYC (CERSAI)", "AD-VAAHAN-S" to "Parivahan", "VD-NESLIU-S" to "NeSL", "TX-EAWIGN-S" to "Awign", "TX-MAWIGN-P" to "Awign", "AD-NCHSMS-S" to "National Consumer Helpline",
-            "JD-SSLSTP-P" to "Shoppers Stop", "JD-FINVUU-S" to "Finvu", "CP-FOLDMN-S" to "Fold", "JM-TATLUX-S" to "Tata CLiQ Luxury", "AD-AIRMCA-S" to "Airtel",
+            "JD-SSLSTP-P" to "Shoppers Stop", "JD-FINVUU-S" to "Finvu", "CP-FOLDMN-S" to "Fold", "JM-TATLUX-S" to "Tata CLiQ Luxury", "AD-AIRMCA-S" to "Airtel", "AD-LOCKER-S" to "DigiLocker",
         )
         for ((address, name) in expected) assertThat(SenderNames.pretty(address)).isEqualTo(name)
     }
@@ -36,6 +36,7 @@ class SenderNamesTest {
         assertThat(SenderNames.brandKey("CP-FOLDMN-S")).isEqualTo("fold")
         assertThat(SenderNames.brandKey("JM-TATLUX-S")).isEqualTo("tatacliqluxury")
         assertThat(SenderNames.brandKey("AD-AIRMCA-S")).isEqualTo("airtel")
+        assertThat(SenderNames.brandKey("AD-LOCKER-S")).isEqualTo("digilocker")
     }
 
     @Test fun jiosCodeNumberIsJio() {
