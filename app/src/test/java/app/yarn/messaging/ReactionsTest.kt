@@ -84,4 +84,20 @@ class ReactionsTest {
         assertThat(Reactions.describe(context, "Removed a heart from “see you at 8”")).isEqualTo("Removed ❤️ from “see you at 8”")
         assertThat(Reactions.describe(context, "Loved the movie")).isNull()
     }
+
+    @Test
+    fun aMessagesReactionsAreFoundSoTheyGoWithIt() = runTest {
+        db.conversations().upsert(ConversationEntity(id = 1, addresses = listOf(friend), displayName = "Karan"))
+        val hello = add("hello", outgoing = false, minute = 1)
+        val other = add("See you at 7", outgoing = false, minute = 2)
+        val mine = add("Laughed at “hello”", outgoing = true, minute = 3)
+        val theirs = add("Liked “See you at 7”", outgoing = false, minute = 4)
+        // Deleting "hello" takes your reaction on it, not the one on another message.
+        assertThat(Reactions.on(db.messages(), listOf(hello))).containsExactly(mine)
+        assertThat(Reactions.on(db.messages(), listOf(other))).containsExactly(theirs)
+        assertThat(Reactions.on(db.messages(), listOf(mine))).isEmpty()
+        // Once "hello" is gone without its reaction, the reaction would show as a text of its own.
+        db.messages().delete(listOf(hello))
+        assertThat(state().hidden).doesNotContain(mine)
+    }
 }

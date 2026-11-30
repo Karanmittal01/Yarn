@@ -236,12 +236,14 @@ abstract class MessageDao {
     abstract suspend fun recent(conversationId: Long, limit: Int): List<MessageEntity>
 
     /** Messages that start like a reaction sent as text; [app.yarn.intelligence.SmsReactions] decides which are. */
-    @Query(
-        "SELECT id, address, body, date, outgoing, status FROM messages WHERE conversationId = :conversationId AND (" +
-            "body LIKE 'liked %' OR body LIKE 'loved %' OR body LIKE 'disliked %' OR body LIKE 'laughed at %' OR " +
-            "body LIKE 'emphasi%' OR body LIKE 'questioned %' OR body LIKE 'reacted %' OR body LIKE 'removed %') ORDER BY date, id",
-    )
+    @Query(REACTION_TEXTS)
     abstract fun reactionTexts(conversationId: Long): Flow<List<ReactionText>>
+
+    @Query(REACTION_TEXTS)
+    abstract suspend fun reactionTextsNow(conversationId: Long): List<ReactionText>
+
+    @Query("SELECT DISTINCT conversationId FROM messages WHERE id IN (:ids)")
+    abstract suspend fun conversationIdsOf(ids: Collection<Long>): List<Long>
 
     /** Messages up to [before] whose text starts with [startLike] (a LIKE pattern), newest first. */
     @Query(
@@ -537,6 +539,12 @@ interface BlockDao {
     suspend fun all(): List<BlockRuleEntity>
 }
 
+/** Messages that start like a reaction sent as text, oldest first. */
+private const val REACTION_TEXTS =
+    "SELECT id, address, body, date, outgoing, status FROM messages WHERE conversationId = :conversationId AND (" +
+        "body LIKE 'liked %' OR body LIKE 'loved %' OR body LIKE 'disliked %' OR body LIKE 'laughed at %' OR " +
+        "body LIKE 'emphasi%' OR body LIKE 'questioned %' OR body LIKE 'reacted %' OR body LIKE 'removed %') ORDER BY date, id"
+
 @Dao
 abstract class BinDao {
     @Insert
@@ -550,6 +558,10 @@ abstract class BinDao {
 
     @Query("SELECT * FROM bin WHERE id IN (:ids)")
     abstract suspend fun getAll(ids: Collection<Long>): List<BinEntity>
+
+    /** What went to the bin from one chat in one delete. */
+    @Query("SELECT * FROM bin WHERE conversationId = :conversationId AND deletedAt = :deletedAt")
+    abstract suspend fun deletedWith(conversationId: Long, deletedAt: Long): List<BinEntity>
 
     @Query("SELECT * FROM bin WHERE deletedAt < :before")
     abstract suspend fun olderThan(before: Long): List<BinEntity>

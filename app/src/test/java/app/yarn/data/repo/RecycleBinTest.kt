@@ -80,4 +80,20 @@ class RecycleBinTest {
         assertThat(bin.keep(listOf(message(1, "gone")))).isEmpty()
         assertThat(db.bin().all()).isEmpty()
     }
+
+    @Test
+    fun restoringAMessageBringsItsReactionsBack() = runTest {
+        settings.update { it.copy(binDays = 7) }
+        val hello = message(1, "hello", date = 1_000)
+        val laughed = message(2, "Laughed at “hello”", date = 2_000)
+        val other = message(3, "Liked “bye”", date = 3_000)
+        val ids = bin.keep(listOf(hello, laughed, other), now = 50_000)
+        // Deleted at another time: not part of the same delete.
+        val later = bin.keep(listOf(message(4, "Loved “hello”", date = 4_000)), now = 60_000)
+        val helloRow = db.bin().getAll(listOf(ids[0]))
+        assertThat(bin.withReactions(helloRow).map { it.body }).containsExactly("hello", "Laughed at “hello”")
+        // A reaction on its own brings nothing else.
+        assertThat(bin.withReactions(db.bin().getAll(listOf(ids[1]))).map { it.body }).containsExactly("Laughed at “hello”")
+        assertThat(later).hasSize(1)
+    }
 }

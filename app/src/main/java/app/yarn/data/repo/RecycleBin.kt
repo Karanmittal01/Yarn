@@ -57,6 +57,28 @@ class RecycleBin(
         return ids
     }
 
+    /**
+     * [items] and the reactions that went to the bin with them ("Laughed at “hello”" deleted with
+     * "hello"), so bringing a message back brings its reactions back too.
+     */
+    suspend fun withReactions(items: List<BinEntity>): List<BinEntity> {
+        val have = items.mapTo(HashSet()) { it.id }
+        val extra = ArrayList<BinEntity>()
+        for ((key, group) in items.groupBy { it.conversationId to it.deletedAt }) {
+            val messages = group.filter { app.yarn.intelligence.SmsReactions.parse(it.body) == null }
+            if (messages.isEmpty()) continue
+            for (r in db.bin().deletedWith(key.first, key.second)) {
+                if (r.id in have) continue
+                val reaction = app.yarn.intelligence.SmsReactions.parse(r.body) ?: continue
+                val onOne = messages.any { m ->
+                    m.date <= r.date && (reaction.quote?.let { app.yarn.intelligence.SmsReactions.matches(it, m.body) } ?: m.attachments.isNotEmpty())
+                }
+                if (onOne) { extra += r; have += r.id }
+            }
+        }
+        return items + extra
+    }
+
     /** Copies an attachment out of the system store (or Yarn's own files) into the bin folder. */
     private fun copyOut(a: AttachmentEntity): BinAttachment? = try {
         val target = File(dir, UUID.randomUUID().toString() + (a.fileName?.substringAfterLast('.', "")?.takeIf { it.isNotEmpty() && it.length <= 5 }?.let { ".$it" } ?: ""))

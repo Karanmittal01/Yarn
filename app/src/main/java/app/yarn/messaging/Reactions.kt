@@ -49,6 +49,28 @@ object Reactions {
         return State(byMessage, hidden)
     }
 
+    /**
+     * The reaction texts on any of [messageIds] ("Laughed at “hello”" on "hello"), failed ones included,
+     * so they go when their message goes. Left behind, a reaction finds nothing to sit on and shows as a
+     * text of its own.
+     */
+    suspend fun on(dao: MessageDao, messageIds: Collection<Long>): Set<Long> {
+        if (messageIds.isEmpty()) return emptySet()
+        val wanted = messageIds.toHashSet()
+        val found = HashSet<Long>()
+        val chats = messageIds.chunked(500).flatMap { dao.conversationIdsOf(it) }.distinct()
+        for (chat in chats) {
+            val parsed = dao.reactionTextsNow(chat).mapNotNull { t -> SmsReactions.parse(t.body)?.let { t to it } }
+            if (parsed.isEmpty()) continue
+            val reactionIds = parsed.map { it.first.id }.toSet()
+            for ((text, reaction) in parsed) {
+                if (text.id in wanted) continue
+                if (findTarget(dao, chat, text, reaction, reactionIds) in wanted) found += text.id
+            }
+        }
+        return found
+    }
+
     private suspend fun findTarget(dao: MessageDao, conversationId: Long, text: ReactionText, reaction: SmsReactions.Reaction, reactionIds: Set<Long>): Long? {
         val quote = reaction.quote ?: return dao.latestAttachmentBefore(conversationId, text.date)?.id
         val prefix = SmsReactions.searchPrefix(quote)

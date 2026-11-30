@@ -377,10 +377,15 @@ class ConversationRepository(
     suspend fun deleteMessages(ids: Collection<Long>, onProgress: (Int) -> Unit = {}): List<Long> {
         val touched = HashSet<Long>()
         val kept = ArrayList<Long>()
+        // One time for the whole delete, so the bin knows what went together (a message and its reactions).
+        val now = System.currentTimeMillis()
+        // Reactions go with the message they're on: left behind, "Laughed at “hello”" would show as a
+        // text of its own once "hello" is gone. They go last, without counting towards progress.
+        val reactions = app.yarn.messaging.Reactions.on(db.messages(), ids) - ids.toSet()
         var done = 0
-        for (chunk in ids.chunked(DELETE_BATCH)) {
+        suspend fun deleteChunk(chunk: List<Long>) {
             val messages = db.messages().getAll(chunk)
-            kept += bin.keep(messages)
+            kept += bin.keep(messages, now)
             deleteLocalFiles(chunk)
             providerLock.withLock {
                 val sms = ArrayList<Long>()
@@ -392,9 +397,13 @@ class ConversationRepository(
             }
             db.messages().delete(chunk)
             messages.mapTo(touched) { it.conversationId }
+        }
+        for (chunk in ids.chunked(DELETE_BATCH)) {
+            deleteChunk(chunk)
             done += chunk.size
             onProgress(done)
         }
+        reactions.chunked(DELETE_BATCH).forEach { deleteChunk(it) }
         touched.forEach { db.conversations().refresh(it) }
         return kept
     }
@@ -405,7 +414,8 @@ class ConversationRepository(
      * Returns how many came back.
      */
     suspend fun restoreFromBin(binIds: Collection<Long>): Int {
-        val items = db.bin().getAll(binIds).sortedBy { it.date }
+        // A message's reactions come back with it.
+        val items = bin.withReactions(db.bin().getAll(binIds)).sortedBy { it.date }
         val touched = HashSet<Long>()
         var restored = 0
         for (b in items) {
