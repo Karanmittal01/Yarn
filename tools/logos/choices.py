@@ -274,3 +274,53 @@ TUNE["maximize"] = {"ops": [("crop", 0.12, 0.12, 0.88, 0.88)]}
 # gift-card business now; its own site is gone, so it shows Pine Labs' logo.
 pick(K, "pinelabs")
 pick("pl", "qwikcilver")
+
+# ---- Wider coverage (30 Nov 2026): education, legal and tax, employers and HR, sports, banks, investing,
+# fashion and beauty, home and electronics, food, hospitals, homes, vehicles, travel and fun. Each candidate was
+# looked at; brands whose only icons were a different app, a sub-brand, a State Emblem or too small to read
+# have no pick and keep their name without a logo (IIM CAT, Toppr, Resonance, IBPS, UPSC, SSC, ICAI, ICSI, NIOS,
+# British Council, ClearTax, UTIITSL, KPMG, IBM, AMCAT, Quess, TeamLease, Howzat, MyTeam11, Card91, Baroda UP
+# Bank, APGVB, FabAlley, Aurelia, Spykar, Pepe Jeans, Tommy Hilfiger, American Tourister, VIP, Biotique,
+# Enrich, SleepyCat, Havmor, Mad Over Donuts, Lilavati, Centre for Sight, Casagrand, Trainman, the airports,
+# RSRTC, TNSTC, Imagicaa, APDCL).
+pick(W, "imslearning", "time", "vit", "nmims", "galgotiasuniversity", "bitspilani", "upes", "bennettuniversity", "icmai",
+     "leverageedu", "unstop", "vakilsearch", "quicko", "protean", "tcs", "hcltech", "techmahindra", "cognizant",
+     "accenture", "deloitte", "pwc", "keka", "greythr", "authbridge", "loophealth", "happay", "goldsgym", "adda52",
+     "keralagraminbank", "maharashtragraminbank", "apmaheshbank", "dhan", "anandrathi", "edelweissmf", "hsbcmf",
+     "globaldesi", "blackberrys", "lavie", "fossil", "casio", "lotusherbals", "swissbeauty", "foxtale", "pilgrim", "kaya",
+     "bosch", "lotmobiles", "sirgangaramhospital", "jaslokhospital", "aravindeyehospital", "sabkadentist", "ekacare",
+     "rustomjee", "forcemotors", "jaguarlandrover", "porsche", "mini", "kawasaki", "goodyear", "veenaworld",
+     "thrillophilia", "theleela", "gingerhotels", "gulfair", "wonderla", "timezone", "adobe", "canva")
+pick(P, "careerlauncher", "visionias", "drishtiias", "embibe", "extramarks", "infinitylearn", "amityuniversity",
+     "lovelyprofessionaluniversity", "chandigarhuniversity", "manipalacademy", "srmuniversity", "christuniversity",
+     "jainuniversity", "idp", "yocket", "geeksforgeeks", "emeritus", "ecourts", "legalkart", "indiafilings", "taxbuddy",
+     "wipro", "capgemini", "darwinbox", "hirepro", "mercermettl", "onsurity", "anytimefitness", "fitpass", "vision11",
+     "fancode", "asics", "dinersclub", "aryavartbank", "telanganagrameenabank", "keralabank", "basseincatholicbank",
+     "dnsbank", "mstock", "shoonya", "bajajbroking", "sbisecurities", "rarerabbit", "bonkerscorner", "urbanic", "mufti",
+     "veromoda", "clarks", "hidesign", "wildcraft", "samsonite", "mokobara", "renee", "bellavita", "ustraa", "kapiva",
+     "naturalssalon", "vlcc", "lloyd", "hawkins", "paiinternational", "girias", "sathya", "happimobiles", "citymall",
+     "dealshare", "valmo", "akshayakalpa", "dunkin", "burgersingh", "popeyes", "mojopizza", "sakrahospital",
+     "rubyhallclinic", "jupiterhospital", "wockhardthospitals", "gleneagleshospital", "sahyadrihospitals",
+     "amritahospital", "asgeyehospital", "maxivision", "suburbandiagnostics", "krsnaadiagnostics", "medall", "mygate",
+     "nestaway", "m3m", "ashokleyland", "lexus", "harleydavidson", "triumph", "piaggio", "ultraviolette", "chargezone",
+     "kesaritours", "pickyourtrail", "sarovarhotels", "saudia", "omanair", "srilankanairlines", "turkishairlines",
+     "gsrtc", "hrtc", "osrtc", "mirajcinemas", "pinterest", "trulymadly", "shreeanjanicourier")
+pick(K, "infosys", "krispykreme")
+pick(S, "symbiosis", "codingninjas", "eruditus")
+# Marks cut out of icons that also carry a wordmark, a ribbon or a second picture.
+TUNE["lovelyprofessionaluniversity"] = {"ops": [("crop", 0.18, 0.0, 0.82, 0.58)]}
+TUNE["dinersclub"] = {"ops": [("crop", 0.12, 0.05, 0.88, 0.68)]}
+TUNE["bajajbroking"] = {"ops": [("crop", 0.2, 0.05, 0.8, 0.62)]}
+TUNE["valmo"] = {"ops": [("crop", 0.15, 0.05, 0.85, 0.72)]}
+TUNE["akshayakalpa"] = {"ops": [("crop", 0.2, 0.0, 0.8, 0.5)]}
+TUNE["popeyes"] = {"ops": [("crop", 0.08, 0.2, 0.92, 1.0)]}
+TUNE["mojopizza"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.55)]}
+TUNE["gleneagleshospital"] = {"ops": [("crop", 0.1, 0.1, 0.9, 0.62)]}
+TUNE["m3m"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.7)]}
+TUNE["symbiosis"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.8)]}
+# Seals on white that the fitter would put on a dark disc, and marks cut out of busier icons.
+TUNE["christuniversity"] = {"override_bg": (255, 255, 255), "inner": 0.5, "cap": 0.86}
+TUNE["hrtc"] = {"override_bg": (255, 255, 255), "inner": 0.5, "cap": 0.86}
+TUNE["manipalacademy"] = {"ops": [("crop", 0.2, 0.14, 0.8, 0.8)]}
+TUNE["jupiterhospital"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.64)]}
+TUNE["sahyadrihospitals"] = {"ops": [("crop", 0.15, 0.04, 0.85, 0.52)]}

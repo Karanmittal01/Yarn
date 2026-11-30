@@ -14,6 +14,9 @@ for name, domain, prefixes, *_ in NEW:
 for name, prefixes in ALIASES:
     for p in prefixes:
         new.append((p, name))
+# Prefixes already in the original list (often with a category) stay there only.
+listed = {p for p, _ in existing}
+new = [(p, n) for p, n in new if p not in listed]
 # Longer prefixes first so a specific one is never shadowed by a shorter one.
 new.sort(key=lambda x: -len(x[0]))
 order = new + existing
@@ -31,5 +34,9 @@ lines = [f'        Brand("{p}", "{n}"),' for p, n in new]
 if problems:
     sys.exit(1)
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "core", "intelligence", "src", "main", "kotlin", "app", "yarn", "intelligence", "SenderNames.kt")
-open(path, "w").write(head + START + "\n".join(lines) + "\n" + END + tail)
+out = head + START + "\n".join(lines) + "\n" + END + tail
+if os.environ.get("DRY"):
+    print("would change" if out != src else "unchanged", file=sys.stderr)
+else:
+    open(path, "w").write(out)
 print(len(lines), "new prefixes for", len({n for _, n in new}), "brands", file=sys.stderr)
