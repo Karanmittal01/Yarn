@@ -19,6 +19,10 @@ class TrickyCasesTest {
         Triple("VM-HDFCBK-S", "Get up to Rs 5000 cashback on electronics with HDFC Bank Credit Cards this festive season. T&C apply.", setOf(F)),
         Triple("AD-PAYTMB-S", "Win cashback up to Rs 1000 on your first UPI payment with Paytm. Pay now!", setOf(F)),
         Triple("JD-AMZPAY-S", "Add money to Amazon Pay balance and get 5% back. Offer valid today only.", setOf(F)),
+        // "T&C" under a bank's service notice isn't an advert; with real selling it still is.
+        Triple("AD-HDFCBK-S", "AutoPay Active!\nFor Google Cloud\nStarting:29/11/2026\nMandate ID:XqTr8KpLmz\nOn HDFC Bank Card 4417\nManage: https://1.hdfc.bank.in/HDFCBK/a/Ab12Cd\nTnC", setOf(U, T)),
+        Triple("VM-ICICIT-S", "Your ICICI Bank Credit Card XX4417 limit has been increased to Rs 2,50,000. T&C apply.", setOf(U, T)),
+        Triple("AD-HDFCBK-S", "Get a lifetime free HDFC Bank Credit Card in minutes. Apply now: https://hdfc.bank.in/cc T&C", setOf(F)),
         // Mixed: order first vs money first
         Triple("VK-ZEPTON-S", "Your order #Z7788 is confirmed! Rs 412 paid via UPI. Arriving in 9 mins.", setOf(S)),
         Triple("AD-SWIGGY-S", "Rs 412 paid successfully for your Swiggy order #77881. Your food is being prepared.", setOf(T)),

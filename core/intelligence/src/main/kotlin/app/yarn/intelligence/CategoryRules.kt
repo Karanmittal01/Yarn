@@ -93,7 +93,10 @@ object CategoryRules {
             "mega", "festive", "diwali (?:sale|offer|deal)s?"),
         r(Category.PROMOTIONS, 1.8f, "Asks you to buy or sign up", "shop now", "buy now", "order now", "book now", "apply now", "grab (?:now|it|yours)?", "explore now",
             "download (?:the )?app", "install now", "click to apply", "open now", "recharge now", "subscribe now", "visit (?:our|your nearest)", "don't miss", "dont miss",
-            "abhi order", "t&c", "t&cs", "tnc", "\\*t&c apply", "pay now", "add money", "try now", "check it out", "claim now"),
+            "abhi order", "\\*t&c apply", "pay now", "add money", "try now", "check it out", "claim now"),
+        // Banks put "T&C" under service notices too ("AutoPay Active! … Manage: <link> TnC"): a hint that
+        // adds up with real selling, never an advert on its own.
+        r(Category.PROMOTIONS, 0.6f, "Mentions terms and conditions", "t&c", "t&cs", "tnc"),
         r(Category.PROMOTIONS, 1.6f, "Creates urgency to buy", "hurry", "limited (?:time|period|stock|offer)", "ends (?:today|tonight|soon|at midnight|in)", "last (?:day|chance|few hours)",
             "today only", "only today", "sirf aaj", "this (?:diwali|festive season|weekend|holi|navratri)", "missing out", "your cart misses you", "left in your cart", "back in stock", "new arrivals?", "just launched",
             "craving", "hungry\\?", "new on \\w+", "delivered in \\d+ ?(?:min|mins|minutes)", "in just \\d+ ?(?:min|mins|minutes)"),
