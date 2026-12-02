@@ -1220,6 +1220,8 @@ NEW += [
     ("APDCL", "apdcl.org", ["APDCL"], "APDCL Assam"),
     # Requested (2 Dec 2026): GoKwik, the checkout many shops use, sends their OTPs.
     ("GoKwik", "gokwik.co", ["GKKWIK", "GOKWIK"]),
+    ("EarnKaro", "earnkaro.com", ["ENKARO", "ERNKRO", "EARNKR"]),
+    ("CashKaro", "cashkaro.com", ["CSHKRO", "CASHKR", "CSKARO"]),
 ]
 ALIASES += [
     ("UIDAI (Aadhaar)", ["ADHAAR"]),

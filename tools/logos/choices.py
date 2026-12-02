@@ -327,3 +327,5 @@ TUNE["sahyadrihospitals"] = {"ops": [("crop", 0.15, 0.04, 0.85, 0.52)]}
 # GoKwik (GKKWIK), the checkout that sends OTPs for many online shops: the yellow and blue mark from its site
 # (the orange Play icon is its separate "GoKwik Network" app).
 pick(W, "gokwik")
+# EarnKaro (ENKARO) and its sister CashKaro: the "EK" and "CK" app icons (their sites have only 16 px icons).
+pick(P, "earnkaro", "cashkaro")
