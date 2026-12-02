@@ -1454,6 +1454,8 @@ object SenderNames {
         Brand("TRULYM", "TrulyMadly"),
         Brand("ADOBEI", "Adobe"),
         Brand("ANJANI", "Shree Anjani Courier"),
+        Brand("GKKWIK", "GoKwik"),
+        Brand("GOKWIK", "GoKwik"),
         Brand("XPBEES", "XpressBees"),
         Brand("SLCBNK", "slice"),
         Brand("PHEASY", "PharmEasy"),
@@ -1472,6 +1474,10 @@ object SenderNames {
         Brand("LEVIIN", "Levi's"),
         Brand("IRSMSA", "Indian Railways"),
         Brand("PUVVNL", "UPPCL"),
+        Brand("CFMTKT", "ConfirmTkt"),
+        Brand("FNPCOM", "Ferns N Petals"),
+        Brand("FNPTLS", "Ferns N Petals"),
+        Brand("AHLOTP", "Apollo"),
         Brand("BAGIC", "Bajaj Allianz"),
         Brand("BALIC", "Bajaj Allianz"),
         Brand("NIACL", "New India Assurance"),
@@ -1800,6 +1806,7 @@ object SenderNames {
         Brand("PARIVH", "Parivahan", Category.UPDATES),
         Brand("VAHAN", "Parivahan", Category.UPDATES),
         Brand("VAAHAN", "Parivahan", Category.UPDATES),
+        Brand("PUCDEL", "Parivahan", Category.UPDATES), // PUC (pollution) certificates in Delhi
         // Requested from Yarn's "Request a logo" (Nov 2026).
         Brand("CKYC", "CKYC (CERSAI)", Category.UPDATES),
         Brand("NESL", "NeSL", Category.UPDATES),

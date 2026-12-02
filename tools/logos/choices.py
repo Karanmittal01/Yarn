@@ -324,3 +324,6 @@ TUNE["hrtc"] = {"override_bg": (255, 255, 255), "inner": 0.5, "cap": 0.86}
 TUNE["manipalacademy"] = {"ops": [("crop", 0.2, 0.14, 0.8, 0.8)]}
 TUNE["jupiterhospital"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.64)]}
 TUNE["sahyadrihospitals"] = {"ops": [("crop", 0.15, 0.04, 0.85, 0.52)]}
+# GoKwik (GKKWIK), the checkout that sends OTPs for many online shops: the yellow and blue mark from its site
+# (the orange Play icon is its separate "GoKwik Network" app).
+pick(W, "gokwik")

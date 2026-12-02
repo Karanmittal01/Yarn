@@ -1218,6 +1218,8 @@ NEW += [
     ("Canva", "canva.com", ["CANVA"]),
     ("Shree Anjani Courier", "shreeanjanicourier.com", ["ANJANI"]),
     ("APDCL", "apdcl.org", ["APDCL"], "APDCL Assam"),
+    # Requested (2 Dec 2026): GoKwik, the checkout many shops use, sends their OTPs.
+    ("GoKwik", "gokwik.co", ["GKKWIK", "GOKWIK"]),
 ]
 ALIASES += [
     ("UIDAI (Aadhaar)", ["ADHAAR"]),
@@ -1233,5 +1235,9 @@ ALIASES += [
     ("Levi's", ["LEVIIN"]),
     ("Indian Railways", ["IRSMSA"]),
     ("UPPCL", ["PVVNL", "DVVNL", "MVVNL", "PUVVNL"]),
+    ("ConfirmTkt", ["CFMTKT"]),
+    ("Ferns N Petals", ["FNPCOM", "FNPTLS"]),
+    ("Parivahan", ["PUCDEL"]),
+    ("Apollo", ["AHLOTP"]),  # Apollo Health and Lifestyle: Apollo 24|7's codes
 ]
 
