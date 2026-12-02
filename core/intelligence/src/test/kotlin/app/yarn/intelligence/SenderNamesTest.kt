@@ -17,7 +17,7 @@ class SenderNamesTest {
             "AX-CKYCR-S" to "CKYC (CERSAI)", "AD-VAAHAN-S" to "Parivahan", "VD-NESLIU-S" to "NeSL", "TX-EAWIGN-S" to "Awign", "TX-MAWIGN-P" to "Awign", "AD-NCHSMS-S" to "National Consumer Helpline",
             "JD-SSLSTP-P" to "Shoppers Stop", "JD-FINVUU-S" to "Finvu", "CP-FOLDMN-S" to "Fold", "JM-TATLUX-S" to "Tata CLiQ Luxury", "AD-AIRMCA-S" to "Airtel", "AD-LOCKER-S" to "DigiLocker",
             "JD-LEVIIN-P" to "Levi's", "AD-CLEDU-P" to "Career Launcher", "AX-IIMCAT-S" to "IIM CAT", "VM-IRSMSA-G" to "Indian Railways",
-            "JD-GKKWIK-S" to "GoKwik", "TX-CFMTKT-S" to "ConfirmTkt", "JK-FNPTLS-S" to "Ferns N Petals", "JX-FNPCOM-S" to "Ferns N Petals", "JK-PUCDEL-S" to "Parivahan", "TX-AHLOTP-S" to "Apollo",
+            "JD-GKKWIK-S" to "GoKwik", "TX-CFMTKT-S" to "ConfirmTkt", "JK-FNPTLS-S" to "Ferns N Petals", "JX-FNPCOM-S" to "Ferns N Petals", "JK-PUCDEL-S" to "Parivahan", "TX-AHLOTP-S" to "Apollo", "VM-INYKAA-S" to "Nykaa", "AX-SOULST-S" to "The Souled Store",
             // Wider coverage, a few from each sector.
             "VM-TCSION-S" to "TCS", "AD-ECOURT-G" to "eCourts", "JD-LPUIND-S" to "Lovely Professional University", "AX-MYGATE-S" to "MyGate",
             "VM-DHANCO-S" to "Dhan", "JD-RARERB-P" to "Rare Rabbit", "AD-SAUDIA-S" to "Saudia", "VK-KEKAHR-S" to "Keka", "JM-FITPAS-P" to "FITPASS",
@@ -51,6 +51,8 @@ class SenderNamesTest {
         assertThat(SenderNames.brandKey("JX-FNPCOM-S")).isEqualTo("fernsnpetals")
         assertThat(SenderNames.brandKey("TX-CFMTKT-S")).isEqualTo("confirmtkt")
         assertThat(SenderNames.brandKey("TX-AHLOTP-S")).isEqualTo("apollo")
+        assertThat(SenderNames.brandKey("VM-INYKAA-S")).isEqualTo("nykaa")
+        assertThat(SenderNames.brandKey("AX-SOULST-S")).isEqualTo("thesouledstore")
     }
 
     @Test fun jiosCodeNumberIsJio() {
