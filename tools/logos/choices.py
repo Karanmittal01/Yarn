@@ -329,3 +329,17 @@ TUNE["sahyadrihospitals"] = {"ops": [("crop", 0.15, 0.04, 0.85, 0.52)]}
 pick(W, "gokwik")
 # EarnKaro (ENKARO) and its sister CashKaro: the "EK" and "CK" app icons (their sites have only 16 px icons).
 pick(P, "earnkaro", "cashkaro")
+
+# ---- Second sweep (2 Dec 2026): cashback apps, checkout and pay-later, D2C fashion, jewellery, wearables, care,
+# food brands, gifting, cafés, getting around, online courses, streaming, pets. No pick (wrong app, sub-brand or too
+# small): Jockey, Bummer, Freakins, Bacca Bucci, John Jacobs, Specsmakers, Pee Safe, The Moms Co, Mother Sparsh,
+# Sleepy Owl, Rage Coffee, Bombay Sweet Shop, Bloomsvilla, NIIT (its Play app is the NIIT Foundation), Wiggles.
+pick(W, "gopaisa", "coupondunia", "wishlink", "shopflo", "thebearhouse", "redwolf", "amazfit", "ultrahuman",
+     "evenhealthcare", "thewholetruth", "slurrpfarm", "vahdam", "bikaji", "barista", "monginis", "nirulas",
+     "newtonschool", "brightchamps", "lionsgateplay")
+pick(P, "grabon", "zingoy", "paisawapas", "snapmint", "juspay", "easebuzz", "zivame", "clovia", "xyxx", "damensch",
+     "powerlook", "redchief", "salty", "palmonas", "melorra", "kushals", "ptron", "goqii", "sirona", "chumbak",
+     "nestasia", "floweraura", "costacoffee", "biryaniblues", "chalo", "cityflo", "intellipaat", "edureka",
+     "planetspark", "codingal", "jaroeducation", "imarticus", "chaupal", "erosnow", "drools")
+TUNE["snapmint"] = {"ops": [("crop", 0.08, 0.25, 0.92, 0.5)]}  # its name, without the "0% EMI" box
+TUNE["drools"] = {"ops": [("crop", 0.0, 0.15, 1.0, 0.65)]}  # its name, without "EOD App"
