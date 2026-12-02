@@ -1304,6 +1304,8 @@ NEW += [
     # Pets.
     ("Wiggles", "wiggles.in", ["WIGGLS"]),
     ("Drools", "drools.com", ["DROOLS"]),
+    # Requested (3 Dec 2026): Blitz delivers online orders and sends the delivery code.
+    ("Blitz", "blitznow.in", ["BBLITZ", "BLITZN"]),
 ]
 ALIASES += [
     ("UIDAI (Aadhaar)", ["ADHAAR"]),
@@ -1325,5 +1327,6 @@ ALIASES += [
     ("Apollo", ["AHLOTP"]),  # Apollo Health and Lifestyle: Apollo 24|7's codes
     ("Nykaa", ["INYKAA"]),
     ("The Souled Store", ["SOULST"]),
+    ("Pine Labs", ["PLPRKS"]),
 ]
 

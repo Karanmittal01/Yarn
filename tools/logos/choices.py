@@ -343,3 +343,6 @@ pick(P, "grabon", "zingoy", "paisawapas", "snapmint", "juspay", "easebuzz", "ziv
      "planetspark", "codingal", "jaroeducation", "imarticus", "chaupal", "erosnow", "drools")
 TUNE["snapmint"] = {"ops": [("crop", 0.08, 0.25, 0.92, 0.5)]}  # its name, without the "0% EMI" box
 TUNE["drools"] = {"ops": [("crop", 0.0, 0.15, 1.0, 0.65)]}  # its name, without "EOD App"
+# Blitz (BBLITZ), delivery for online shops: the "B" with a paper plane from its site (the Play icon is its riders'
+# app, Kaptaan).
+pick(W, "blitz")
