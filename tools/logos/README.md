@@ -31,3 +31,17 @@ sender-ID prefixes with their brand, and logos it doesn't have or has differentl
 
 Downloaded brands only name and show a logo for sender IDs that no built-in brand claims; they never count
 towards spam trust or sorting. A logo is kept only if its SHA-256 matches `pack.json`.
+
+## Logo requests from the app
+
+The app's "Request a logo" posts the sender ID, the name Yarn shows, Yarn's version and (unless the user
+switches it off) the business's latest message, digits and link paths hidden, to a Google Form. Its answers
+are published as CSV (the link is kept out of the repository; anyone with it could read the requests).
+
+1. `python3 tools/logos/requests.py <csv-url>` lists requests not handled yet, and whether Yarn already knows each
+   sender ID.
+2. For a new brand: add it to `brands.py`, then `python3 tools/logos/candidates.py <sheet.png> "Brand"` and look at
+   the sheet; pick in `choices.py`; `python3 tools/logos/build_missing.py <preview>` and look at the preview;
+   `python3 tools/logos/gen_kotlin.py`.
+3. `tools/logos/publish.sh "Logos: <names>"` puts it on the website (phones get it when Yarn is next opened), then
+   `python3 tools/logos/requests.py <csv-url> --done`.
