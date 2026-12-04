@@ -1327,7 +1327,7 @@ ALIASES += [
     ("ConfirmTkt", ["CFMTKT"]),
     ("Ferns N Petals", ["FNPCOM", "FNPTLS"]),
     ("Parivahan", ["PUCDEL"]),
-    ("Apollo", ["AHLOTP"]),  # Apollo Health and Lifestyle: Apollo 24|7's codes
+    ("Apollo", ["AHLOTP", "APLHLT"]),  # Apollo Health and Lifestyle: Apollo 24|7's codes
     ("Nykaa", ["INYKAA"]),
     ("The Souled Store", ["SOULST"]),
     ("Pine Labs", ["PLPRKS"]),

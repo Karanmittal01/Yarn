@@ -1591,6 +1591,7 @@ object SenderNames {
         Brand("FNPCOM", "Ferns N Petals"),
         Brand("FNPTLS", "Ferns N Petals"),
         Brand("AHLOTP", "Apollo"),
+        Brand("APLHLT", "Apollo"),
         Brand("SOULST", "The Souled Store"),
         Brand("PLPRKS", "Pine Labs"),
         Brand("BAGIC", "Bajaj Allianz"),

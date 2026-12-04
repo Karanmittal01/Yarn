@@ -17,7 +17,7 @@ class SenderNamesTest {
             "AX-CKYCR-S" to "CKYC (CERSAI)", "AD-VAAHAN-S" to "Parivahan", "VD-NESLIU-S" to "NeSL", "TX-EAWIGN-S" to "Awign", "TX-MAWIGN-P" to "Awign", "AD-NCHSMS-S" to "National Consumer Helpline",
             "JD-SSLSTP-P" to "Shoppers Stop", "JD-FINVUU-S" to "Finvu", "CP-FOLDMN-S" to "Fold", "JM-TATLUX-S" to "Tata CLiQ Luxury", "AD-AIRMCA-S" to "Airtel", "AD-LOCKER-S" to "DigiLocker",
             "JD-LEVIIN-P" to "Levi's", "AD-CLEDU-P" to "Career Launcher", "AX-IIMCAT-S" to "IIM CAT", "VM-IRSMSA-G" to "Indian Railways",
-            "JD-GKKWIK-S" to "GoKwik", "TX-CFMTKT-S" to "ConfirmTkt", "JK-FNPTLS-S" to "Ferns N Petals", "JX-FNPCOM-S" to "Ferns N Petals", "JK-PUCDEL-S" to "Parivahan", "TX-AHLOTP-S" to "Apollo", "VM-INYKAA-S" to "Nykaa", "AX-SOULST-S" to "The Souled Store", "JD-ENKARO-T" to "EarnKaro",
+            "JD-GKKWIK-S" to "GoKwik", "TX-CFMTKT-S" to "ConfirmTkt", "JK-FNPTLS-S" to "Ferns N Petals", "JX-FNPCOM-S" to "Ferns N Petals", "JK-PUCDEL-S" to "Parivahan", "TX-AHLOTP-S" to "Apollo", "AX-APLHLT-P" to "Apollo", "VM-INYKAA-S" to "Nykaa", "AX-SOULST-S" to "The Souled Store", "JD-ENKARO-T" to "EarnKaro",
             "VM-GRABON-S" to "GrabOn", "AD-SNPMNT-S" to "Snapmint", "JD-ZIVAME-S" to "Zivame", "AX-CHALOB-S" to "Chalo", "VM-EDUREK-S" to "Edureka", "JM-COSTAC-P" to "Costa Coffee",
             "VM-BBLITZ-S" to "Blitz", "TX-PLPRKS-S" to "Pine Labs",
             "CP-CRACKU-S" to "Cracku", "VM-DLYOBJ-S" to "DailyObjects", "AD-AIRDOT-S" to "Airtel",
