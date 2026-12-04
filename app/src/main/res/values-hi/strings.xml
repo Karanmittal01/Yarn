@@ -906,7 +906,7 @@
     <string name="pro_keep">Pro रखें</string>
     <string name="chip_pro_tabs">और टैब</string>
     <string name="logo_request_title">%1$s का लोगो मांगें?</string>
-    <string name="logo_request_body">सही लोगो जोड़ा जा सके, इसलिए Yarn यह मैसेज आपकी SIM से Yarn बनाने वाले को भेजता है। मैसेज के अंक और लिंक छिपा दिए जाते हैं। सामान्य SMS शुल्क लग सकता है।</string>
+    <string name="logo_request_body">सही लोगो जोड़ा जा सके, इसलिए Yarn यह Yarn बनाने वाले को भेजता है: इंटरनेट से, या ऑफ़लाइन होने पर आपकी SIM से मैसेज के रूप में। मैसेज के अंक और लिंक छिपा दिए जाते हैं।</string>
     <string name="logo_request_send">अनुरोध भेजें</string>
     <string name="logo_requested">लोगो का अनुरोध भेज दिया। धन्यवाद!</string>
     <string name="logo_already_requested">आप यह लोगो पहले ही मांग चुके हैं। यह किसी अपडेट में आएगा।</string>

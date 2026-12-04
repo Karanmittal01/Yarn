@@ -908,7 +908,7 @@
     <string name="pro_keep">Keep Pro</string>
     <string name="chip_pro_tabs">More tabs</string>
     <string name="logo_request_title">Request a logo for %1$s?</string>
-    <string name="logo_request_body">Yarn sends this text from your SIM to Yarn\'s developer, so the right logo can be added. Digits and links in the message are hidden. Normal SMS charges may apply.</string>
+    <string name="logo_request_body">Yarn sends this to Yarn\'s developer so the right logo can be added: over the internet, or as a text from your SIM if you\'re offline. Digits and links in the message are hidden.</string>
     <string name="logo_request_send">Send request</string>
     <string name="logo_requested">Logo requested. Thank you!</string>
     <string name="logo_already_requested">You\'ve already asked for this logo. It comes in an update.</string>

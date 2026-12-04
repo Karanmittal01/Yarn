@@ -35,10 +35,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /**
- * Asking for a missing logo in one tap: Yarn texts the sender's name and ID to its developer from the
- * phone's own SIM and, unless the user leaves it out, the sender's latest message with every digit and
- * link path hidden ([excerpt]), so the business can be told apart. The user sees the exact text first.
- * Each sender is asked for once.
+ * Asking for a missing logo in one tap. The request goes to Yarn's developer over the internet, as an
+ * answer to a Google Form whose answers land in a sheet the developer reads; with no internet, it goes
+ * as a text from the phone's own SIM instead. It carries the sender's ID, the name Yarn shows for it,
+ * Yarn's version and, unless the user leaves it out, the sender's latest message with every digit and
+ * link path hidden ([excerpt]). The user sees the exact text first. Each sender is asked for once.
  */
 object LogoRequests {
     enum class Outcome { SENT, ALREADY, LIMIT, FAILED }
@@ -96,7 +97,37 @@ object LogoRequests {
         return if (flat.length <= max) flat else flat.take(max - 3).trimEnd() + "..."
     }
 
-    suspend fun send(context: Context, name: String, address: String, sample: String? = null): Outcome = withContext(Dispatchers.IO) {
+    /** The Google Form that collects logo requests (its answers go to a sheet Yarn's developer reads). */
+    const val FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeq7OmifcbvzY7cV6m4AI8iX3Aztek_FR0zXVRbnoCs9w3P-w/formResponse"
+    private const val F_SENDER = "entry.278660007"
+    private const val F_NAME = "entry.1822263441"
+    private const val F_MESSAGE = "entry.1238436914"
+    private const val F_VERSION = "entry.1936892628"
+
+    /** The form answer for a request: the same facts as [text], one per question. */
+    fun formBody(name: String, address: String, sample: String?, version: Int = BuildConfig.VERSION_CODE): String =
+        listOf(F_SENDER to address.trim().uppercase(), F_NAME to name.trim(), F_MESSAGE to sample.orEmpty(), F_VERSION to version.toString())
+            .joinToString("&") { (k, v) -> k + "=" + java.net.URLEncoder.encode(v, "UTF-8") }
+
+    /** Posts the answer; true when the form took it. */
+    private fun postForm(url: String, body: String): Boolean = runCatching {
+        val c = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        try {
+            c.requestMethod = "POST"
+            c.doOutput = true
+            c.connectTimeout = 10_000
+            c.readTimeout = 15_000
+            // A redirect means a sign-in page, not a saved answer.
+            c.instanceFollowRedirects = false
+            c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded; charset=UTF-8")
+            c.outputStream.use { it.write(body.toByteArray()) }
+            c.responseCode in 200..299
+        } finally {
+            c.disconnect()
+        }
+    }.getOrDefault(false)
+
+    suspend fun send(context: Context, name: String, address: String, sample: String? = null, formUrl: String = FORM_URL): Outcome = withContext(Dispatchers.IO) {
         val prefs = prefs(context)
         val sent = prefs.getStringSet(K_SENT, emptySet()).orEmpty()
         val key = key(address)
@@ -104,19 +135,24 @@ object LogoRequests {
         val now = System.currentTimeMillis()
         val today = prefs.getStringSet(K_TIMES, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.filter { now - it < DAY_MS }
         if (today.size >= DAILY_LIMIT) return@withContext Outcome.LIMIT
-        val number = Feedback.whatsAppNumber(context) ?: return@withContext Outcome.FAILED
-        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) {
-            return@withContext Outcome.FAILED
-        }
-        // Counted as sent only once the phone confirms it went out (no signal, no SIM or no balance
-        // all fail here), so a request that didn't go can be tried again.
-        val ok = withTimeoutOrNull(SENT_TIMEOUT_MS) { sendAndConfirm(context, "+$number", text(name, address, sample)) } ?: false
+        // Over the internet first: free, and no phone number goes with it. A text only when that fails.
+        val ok = postForm(formUrl, formBody(name, address, sample)) || sendAsText(context, name, address, sample)
         if (!ok) return@withContext Outcome.FAILED
         prefs.edit {
             putStringSet(K_SENT, sent + key)
             putStringSet(K_TIMES, (today + now).map { it.toString() }.toSet())
         }
         Outcome.SENT
+    }
+
+    /**
+     * The request as a text from the phone's SIM to Yarn's developer. Counted as sent only once the phone
+     * confirms it went out (no signal, no SIM or no balance all fail here), so it can be tried again.
+     */
+    private suspend fun sendAsText(context: Context, name: String, address: String, sample: String?): Boolean {
+        val number = Feedback.whatsAppNumber(context) ?: return false
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) != PackageManager.PERMISSION_GRANTED) return false
+        return withTimeoutOrNull(SENT_TIMEOUT_MS) { sendAndConfirm(context, "+$number", text(name, address, sample)) } ?: false
     }
 
     /** Sends one text and waits for the radio's answer for every part: true when all went out. */
