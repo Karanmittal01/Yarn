@@ -346,3 +346,8 @@ TUNE["drools"] = {"ops": [("crop", 0.0, 0.15, 1.0, 0.65)]}  # its name, without 
 # Blitz (BBLITZ), delivery for online shops: the "B" with a paper plane from its site (the Play icon is its riders'
 # app, Kaptaan).
 pick(W, "blitz")
+# DigiYatra: its website's icon was GoDaddy's placeholder (the teal "G"), not DigiYatra's mark; the Digi Yatra
+# Foundation's own app icon instead. Cracku (CRACKU), CAT prep: the cap and glasses app icon. DailyObjects (DLYOBJ):
+# its "DO" mark.
+pick(P, "digiyatra", "cracku")
+pick(W, "dailyobjects")

@@ -797,7 +797,7 @@ NEW += [
     ("FlixBus", "flixbus.in", ["FLIXBS"]),
     ("Delhi Airport", "newdelhiairport.in", ["DELAPT"]),
     ("Bengaluru Airport", "bengaluruairport.com", ["BLRAPT"]),
-    ("DigiYatra", "digiyatra.com", ["DGYTRA"]),
+    ("DigiYatra", "digiyatra.com", ["DGYTRA"], "Digi Yatra"),
     ("VFS Global", "vfsglobal.com", ["VFSGLB"]),
     ("BLS International", "blsinternational.com", ["BLSINT"]),
     # Entertainment, social, dating, matrimony
@@ -1306,6 +1306,9 @@ NEW += [
     ("Drools", "drools.com", ["DROOLS"]),
     # Requested (3 Dec 2026): Blitz delivers online orders and sends the delivery code.
     ("Blitz", "blitznow.in", ["BBLITZ", "BLITZN"]),
+    # Requested (4 Dec 2026).
+    ("Cracku", "cracku.in", ["CRACKU"]),
+    ("DailyObjects", "dailyobjects.com", ["DLYOBJ", "DAILYO"]),
 ]
 ALIASES += [
     ("UIDAI (Aadhaar)", ["ADHAAR"]),
