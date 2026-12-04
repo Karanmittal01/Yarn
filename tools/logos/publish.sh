@@ -11,7 +11,7 @@ python3 tools/logos/pack.py
 git add docs/brandpack
 git diff --cached --quiet -- docs/brandpack || git commit -q -m "$msg" -- docs/brandpack
 git fetch -q origin main
-tree=$(mktemp -d)
+tree=$(mktemp -d "${TMPDIR:-/tmp}/brandpack.XXXXXX")
 git worktree add -q --detach "$tree" origin/main
 rm -rf "$tree/docs/brandpack" && mkdir -p "$tree/docs" && cp -R docs/brandpack "$tree/docs/brandpack"
 (
@@ -22,4 +22,4 @@ rm -rf "$tree/docs/brandpack" && mkdir -p "$tree/docs" && cp -R docs/brandpack "
   fi
 )
 git worktree remove --force "$tree"
-git fetch -q origin main && git merge -q --no-edit origin/main
+git fetch -q origin main && git merge -q -m "Merge the published brand pack from main" -m "$msg" origin/main
