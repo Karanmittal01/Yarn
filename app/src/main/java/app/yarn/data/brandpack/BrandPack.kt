@@ -3,6 +3,7 @@ package app.yarn.data.brandpack
 import android.content.Context
 import android.graphics.BitmapFactory
 import android.util.Log
+import androidx.core.content.edit
 import app.yarn.BuildConfig
 import app.yarn.intelligence.SenderNames
 import app.yarn.ui.common.BrandLogos
@@ -48,7 +49,7 @@ class BrandPack(
         if (now - prefs.getLong(K_CHECKED, 0) < CHECK_EVERY_MS) return@withContext
         if (!busy.tryLock()) return@withContext
         try {
-            prefs.edit().putLong(K_CHECKED, now).apply()
+            prefs.edit { putLong(K_CHECKED, now) }
             refresh()
         } catch (e: Exception) {
             Log.w(TAG, "Brand pack check failed", e)
@@ -80,7 +81,7 @@ class BrandPack(
         tmp.writeText(response.body.decodeToString())
         tmp.renameTo(packFile)
         // Only remember the version once every logo arrived, so a missed one is fetched next time.
-        prefs.edit().putString(K_ETAG, if (complete) response.etag else null).apply()
+        prefs.edit { putString(K_ETAG, if (complete) response.etag else null) }
         use(pack)
         onChanged()
     }
