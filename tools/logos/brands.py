@@ -1318,7 +1318,7 @@ ALIASES += [
     ("Parivahan", ["VAAHAN"]),
     ("Shoppers Stop", ["SSLSTP"]),
     ("Tata CLiQ Luxury", ["TATLUX"]),
-    ("Airtel", ["AIRMCA"]),
+    ("Airtel", ["AIRMCA", "AIRDOT"]),
     ("DigiLocker", ["LOCKER"]),
     ("Telegram", ["TELEGR"]),
     ("Levi's", ["LEVIIN"]),

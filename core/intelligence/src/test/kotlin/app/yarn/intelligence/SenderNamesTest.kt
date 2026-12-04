@@ -20,7 +20,7 @@ class SenderNamesTest {
             "JD-GKKWIK-S" to "GoKwik", "TX-CFMTKT-S" to "ConfirmTkt", "JK-FNPTLS-S" to "Ferns N Petals", "JX-FNPCOM-S" to "Ferns N Petals", "JK-PUCDEL-S" to "Parivahan", "TX-AHLOTP-S" to "Apollo", "VM-INYKAA-S" to "Nykaa", "AX-SOULST-S" to "The Souled Store", "JD-ENKARO-T" to "EarnKaro",
             "VM-GRABON-S" to "GrabOn", "AD-SNPMNT-S" to "Snapmint", "JD-ZIVAME-S" to "Zivame", "AX-CHALOB-S" to "Chalo", "VM-EDUREK-S" to "Edureka", "JM-COSTAC-P" to "Costa Coffee",
             "VM-BBLITZ-S" to "Blitz", "TX-PLPRKS-S" to "Pine Labs",
-            "CP-CRACKU-S" to "Cracku", "VM-DLYOBJ-S" to "DailyObjects",
+            "CP-CRACKU-S" to "Cracku", "VM-DLYOBJ-S" to "DailyObjects", "AD-AIRDOT-S" to "Airtel",
             // Wider coverage, a few from each sector.
             "VM-TCSION-S" to "TCS", "AD-ECOURT-G" to "eCourts", "JD-LPUIND-S" to "Lovely Professional University", "AX-MYGATE-S" to "MyGate",
             "VM-DHANCO-S" to "Dhan", "JD-RARERB-P" to "Rare Rabbit", "AD-SAUDIA-S" to "Saudia", "VK-KEKAHR-S" to "Keka", "JM-FITPAS-P" to "FITPASS",

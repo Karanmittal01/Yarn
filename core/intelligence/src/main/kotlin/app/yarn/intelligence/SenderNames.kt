@@ -1941,6 +1941,7 @@ object SenderNames {
         Brand("SSLSTP", "Shoppers Stop"),
         Brand("TATLUX", "Tata CLiQ Luxury"),
         Brand("AIRMCA", "Airtel", Category.UPDATES), // missed-call alerts
+        Brand("AIRDOT", "Airtel", Category.UPDATES), // notices DoT has operators send (report spam to 1909)
         Brand("LOCKER", "DigiLocker", Category.UPDATES),
         Brand("COWIN", "CoWIN", Category.UPDATES),
         Brand("GOOGLE", "Google", Category.UPDATES),
