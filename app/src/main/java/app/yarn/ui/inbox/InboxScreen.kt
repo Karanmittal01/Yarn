@@ -186,7 +186,7 @@ fun InboxScreen(
     val context = LocalContext.current
     var logoFor by remember { mutableStateOf<InboxItem?>(null) }
     logoFor?.let { item ->
-        app.yarn.ui.common.LogoRequestDialog(item.conversation.title, item.conversation.addresses.firstOrNull().orEmpty()) { logoFor = null }
+        app.yarn.ui.common.LogoRequestDialog(item.conversation.title, item.conversation.addresses.firstOrNull().orEmpty(), item.conversation.id) { logoFor = null }
     }
     var crashNote by remember { mutableStateOf<app.yarn.ui.common.Feedback.Note?>(null) }
     crashNote?.let { note -> app.yarn.ui.common.FeedbackChooser(note) { crashNote = null } }

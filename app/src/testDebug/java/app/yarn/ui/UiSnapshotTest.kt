@@ -589,6 +589,21 @@ class UiSnapshotTest {
             }
         }
     }
+    // A logo request shows exactly what goes out: the sender, Yarn's version and its latest message, digits and link paths hidden.
+    @androidx.compose.runtime.Composable private fun LogoRequestMock(include: Boolean) {
+        val sample = app.yarn.ui.common.LogoRequests.excerpt(
+            "Dear Customer, Whenever you need us, we're just a tap away. We've credited Rs.100 to your Apollo 24|7 wallet. " +
+                "Use it to get an instant discount on your order: https://r35.in/APLHLT/ERgERvF1 *TCA",
+        )
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(24.dp)) {
+                androidx.compose.material3.Text("Request a logo for APLHLT?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 16.dp))
+                app.yarn.ui.common.LogoRequestPreview("APLHLT", "AX-APLHLT-P", sample, include) {}
+            }
+        }
+    }
+    @Test fun logoRequestWithMessage() = shot(true, "108_logo_request_message_dark") { LogoRequestMock(true) }
+    @Test fun logoRequestWithoutMessage() = shot(false, "109_logo_request_no_message_light") { LogoRequestMock(false) }
     @Test fun settingsSearchLock() = shot(true, "104_settings_search_lock_dark") { SearchMock("lock") }
     @Test fun settingsSearchDarkMode() = shot(false, "105_settings_search_dark_mode_light") { SearchMock("dark mode") }
     @Test fun settingsSearchEmpty() = shot(true, "106_settings_search_empty_dark") { SearchMock("") }

@@ -908,7 +908,7 @@
     <string name="pro_keep">Keep Pro</string>
     <string name="chip_pro_tabs">More tabs</string>
     <string name="logo_request_title">Request a logo for %1$s?</string>
-    <string name="logo_request_body">Yarn sends one text from your SIM to Yarn\'s developer with just this sender\'s ID (%1$s). Your messages are never shared. Normal SMS charges may apply.</string>
+    <string name="logo_request_body">Yarn sends this text from your SIM to Yarn\'s developer, so the right logo can be added. Digits and links in the message are hidden. Normal SMS charges may apply.</string>
     <string name="logo_request_send">Send request</string>
     <string name="logo_requested">Logo requested. Thank you!</string>
     <string name="logo_already_requested">You\'ve already asked for this logo. It comes in an update.</string>
@@ -1005,4 +1005,5 @@
     <string name="hint_backup">Google Drive backup and restore</string>
     <string name="hint_help">Report a problem or share an idea</string>
     <string name="hint_about">Version and privacy</string>
+    <string name="logo_request_include">Include their latest message</string>
 </resources>

@@ -12,7 +12,15 @@ import android.widget.Toast
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
@@ -27,8 +35,10 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
 /**
- * Asking for a missing logo in one tap: Yarn texts the sender's name and ID to its developer from
- * the phone's own SIM. Only those two are sent, never a message. Each sender is asked for once.
+ * Asking for a missing logo in one tap: Yarn texts the sender's name and ID to its developer from the
+ * phone's own SIM and, unless the user leaves it out, the sender's latest message with every digit and
+ * link path hidden ([excerpt]), so the business can be told apart. The user sees the exact text first.
+ * Each sender is asked for once.
  */
 object LogoRequests {
     enum class Outcome { SENT, ALREADY, LIMIT, FAILED }
@@ -48,14 +58,45 @@ object LogoRequests {
     fun wasRequested(context: Context, address: String): Boolean =
         key(address) in prefs(context).getStringSet(K_SENT, emptySet()).orEmpty()
 
-    /** The text that is sent: the sender and Yarn's version, in plain letters so it fits one SMS. */
-    fun text(name: String, address: String): String {
+    /**
+     * The text that is sent: the sender's ID and the name Yarn shows for it, Yarn's version, and the
+     * message [sample] when given (already passed through [excerpt]).
+     */
+    fun text(name: String, address: String, sample: String? = null, version: Int = BuildConfig.VERSION_CODE): String {
         val id = address.trim().uppercase()
-        val who = if (name.isBlank() || name.equals(id, ignoreCase = true) || name.equals(key(address), ignoreCase = true)) id else "$name ($id)"
-        return "Yarn logo request: $who. Yarn ${BuildConfig.VERSION_CODE}".take(160)
+        val plainId = name.isBlank() || name.equals(id, ignoreCase = true) || name.equals(key(address), ignoreCase = true)
+        val who = if (plainId) id else "$id, shown as \"$name\""
+        val head = "Yarn logo request: $who. Yarn $version"
+        return if (sample.isNullOrBlank()) head else "$head\nMessage: \"$sample\""
     }
 
-    suspend fun send(context: Context, name: String, address: String): Outcome = withContext(Dispatchers.IO) {
+    private val URL = Regex("(?i)\\b(?:https?://)?((?:[a-z0-9-]+\\.)+[a-z]{2,})(/\\S*)?")
+    private val EMAIL = Regex("(?i)[\\w.+-]+@((?:[\\w-]+\\.)+[a-z]{2,})")
+
+    /**
+     * A message as it may leave the phone in a logo request: every digit becomes "#" (codes, amounts,
+     * account and phone numbers), a link keeps only its website ("r35.in/...", the rest can carry personal
+     * tokens), an email address only its domain, and it's cut to [max] characters. Plain dots, not "…",
+     * so an English message stays in the plain SMS alphabet (160 characters a part, not 70).
+     */
+    fun excerpt(message: String, max: Int = 280): String {
+        // Email addresses first: their first half can look like a website ("care.team@…").
+        val body = EMAIL.replace(message) { "...@" + it.groupValues[1] }
+        val out = StringBuilder()
+        var at = 0
+        fun plain(s: String) = out.append(s.replace(Regex("\\d"), "#"))
+        for (m in URL.findAll(body)) {
+            if (m.range.first > 0 && body[m.range.first - 1] == '@') continue // part of an email address
+            plain(body.substring(at, m.range.first))
+            out.append(m.groupValues[1].lowercase()).append(if (m.groupValues[2].length > 1) "/..." else "")
+            at = m.range.last + 1
+        }
+        plain(body.substring(at))
+        val flat = out.toString().replace(Regex("\\s+"), " ").trim()
+        return if (flat.length <= max) flat else flat.take(max - 3).trimEnd() + "..."
+    }
+
+    suspend fun send(context: Context, name: String, address: String, sample: String? = null): Outcome = withContext(Dispatchers.IO) {
         val prefs = prefs(context)
         val sent = prefs.getStringSet(K_SENT, emptySet()).orEmpty()
         val key = key(address)
@@ -69,7 +110,7 @@ object LogoRequests {
         }
         // Counted as sent only once the phone confirms it went out (no signal, no SIM or no balance
         // all fail here), so a request that didn't go can be tried again.
-        val ok = withTimeoutOrNull(SENT_TIMEOUT_MS) { sendAndConfirm(context, "+$number", text(name, address)) } ?: false
+        val ok = withTimeoutOrNull(SENT_TIMEOUT_MS) { sendAndConfirm(context, "+$number", text(name, address, sample)) } ?: false
         if (!ok) return@withContext Outcome.FAILED
         prefs.edit {
             putStringSet(K_SENT, sent + key)
@@ -120,11 +161,12 @@ object LogoRequests {
 }
 
 /**
- * Confirms, then sends the request for [address]'s logo. Shows nothing if it was already asked for,
- * just a note saying so.
+ * Confirms, then sends the request for [address]'s logo, showing the exact text first. The sender's
+ * latest message (from chat [conversationId]) goes along, digits and link paths hidden, unless the user
+ * switches it off. Shows nothing if it was already asked for, just a note saying so.
  */
 @Composable
-fun LogoRequestDialog(name: String, address: String, onDismiss: () -> Unit) {
+fun LogoRequestDialog(name: String, address: String, conversationId: Long? = null, onDismiss: () -> Unit) {
     val context = LocalContext.current
     if (LogoRequests.wasRequested(context, address)) {
         androidx.compose.runtime.LaunchedEffect(address) {
@@ -134,10 +176,20 @@ fun LogoRequestDialog(name: String, address: String, onDismiss: () -> Unit) {
         return
     }
     val shown = name.ifBlank { address }
+    val sample by androidx.compose.runtime.produceState<String?>(null, conversationId) {
+        value = conversationId?.let { id ->
+            withContext(Dispatchers.IO) {
+                context.applicationContext.container.db.messages().recent(id, 20)
+                    .firstOrNull { !it.outgoing && it.body.isNotBlank() }?.body?.let { LogoRequests.excerpt(it) }
+            }
+        }
+    }
+    var include by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+    val message = sample?.takeIf { include }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.logo_request_title, shown)) },
-        text = { Text(stringResource(R.string.logo_request_body, address.trim().uppercase())) },
+        text = { LogoRequestPreview(name, address, sample, include) { include = it } },
         confirmButton = {
             TextButton(onClick = {
                 onDismiss()
@@ -145,7 +197,7 @@ fun LogoRequestDialog(name: String, address: String, onDismiss: () -> Unit) {
                 val app = context.applicationContext
                 Toast.makeText(app, R.string.logo_request_sending, Toast.LENGTH_SHORT).show()
                 app.container.scope.launch(Dispatchers.Main) {
-                    val note = when (LogoRequests.send(app, name, address)) {
+                    val note = when (LogoRequests.send(app, name, address, message)) {
                         LogoRequests.Outcome.SENT -> R.string.logo_requested
                         LogoRequests.Outcome.ALREADY -> R.string.logo_already_requested
                         LogoRequests.Outcome.LIMIT -> R.string.logo_request_limit
@@ -157,4 +209,30 @@ fun LogoRequestDialog(name: String, address: String, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** The dialog's body: what happens, the exact text that goes out, and the switch for the message. */
+@Composable
+internal fun LogoRequestPreview(name: String, address: String, sample: String?, include: Boolean, onInclude: (Boolean) -> Unit) {
+    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+        Text(stringResource(R.string.logo_request_body))
+        // Exactly what goes out.
+        Text(
+            LogoRequests.text(name, address, sample?.takeIf { include }),
+            style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+            modifier = androidx.compose.ui.Modifier.padding(top = 12.dp).fillMaxWidth()
+                .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .padding(12.dp),
+        )
+        if (sample != null) {
+            androidx.compose.foundation.layout.Row(
+                androidx.compose.ui.Modifier.fillMaxWidth().padding(top = 8.dp)
+                    .toggleable(include, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onInclude),
+                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+            ) {
+                Text(stringResource(R.string.logo_request_include), androidx.compose.ui.Modifier.weight(1f), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                androidx.compose.material3.Switch(checked = include, onCheckedChange = null)
+            }
+        }
+    }
 }

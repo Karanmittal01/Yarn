@@ -19,14 +19,18 @@ class FeedbackTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
 
     @Test
-    fun aLogoRequestCarriesOnlyTheSendersNameAndId() {
+    fun aLogoRequestNamesTheSenderAndCanCarryItsMessage() {
         val text = LogoRequests.text("Apollo Pharmacy", "cp-aplphr-s")
-        assertThat(text).startsWith("Yarn logo request: Apollo Pharmacy (CP-APLPHR-S).")
-        assertThat(text).endsWith("Yarn ${app.yarn.BuildConfig.VERSION_CODE}")
+        assertThat(text).isEqualTo("Yarn logo request: CP-APLPHR-S, shown as \"Apollo Pharmacy\". Yarn ${app.yarn.BuildConfig.VERSION_CODE}")
         // Plain ASCII, so it goes as one ordinary text.
         assertThat(text.all { it.code < 128 }).isTrue()
         assertThat(text.length).isAtMost(160)
         assertThat(LogoRequests.text("APLPHR", "CP-APLPHR-S")).startsWith("Yarn logo request: CP-APLPHR-S.")
+        // With the business's message: digits and link paths hidden, still plain ASCII for an English one.
+        val sample = LogoRequests.excerpt("Your Apollo Pharmacy order 18273 is out. Track: https://apollo.link/x?t=abc")
+        val withMessage = LogoRequests.text("Apollo Pharmacy", "CP-APLPHR-S", sample)
+        assertThat(withMessage).endsWith("Message: \"Your Apollo Pharmacy order ##### is out. Track: apollo.link/...\"")
+        assertThat(withMessage.all { it.code < 128 }).isTrue()
     }
 
     @Test

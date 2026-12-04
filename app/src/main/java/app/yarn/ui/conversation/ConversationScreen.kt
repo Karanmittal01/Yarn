@@ -209,7 +209,7 @@ fun ConversationScreen(
     val logoMissing = pro.isPro && !conv.isGroup && participants[conv.addresses.firstOrNull()]?.photoUri == null &&
         app.yarn.ui.common.BrandLogos.isMissing(context, conv.addresses.firstOrNull())
     var askLogo by remember { mutableStateOf(false) }
-    if (askLogo) app.yarn.ui.common.LogoRequestDialog(conv.title, conv.addresses.first()) { askLogo = false }
+    if (askLogo) app.yarn.ui.common.LogoRequestDialog(conv.title, conv.addresses.first(), conv.id) { askLogo = false }
 
     Box(Modifier.fillMaxSize().chatWallpaper()) {
     Scaffold(
