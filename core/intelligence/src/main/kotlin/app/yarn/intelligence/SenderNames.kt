@@ -1988,14 +1988,54 @@ object SenderNames {
         return a.any { it.isLetter() } || a.filter { it.isDigit() }.length in 3..8 && !a.startsWith("+")
     }
 
+    // ---- Brands downloaded after Yarn was built (the app's brand pack) ------------------------------
+
+    /** Downloaded brands, longest prefix first; they only name senders the built-in list doesn't know. */
+    @Volatile private var downloaded: List<Brand> = emptyList()
+    private val foundDownloaded = java.util.concurrent.ConcurrentHashMap<String, Brand>()
+    private val PACK_PREFIX = Regex("[A-Z0-9]{3,8}")
+
+    /**
+     * Brands that reached the phone after Yarn was built, as (sender-ID prefix, name). They give a name
+     * and a logo to sender IDs that no built-in brand claims, nothing more: a built-in brand always wins,
+     * and downloaded ones never count towards spam trust or sorting ([brandKey], [brandCategory]).
+     */
+    fun setDownloaded(brands: List<Pair<String, String>>) {
+        downloaded = brands
+            .filter { (p, n) -> PACK_PREFIX.matches(p) && n.isNotBlank() && n.length <= 60 }
+            .map { (p, n) -> Brand(p, n.trim()) }
+            .sortedByDescending { it.prefix.length }
+        foundDownloaded.clear()
+    }
+
+    private fun downloadedFor(address: String): Brand? {
+        val list = downloaded
+        if (list.isEmpty()) return null
+        val a = address.trim()
+        if (rcsAgent(a) != null || a.contains('@') || a.none { it.isLetter() }) return null
+        val token = SenderAnalyzer.brandToken(a)
+        if (token.isEmpty() || token.all(Char::isDigit) || token in NOT_BRANDS) return null
+        val hit = foundDownloaded.getOrPut(token) { list.firstOrNull { token.startsWith(it.prefix) } ?: NONE }
+        return hit.takeIf { it !== NONE }
+    }
+
     /** Readable name for an alphanumeric sender, or null when [address] isn't one. */
     fun pretty(address: String): String? {
         val a = address.trim()
         rcsAgent(a)?.let { id -> return agentBrand(id)?.name ?: agentName(id) }
         if (a.contains('@')) return null
         known(a)?.let { return it.name }
+        downloadedFor(a)?.let { return it.name }
         return if (a.none { it.isLetter() }) null else SenderAnalyzer.brandToken(a)
     }
+
+    /**
+     * The key of the logo to show for [address]: a built-in brand's, else a downloaded brand's. Only for
+     * showing a logo; whether a sender is a trusted brand is [brandKey].
+     */
+    fun logoKey(address: String): String? = brandKey(address) ?: downloadedFor(address)?.name?.let(::keyOf)
+
+    private fun keyOf(name: String) = name.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
 
     /** The usual category of a well-known business sender, used as a gentle prior. */
     fun brandCategory(address: String): Category? = known(address)?.category

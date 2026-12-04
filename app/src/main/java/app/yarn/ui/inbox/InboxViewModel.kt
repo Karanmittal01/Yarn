@@ -107,6 +107,8 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
     val items: StateFlow<List<InboxItem>?> = combine(_filter, ownTabs) { f, tabs -> f to tabs }
         .flatMapLatest { (f, tabs) -> c.conversations.observe(f, tabs).map { sectionOf(f) to it } }
         .combine(c.contacts.version) { list, _ -> list }
+        // Logos that arrived from Yarn's website show at once.
+        .combine(app.yarn.ui.common.BrandLogos.revision) { list, _ -> list }
         .combine(freshCodes) { list, codes -> list to codes }
         .combine(c.sims.sims) { (pair, codes), sims -> Triple(pair, codes, sims) }
         // Logos come and go with Pro.

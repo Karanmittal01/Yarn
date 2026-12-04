@@ -56,6 +56,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
+import app.yarn.data.brandpack.BrandPack
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 
@@ -90,6 +91,8 @@ class AppContainer(val app: Application) {
     val backup by lazy { BackupManager(app, db, store, sync, providerLock, settings) }
     val drive by lazy { GoogleDrive(app) }
     val cleaner by lazy { Cleaner(db, conversations, settings) }
+    /** Logos and business names that arrive without an app update; checked each time Yarn is opened. */
+    val brandPack by lazy { BrandPack(app, onChanged = { conversations.refreshDisplayNames() }) }
     val shareHolder = ShareHolder()
     /** Progress of sorting / re-sorting, shown as bars in the inbox and settings. */
     val progress = ProgressTracker()
@@ -126,6 +129,8 @@ class AppContainer(val app: Application) {
                 was = on
             }
         }
+        // Logos and names downloaded earlier, before the first check of this run.
+        scope.launch { brandPack.loadSaved() }
         refreshPlatformState()
         MaintenanceWorker.schedule(app)
         scope.launch {

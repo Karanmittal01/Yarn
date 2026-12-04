@@ -161,6 +161,8 @@ class MainActivity : FragmentActivity() {
         super.onResume()
         container.refreshPlatformState()
         updates.check()
+        // New logos and business names, if Yarn's website has any (at most every 10 minutes).
+        container.scope.launch { container.brandPack.refreshIfDue() }
         // A purchase made or a code redeemed in the Play Store unlocks Yarn on return.
         lifecycleScope.launch { container.licence.refresh() }
         // Keep the local store in sync with anything that changed while we were away.

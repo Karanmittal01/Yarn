@@ -19,22 +19,45 @@ object BrandLogos {
     @Volatile private var available: Set<String>? = null
     private val cache = LruCache<String, Bitmap>(48)
 
-    private fun names(context: Context): Set<String> = available ?: synchronized(this) {
+    // Logos that arrived after Yarn was built (data/brandpack/BrandPack): they win over a built-in one.
+    @Volatile private var downloadedDir: java.io.File? = null
+    @Volatile private var downloaded: Set<String> = emptySet()
+    private val _revision = kotlinx.coroutines.flow.MutableStateFlow(0)
+    /** Goes up whenever downloaded logos change, so lists showing logos draw them again. */
+    val revision: kotlinx.coroutines.flow.StateFlow<Int> = _revision
+
+    /**
+     * Logos saved in [dir] (as "<key>.webp") for [keys], from the brand pack. Always draws logos again: a
+     * corrected logo keeps its key, so an unchanged set of keys doesn't mean unchanged pictures.
+     */
+    fun useDownloaded(dir: java.io.File, keys: Set<String>) {
+        downloadedDir = dir
+        downloaded = keys
+        cache.evictAll()
+        _revision.value++
+    }
+
+    private fun names(context: Context): Set<String> = (available ?: synchronized(this) {
         available ?: runCatching { context.assets.list(DIR)?.map { it.substringBeforeLast('.') }?.toSet() }
             .getOrNull().orEmpty().also { available = it }
-    }
+    }) + downloaded
 
     /** Logos are part of Yarn Pro; without it, businesses show their initial like anyone else. */
     @Volatile var enabled: Boolean = true
 
-    /** "logo:hdfcbank" for a business sender with a bundled logo, else null. */
+    /** "logo:hdfcbank" for a business sender with a logo, else null. */
     fun uri(context: Context, address: String?): String? = if (enabled) find(context, address) else null
 
-    /** The bundled logo for [address], whether or not logos are shown. */
+    /** The logo for [address], whether or not logos are shown. */
     fun find(context: Context, address: String?): String? {
         if (address.isNullOrBlank()) return null
-        val key = SenderNames.brandKey(address) ?: return null
-        return if (key in names(context)) SCHEME + key else null
+        val key = SenderNames.logoKey(address) ?: return null
+        // A downloaded logo carries the revision, so a corrected one replaces the old picture on screen.
+        return when (key) {
+            in downloaded -> "$SCHEME$key#${_revision.value}"
+            in names(context) -> SCHEME + key
+            else -> null
+        }
     }
 
     /**
@@ -50,9 +73,11 @@ object BrandLogos {
     /** The logo as a square bitmap (decoded once, then cached), or null if [uri] isn't a logo. */
     fun bitmap(context: Context, uri: String): Bitmap? {
         if (!isLogo(uri)) return null
-        val key = uri.removePrefix(SCHEME)
+        val key = uri.removePrefix(SCHEME).substringBefore('#')
         cache.get(key)?.let { return it }
-        val bmp = runCatching { context.assets.open("$DIR/$key.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull() ?: return null
+        val file = downloadedDir?.takeIf { key in downloaded }?.let { java.io.File(it, "$key.webp") }
+        val bmp = (file?.let { f -> runCatching { BitmapFactory.decodeFile(f.path) }.getOrNull() }
+            ?: runCatching { context.assets.open("$DIR/$key.webp").use { BitmapFactory.decodeStream(it) } }.getOrNull()) ?: return null
         cache.put(key, bmp)
         return bmp
     }
