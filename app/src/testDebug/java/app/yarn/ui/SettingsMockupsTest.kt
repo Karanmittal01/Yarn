@@ -25,6 +25,7 @@ import androidx.compose.material.icons.automirrored.outlined.Send
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Archive
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoDelete
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Category
@@ -89,7 +90,7 @@ import java.io.File
 class SettingsMockupsTest {
     @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
-    private fun shot(dark: Boolean, name: String, content: @Composable () -> Unit) {
+    private fun shot(dark: Boolean, name: String, screenLine: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { YarnTheme(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT) { content() } }
         compose.waitForIdle()
         val view = compose.activity.window.decorView
@@ -99,7 +100,22 @@ class SettingsMockupsTest {
         val bg = bmp.getPixel(4, bmp.height - 4)
         var bottom = bmp.height - 1
         while (bottom > 0 && (0 until bmp.width step 7).all { bmp.getPixel(it, bottom) == bg }) bottom--
-        val trimmed = Bitmap.createBitmap(bmp, 0, 0, bmp.width, minOf(bmp.height, bottom + 60))
+        val trimmed = Bitmap.createBitmap(bmp, 0, 0, bmp.width, minOf(bmp.height, bottom + 60)).copy(Bitmap.Config.ARGB_8888, true)
+        if (screenLine) {
+            // Where a typical phone's first screen ends (891dp tall), so the length can be judged.
+            val density = compose.activity.resources.displayMetrics.density
+            val y = 891 * density
+            val paint = android.graphics.Paint().apply {
+                color = android.graphics.Color.rgb(255, 64, 129); strokeWidth = 2.5f * density
+                pathEffect = android.graphics.DashPathEffect(floatArrayOf(10 * density, 6 * density), 0f)
+            }
+            val canvas = android.graphics.Canvas(trimmed)
+            canvas.drawLine(0f, y, trimmed.width.toFloat(), y, paint)
+            val label = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = android.graphics.Color.rgb(255, 64, 129); textSize = 12 * density; isFakeBoldText = true
+            }
+            canvas.drawText("first screen ends here", trimmed.width - label.measureText("first screen ends here") - 8 * density, y - 6 * density, label)
+        }
         val out = File("build/ui-snapshots/settings-mockups").apply { mkdirs() }
         File(out, "$name.png").outputStream().use { trimmed.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
@@ -389,6 +405,181 @@ class SettingsMockupsTest {
         }
         Footer()
     }
+
+    // ---- Round two: Pro at the top, search, quick switches, about 1.5 screens long --------------
+
+    /** The profile and Yarn Pro as one card, like a membership card. */
+    @Composable private fun MemberCard() {
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp))
+                .background(Brush.linearGradient(listOf(Color(0xFF1466F0), Color(0xFF7C5CFF))))
+                .padding(18.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(56.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.25f)).padding(3.dp)) { Avatar(50) }
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Karan Mittal", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = Color.White)
+                    Text("+91 99100 22334 · Airtel", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.8f))
+                }
+                Icon(Icons.Outlined.Edit, null, Modifier.size(20.dp), tint = Color.White.copy(alpha = 0.85f))
+            }
+            Spacer(Modifier.height(16.dp))
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.16f)).padding(horizontal = 14.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(22.dp), tint = Color.White)
+                Spacer(Modifier.width(10.dp))
+                Text("Yarn Pro", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                Text("  ·  Lifetime", style = MaterialTheme.typography.bodyMedium, color = Color.White.copy(alpha = 0.85f), modifier = Modifier.weight(1f))
+                Icon(Icons.Outlined.ChevronRight, null, tint = Color.White)
+            }
+        }
+    }
+
+    /** A quick switch as a tile, like the phone's own quick settings: filled when on. */
+    @Composable private fun QuickTile(icon: ImageVector, title: String, on: Boolean, modifier: Modifier) {
+        val c = MaterialTheme.colorScheme
+        Column(
+            modifier.clip(RoundedCornerShape(20.dp)).background(if (on) c.primaryContainer else settingsCardColor()).padding(horizontal = 12.dp, vertical = 12.dp),
+        ) {
+            Box(Modifier.size(36.dp).clip(CircleShape).background(if (on) c.primary else c.surfaceVariant), contentAlignment = Alignment.Center) {
+                Icon(icon, null, Modifier.size(20.dp), tint = if (on) c.onPrimary else c.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, color = if (on) c.onPrimaryContainer else c.onSurface)
+            Text(if (on) "On" else "Off", style = MaterialTheme.typography.labelMedium, color = if (on) c.onPrimaryContainer.copy(alpha = 0.75f) else c.onSurfaceVariant)
+        }
+    }
+
+    // D: membership card, search, six quick tiles, folders, then every setting in one card.
+    @Composable private fun OptionD() = Page {
+        TopBar(search = false)
+        MemberCard()
+        Spacer(Modifier.height(12.dp))
+        SearchPill()
+        Header("Quick switches")
+        val tiles = listOf(
+            listOf(Triple(Icons.Outlined.DarkMode, "Dark theme", true), Triple(Icons.Outlined.Lock, "App lock", false), Triple(Icons.Outlined.Visibility, "Previews", true)),
+            listOf(Triple(Icons.Outlined.Quickreply, "Smart replies", true), Triple(Icons.Outlined.DoneAll, "Delivery ticks", true), Triple(Icons.Outlined.AutoDelete, "Clean OTPs", true)),
+        )
+        tiles.forEach { row ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                row.forEach { (icon, title, on) -> QuickTile(icon, title, on, Modifier.weight(1f)) }
+            }
+        }
+        Spacer(Modifier.height(4.dp))
+        Folders()
+        Header("All settings")
+        Card {
+            Line(Icons.Outlined.Category, blue, "Tabs & sorting", "On")
+            Line(Icons.Outlined.Notifications, orange, "Notifications")
+            Line(Icons.Outlined.GppGood, red, "Spam & blocking")
+            Line(Icons.AutoMirrored.Outlined.Send, green, "Chats, SIMs & MMS")
+            Line(Icons.Outlined.Palette, purple, "Look & feel", "System")
+            Line(Icons.Outlined.Backup, emerald, "Backup & clean-up", "Daily")
+            Line(Icons.AutoMirrored.Outlined.HelpOutline, teal, "Help & feedback")
+            Line(Icons.Outlined.Info, grey, "About Yarn", "0.1.6100", divider = false)
+        }
+        Footer()
+    }
+
+    /** A setting as a small two-column tile: icon and name on one line. */
+    @Composable private fun SmallTile(icon: ImageVector, color: Color, title: String, modifier: Modifier) {
+        Row(
+            modifier.height(58.dp).clip(RoundedCornerShape(18.dp)).background(settingsCardColor()).padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Tile(icon, color, 30)
+            Spacer(Modifier.width(10.dp))
+            Text(title, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp), fontWeight = FontWeight.Medium, maxLines = 1)
+        }
+    }
+
+    // E: Pro banner first, search, four switches, settings as a compact two-column grid.
+    @Composable private fun OptionE() = Page {
+        Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(38)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Karan Mittal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("+91 99100 22334", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Filled.Close, null, Modifier.size(24.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        ProBanner()
+        Spacer(Modifier.height(12.dp))
+        SearchPill()
+        Spacer(Modifier.height(12.dp))
+        Folders()
+        Header("Quick switches")
+        Card {
+            SwitchLine(Icons.Outlined.DarkMode, indigo, "Dark theme", true)
+            SwitchLine(Icons.Outlined.Lock, purple, "App lock", false)
+            SwitchLine(Icons.Outlined.Visibility, orange, "Show messages in notifications", true)
+            SwitchLine(Icons.Outlined.Quickreply, teal, "Smart replies", true, divider = false)
+        }
+        Header("Settings")
+        val grid = listOf(
+            Triple(Icons.Outlined.Category, blue, "Tabs & sorting") to Triple(Icons.Outlined.Notifications, orange, "Notifications"),
+            Triple(Icons.Outlined.GppGood, red, "Spam & blocking") to Triple(Icons.AutoMirrored.Outlined.Send, green, "Chats & SIMs"),
+            Triple(Icons.Outlined.Palette, purple, "Look & feel") to Triple(Icons.Outlined.Backup, emerald, "Backup"),
+            Triple(Icons.Outlined.CleaningServices, emerald, "Clean-up") to Triple(Icons.Outlined.Storefront, pink, "Logos"),
+            Triple(Icons.AutoMirrored.Outlined.HelpOutline, teal, "Help") to Triple(Icons.Outlined.Info, grey, "About"),
+        )
+        grid.forEach { (a, b) ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SmallTile(a.first, a.second, a.third, Modifier.weight(1f))
+                SmallTile(b.first, b.second, b.third, Modifier.weight(1f))
+            }
+        }
+        Footer()
+    }
+
+    // F: each section opens with its most-used switch, then the rest of it one tap away.
+    @Composable private fun OptionF() = Page {
+        TopBar(search = false)
+        MemberCard()
+        Spacer(Modifier.height(12.dp))
+        SearchPill()
+        Spacer(Modifier.height(12.dp))
+        Folders()
+        Header("Look & feel")
+        Card {
+            SwitchLine(Icons.Outlined.DarkMode, indigo, "Dark theme", true)
+            Line(Icons.Outlined.Palette, purple, "Colours, wallpaper & text size", divider = false)
+        }
+        Header("Notifications")
+        Card {
+            SwitchLine(Icons.Outlined.Visibility, orange, "Show messages in notifications", true)
+            Line(Icons.Outlined.Notifications, orange, "Sounds & alerts for each tab", divider = false)
+        }
+        Header("Inbox & chats")
+        Card {
+            SwitchLine(Icons.Outlined.Quickreply, teal, "Smart replies", true)
+            Line(Icons.Outlined.Category, blue, "Tabs & sorting", "On")
+            Line(Icons.Outlined.GppGood, red, "Spam & blocking")
+            Line(Icons.AutoMirrored.Outlined.Send, green, "Sending, SIMs & MMS", divider = false)
+        }
+        Header("Privacy & backup")
+        Card {
+            SwitchLine(Icons.Outlined.Lock, purple, "App lock", false)
+            Line(Icons.Outlined.Backup, emerald, "Backup & clean-up", "Daily", divider = false)
+        }
+        Spacer(Modifier.height(12.dp))
+        Card {
+            Line(Icons.AutoMirrored.Outlined.HelpOutline, teal, "Help & feedback")
+            Line(Icons.Outlined.Info, grey, "About Yarn", "0.1.6100", divider = false)
+        }
+        Footer()
+    }
+
+    @Test fun optionD() = shot(true, "D_card_tiles_dark", screenLine = true) { OptionD() }
+    @Test fun optionDLight() = shot(false, "D_card_tiles_light", screenLine = true) { OptionD() }
+    @Test fun optionE() = shot(true, "E_switches_grid_dark", screenLine = true) { OptionE() }
+    @Test fun optionF() = shot(true, "F_sections_dark", screenLine = true) { OptionF() }
 
     @Test fun optionA() = shot(true, "A_list_dark") { OptionA() }
     @Test fun optionALight() = shot(false, "A_list_light") { OptionA() }
