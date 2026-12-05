@@ -1,0 +1,256 @@
+package app.yarn.ui.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.automirrored.outlined.Send
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.AutoDelete
+import androidx.compose.material.icons.outlined.Backup
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.outlined.CleaningServices
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.DoneAll
+import androidx.compose.material.icons.outlined.GppGood
+import androidx.compose.material.icons.outlined.GppMaybe
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.StarOutline
+import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.WorkspacePremium
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import app.yarn.BuildConfig
+import app.yarn.R
+import app.yarn.billing.Access
+import app.yarn.data.prefs.AppSettings
+import app.yarn.data.prefs.ThemeMode
+import app.yarn.data.prefs.sortingOn
+import app.yarn.data.repo.Cleaner
+
+/*
+ * The settings home, top to bottom: Yarn Pro, a search box, the folders as round buttons, a few quick
+ * switches, then every settings page as one line each. No hint text under the names: the names say
+ * what's inside, and search finds the rest.
+ */
+
+private val PRO_GRADIENT = Brush.linearGradient(listOf(Color(0xFF1466F0), Color(0xFF7C5CFF)))
+
+/** Yarn Pro on top: the trial's days left, how it was bought, or an invitation on the free plan. */
+@Composable
+fun ProBanner(plan: Access?, onClick: () -> Unit) {
+    plan ?: return
+    val (title, sub) = when (plan) {
+        is Access.Trial -> stringResource(R.string.pro_row_title) to pluralStringResource(R.plurals.pro_banner_trial, plan.daysLeft, plan.daysLeft)
+        is Access.Pro -> stringResource(R.string.pro_row_title) to when {
+            plan.lifetime -> stringResource(R.string.pro_banner_lifetime)
+            plan.until != null -> stringResource(R.string.pro_banner_until, app.yarn.ui.paywall.proUntil(plan.until))
+            else -> stringResource(R.string.pro_banner_active)
+        }
+        is Access.Free -> if (plan.pending) stringResource(R.string.plan_pending_title) to stringResource(R.string.plan_pending_sub)
+            else stringResource(R.string.pro_get) to stringResource(R.string.pro_banner_free)
+    }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(PRO_GRADIENT)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(26.dp), tint = Color.White)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Color.White)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.88f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+        Icon(Icons.Outlined.ChevronRight, null, tint = Color.White)
+    }
+}
+
+/** A search box that isn't one yet: a tap turns the page into settings search. */
+@Composable
+fun SearchSettingsBox(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().height(50.dp).clip(CircleShape).background(settingsCardColor())
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.Search, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Text(stringResource(R.string.search_settings), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Where the folders and "read all" go, as the profile page opens them. */
+enum class Folder { STARRED, ARCHIVED, SPAM, BIN, READ_ALL }
+
+/** The folders as a row of round buttons. */
+@Composable
+fun FolderButtons(hasUnread: Boolean, onOpen: (Folder) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+    ) {
+        FolderButton(Icons.Outlined.StarOutline, stringResource(R.string.starred), Color(0xFFFF9500)) { onOpen(Folder.STARRED) }
+        FolderButton(Icons.Outlined.Archive, stringResource(R.string.archived), Color(0xFF0FA3B1)) { onOpen(Folder.ARCHIVED) }
+        FolderButton(Icons.Outlined.GppMaybe, stringResource(R.string.verdict_spam), Color(0xFFF2453D)) { onOpen(Folder.SPAM) }
+        FolderButton(Icons.Outlined.DeleteOutline, stringResource(R.string.folder_bin), Color(0xFF8E8E93)) { onOpen(Folder.BIN) }
+        FolderButton(Icons.Outlined.DoneAll, stringResource(R.string.read_all), Color(0xFF1466F0), enabled = hasUnread) { onOpen(Folder.READ_ALL) }
+    }
+}
+
+@Composable
+private fun FolderButton(icon: ImageVector, label: String, color: Color, enabled: Boolean = true, onClick: () -> Unit) {
+    val alpha = if (enabled) 1f else 0.38f
+    Column(
+        Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(color.copy(alpha = 0.16f * alpha)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(24.dp), tint = color.copy(alpha = alpha))
+        }
+        Text(
+            label, style = MaterialTheme.typography.labelMedium, maxLines = 1,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.padding(top = 6.dp),
+        )
+    }
+}
+
+/** A section's name above its card. */
+@Composable
+fun HomeHeader(text: String) = Text(
+    text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
+    modifier = Modifier.padding(start = 6.dp, top = 18.dp, bottom = 8.dp).semantics { heading() },
+)
+
+@Composable
+fun HomeCard(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = 4.dp), content = content)
+
+@Composable
+private fun ColourTile(icon: ImageVector, color: Color) {
+    Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(color), contentAlignment = Alignment.Center) {
+        Icon(icon, null, Modifier.size(19.dp), tint = Color.White)
+    }
+}
+
+@Composable
+private fun HomeDivider() = HorizontalDivider(Modifier.padding(start = 60.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+/** One line per page: a coloured tile, the name, what it's set to, a chevron. */
+@Composable
+fun HomeLine(icon: ImageVector, color: Color, title: String, value: String? = null, divider: Boolean = true, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 54.dp).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ColourTile(icon, color)
+        Spacer(Modifier.width(14.dp))
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        value?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
+        Icon(Icons.Outlined.ChevronRight, null, Modifier.padding(start = 4.dp).size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+    }
+    if (divider) HomeDivider()
+}
+
+/** A quick switch; with [locked], a PRO tag instead and a tap opens Yarn Pro. */
+@Composable
+private fun QuickSwitch(icon: ImageVector, color: Color, title: String, checked: Boolean, locked: Boolean = false, divider: Boolean = true, onLocked: () -> Unit = {}, onChange: (Boolean) -> Unit) {
+    val row = if (locked) Modifier.clickable(role = Role.Button, onClick = onLocked)
+    else Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange)
+    Row(Modifier.fillMaxWidth().heightIn(min = 54.dp).then(row).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        ColourTile(icon, color)
+        Spacer(Modifier.width(14.dp))
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (locked) app.yarn.ui.paywall.ProBadge() else Switch(checked = checked, onCheckedChange = null)
+    }
+    if (divider) HomeDivider()
+}
+
+/** Auto clean-up as one switch: on clears codes after a day and offers after 30 days; off keeps everything. */
+fun withAutoClean(s: AppSettings, on: Boolean): AppSettings =
+    if (on) s.copy(otpAutoDeleteMinutes = s.otpAutoDeleteMinutes.takeIf { it > 0 } ?: 1440, promoAutoDeleteDays = s.promoAutoDeleteDays.takeIf { it > 0 } ?: 30)
+    else s.copy(otpAutoDeleteMinutes = 0, promoAutoDeleteDays = 0, spamAutoDeleteDays = 0)
+
+/** Smart sorting as one switch; turning it on also turns on the smart features it needs. */
+fun withSorting(s: AppSettings, on: Boolean): AppSettings = if (on) s.copy(autoCategorize = true, aiEnabled = true) else s.copy(autoCategorize = false)
+
+/**
+ * The switches people reach for most: dark theme and app lock, and Pro's smart sorting and auto
+ * clean-up. [dark] is what the screen shows now, so "follow the phone" counts as whichever it is.
+ */
+@Composable
+fun QuickSwitches(s: AppSettings, dark: Boolean, pro: Boolean, onUpdate: ((AppSettings) -> AppSettings) -> Unit, onPro: () -> Unit) {
+    HomeCard {
+        QuickSwitch(Icons.Outlined.DarkMode, Color(0xFF4F5BD5), stringResource(R.string.dark_theme), dark) { v ->
+            onUpdate { it.copy(theme = if (v) ThemeMode.DARK else ThemeMode.LIGHT) }
+        }
+        QuickSwitch(Icons.Outlined.Lock, Color(0xFF7C5CFF), stringResource(R.string.app_lock), s.appLock) { v -> onUpdate { it.copy(appLock = v) } }
+        QuickSwitch(Icons.Outlined.Category, Color(0xFF1466F0), stringResource(R.string.smart_sorting), s.sortingOn) { v -> onUpdate { withSorting(it, v) } }
+        QuickSwitch(
+            Icons.Outlined.AutoDelete, Color(0xFF00A86B), stringResource(R.string.auto_clean), pro && Cleaner.isAutoCleanOn(s),
+            locked = !pro, divider = false, onLocked = onPro,
+        ) { v -> onUpdate { withAutoClean(it, v) } }
+    }
+}
+
+/** Every settings page, one line each, then help and about. */
+@Composable
+fun SettingsList(s: AppSettings, pro: Boolean, onOpen: (SettingsPage) -> Unit, onHelp: () -> Unit) {
+    @Composable fun line(page: SettingsPage, icon: ImageVector, color: Color, value: String? = null, divider: Boolean = true) =
+        HomeLine(icon, color, stringResource(page.title), value, divider) { onOpen(page) }
+    HomeCard {
+        line(SettingsPage.AI, Icons.Outlined.Category, Color(0xFF1466F0), stringResource(if (s.sortingOn) R.string.on else R.string.off))
+        line(SettingsPage.NOTIFICATIONS, Icons.Outlined.Notifications, Color(0xFFFF9500))
+        line(SettingsPage.BLOCKED, Icons.Outlined.GppGood, Color(0xFFF2453D))
+        line(SettingsPage.MESSAGING, Icons.AutoMirrored.Outlined.Send, Color(0xFF34C759))
+        line(SettingsPage.APPEARANCE, Icons.Outlined.Palette, Color(0xFF7C5CFF), themeLabel(s.theme))
+        line(SettingsPage.PRIVACY, Icons.Outlined.Lock, Color(0xFF0FA3B1))
+        line(SettingsPage.BACKUP, Icons.Outlined.Backup, Color(0xFFFF9500))
+        line(SettingsPage.CLEANUP, Icons.Outlined.CleaningServices, Color(0xFF00A86B), if (pro && Cleaner.isAutoCleanOn(s)) stringResource(R.string.auto) else null)
+        line(SettingsPage.LOGOS, Icons.Outlined.Storefront, Color(0xFFE8457C), divider = false)
+    }
+    Spacer(Modifier.height(12.dp))
+    HomeCard {
+        HomeLine(Icons.AutoMirrored.Outlined.HelpOutline, Color(0xFF0FA3B1), stringResource(R.string.help_feedback), onClick = onHelp)
+        HomeLine(Icons.Outlined.Info, Color(0xFF8E8E93), stringResource(R.string.about_yarn), BuildConfig.VERSION_NAME, divider = false) { onOpen(SettingsPage.ABOUT) }
+    }
+}

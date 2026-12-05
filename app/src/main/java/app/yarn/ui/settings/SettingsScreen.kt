@@ -1,5 +1,7 @@
 package app.yarn.ui.settings
 
+import androidx.compose.material.icons.outlined.GppGood
+import androidx.compose.material.icons.outlined.Category
 import app.yarn.data.prefs.sortingOn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -77,15 +79,17 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import app.yarn.R
 
+/** Settings pages, named for what people look for (the names in code are older than the titles). */
 enum class SettingsPage(@androidx.annotation.StringRes val title: Int) {
-    APPEARANCE(R.string.appearance),
+    APPEARANCE(R.string.look_feel),
     NOTIFICATIONS(R.string.notifications),
-    MESSAGING(R.string.messaging),
-    AI(R.string.smart_features),
+    MESSAGING(R.string.chats_sims),
+    AI(R.string.tabs_sorting),
     PRIVACY(R.string.privacy_security),
     CLEANUP(R.string.clean_up),
-    BLOCKED(R.string.blocked_filters),
+    BLOCKED(R.string.spam_blocking),
     BACKUP(R.string.backup_restore),
+    LOGOS(R.string.business_logos),
     ABOUT(R.string.about_yarn),
 }
 
@@ -156,25 +160,21 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.settingsHubItems(
     item { Spacer(Modifier.height(10.dp)) }
     item {
         SettingsGroup {
-            NavRow(Icons.Outlined.Palette, stringResource(R.string.appearance), themeLabel(s.theme), Color(0xFF7C5CFF), stringResource(R.string.hint_appearance)) { onOpen(SettingsPage.APPEARANCE) }
-            NavRow(Icons.Outlined.Notifications, stringResource(R.string.notifications), null, Color(0xFFF2453D), stringResource(R.string.hint_notifications)) { onOpen(SettingsPage.NOTIFICATIONS) }
-            NavRow(Icons.Outlined.Sms, stringResource(R.string.messaging), null, Color(0xFF34C759), stringResource(R.string.hint_messaging)) { onOpen(SettingsPage.MESSAGING) }
+            NavRow(Icons.Outlined.Category, stringResource(SettingsPage.AI.title), stringResource(if (s.sortingOn) R.string.on else R.string.off), Color(0xFF1466F0)) { onOpen(SettingsPage.AI) }
+            NavRow(Icons.Outlined.Notifications, stringResource(SettingsPage.NOTIFICATIONS.title), null, Color(0xFFFF9500)) { onOpen(SettingsPage.NOTIFICATIONS) }
+            NavRow(Icons.Outlined.GppGood, stringResource(SettingsPage.BLOCKED.title), null, Color(0xFFF2453D)) { onOpen(SettingsPage.BLOCKED) }
+            NavRow(Icons.Outlined.Sms, stringResource(SettingsPage.MESSAGING.title), null, Color(0xFF34C759)) { onOpen(SettingsPage.MESSAGING) }
+            NavRow(Icons.Outlined.Palette, stringResource(SettingsPage.APPEARANCE.title), themeLabel(s.theme), Color(0xFF7C5CFF)) { onOpen(SettingsPage.APPEARANCE) }
+            NavRow(Icons.Outlined.Lock, stringResource(SettingsPage.PRIVACY.title), null, Color(0xFF0FA3B1)) { onOpen(SettingsPage.PRIVACY) }
+            NavRow(Icons.Outlined.Backup, stringResource(SettingsPage.BACKUP.title), null, Color(0xFFFF9500)) { onOpen(SettingsPage.BACKUP) }
+            NavRow(Icons.Outlined.CleaningServices, stringResource(SettingsPage.CLEANUP.title), if (app.yarn.data.repo.Cleaner.isAutoCleanOn(s) && rememberPro()) stringResource(R.string.auto) else null, Color(0xFF00A86B)) { onOpen(SettingsPage.CLEANUP) }
+            NavRow(Icons.Outlined.Storefront, stringResource(SettingsPage.LOGOS.title), null, Color(0xFFE8457C)) { onOpen(SettingsPage.LOGOS) }
         }
     }
     item { Spacer(Modifier.height(10.dp)) }
     item {
         SettingsGroup {
-            NavRow(Icons.Outlined.AutoAwesome, stringResource(R.string.smart_features), if (s.aiEnabled) stringResource(R.string.on) else stringResource(R.string.off), Color(0xFF1466F0), stringResource(R.string.hint_smart)) { onOpen(SettingsPage.AI) }
-            NavRow(Icons.Outlined.Lock, stringResource(R.string.privacy_security), null, Color(0xFF0FA3B1), stringResource(R.string.hint_privacy)) { onOpen(SettingsPage.PRIVACY) }
-            NavRow(Icons.Outlined.CleaningServices, stringResource(R.string.clean_up), if (app.yarn.data.repo.Cleaner.isAutoCleanOn(s) && rememberPro()) stringResource(R.string.auto) else null, Color(0xFF00A86B), stringResource(R.string.hint_cleanup)) { onOpen(SettingsPage.CLEANUP) }
-            NavRow(Icons.Outlined.Block, stringResource(R.string.blocked), null, Color(0xFF8E8E93), stringResource(R.string.hint_blocked)) { onOpen(SettingsPage.BLOCKED) }
-        }
-    }
-    item { Spacer(Modifier.height(10.dp)) }
-    item {
-        SettingsGroup {
-            NavRow(Icons.Outlined.Backup, stringResource(R.string.backup_restore), null, Color(0xFFFF9500), stringResource(R.string.hint_backup)) { onOpen(SettingsPage.BACKUP) }
-            NavRow(Icons.Outlined.Info, stringResource(R.string.about), BuildConfig.VERSION_NAME, Color(0xFF636366), stringResource(R.string.hint_about)) { onOpen(SettingsPage.ABOUT) }
+            NavRow(Icons.Outlined.Info, stringResource(R.string.about), BuildConfig.VERSION_NAME, Color(0xFF636366)) { onOpen(SettingsPage.ABOUT) }
         }
     }
 }
@@ -199,7 +199,7 @@ private fun swipeOptions() = listOf(
 fun AppearanceScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    SettingsScaffold(stringResource(R.string.appearance), onBack) {
+    SettingsScaffold(stringResource(R.string.look_feel), onBack) {
         item { SectionHeader(stringResource(R.string.language)) }
         item {
             SettingsGroup {
@@ -236,15 +236,6 @@ fun AppearanceScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             WallpaperPicker(wallpaper, pro) { w ->
                 if (!pro && w != app.yarn.ui.theme.Wallpaper.DEFAULT) vm.c.licence.requestPro()
                 else if (pro) vm.update { it.copy(chatWallpaper = if (w == app.yarn.ui.theme.Wallpaper.DEFAULT) "" else w.name) }
-            }
-        }
-        // Asking for every missing logo at once (the inbox asks for one at a time).
-        item { SectionHeader(stringResource(R.string.business_logos)) }
-        item {
-            SettingsGroup {
-                // Logos are part of Pro, like asking for one from the inbox.
-                if (rememberPro()) app.yarn.ui.common.MissingLogosRow()
-                else ProLockedRow(stringResource(R.string.logos_request_all), stringResource(R.string.pro_f_logos), Icons.Outlined.Storefront)
             }
         }
         item { SectionHeader(stringResource(R.string.text_size)) }
@@ -366,7 +357,7 @@ fun MessagingScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val sims = vm.c.sims.current()
-    SettingsScaffold(stringResource(R.string.messaging), onBack) {
+    SettingsScaffold(stringResource(R.string.chats_sims), onBack) {
         item { SectionHeader(stringResource(R.string.sending)) }
         item {
             SettingsGroup {
@@ -403,6 +394,8 @@ fun MessagingScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 }
             }
         }
+        // Smart replies and translation work inside chats, so they live here.
+        assistItems(s) { t -> vm.update(t) }
     }
 }
 
@@ -426,6 +419,28 @@ fun PrivacyScreen(vm: SettingsViewModel, onBack: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
+            )
+        }
+    }
+}
+
+/** Business logos: asking for every missing one at once (the inbox asks for one at a time). */
+@Composable
+fun LogosScreen(onBack: () -> Unit) {
+    SettingsScaffold(stringResource(R.string.business_logos), onBack) {
+        item {
+            SettingsGroup {
+                // Logos are part of Pro, like asking for one from the inbox.
+                if (rememberPro()) app.yarn.ui.common.MissingLogosRow()
+                else ProLockedRow(stringResource(R.string.logos_request_all), stringResource(R.string.pro_f_logos), Icons.Outlined.Storefront)
+            }
+        }
+        item {
+            Text(
+                stringResource(R.string.logos_auto_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp),
             )
         }
     }

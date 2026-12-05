@@ -1,5 +1,6 @@
 package app.yarn.ui
 
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -137,6 +138,7 @@ fun YarnNavHost(external: StateFlow<ExternalNav?>, consume: () -> Unit) {
                 onSaveProfile = inboxVm::saveProfile,
                 onClose = { nav.popBackStack() },
                 plan = plan,
+                onUpdate = { t -> context.container.scope.launch(app.yarn.CrashLog.handler) { context.container.settings.update(t) } },
             )
         }
         composable<PlanRoute> { app.yarn.ui.paywall.PaywallScreen(onBack = { nav.popBackStack() }) }
@@ -178,8 +180,9 @@ fun YarnNavHost(external: StateFlow<ExternalNav?>, consume: () -> Unit) {
                 SettingsPage.AI -> AiSettingsScreen(vm, back)
                 SettingsPage.PRIVACY -> PrivacyScreen(vm, back)
                 SettingsPage.CLEANUP -> CleanerScreen(yarnViewModel { CleanerViewModel(it) }, back, onOpenBin = { nav.navigate(BinRoute) })
-                SettingsPage.BLOCKED -> BlockedScreen(vm, back) { nav.navigate(FolderRoute(InboxView.BLOCKED.name)) }
+                SettingsPage.BLOCKED -> BlockedScreen(vm, back, onSpam = { nav.navigate(FolderRoute(InboxView.SPAM.name)) }) { nav.navigate(FolderRoute(InboxView.BLOCKED.name)) }
                 SettingsPage.BACKUP -> BackupScreen(vm, back)
+                SettingsPage.LOGOS -> app.yarn.ui.settings.LogosScreen(back)
                 SettingsPage.ABOUT -> AboutScreen(back)
             }
         }

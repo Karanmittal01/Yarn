@@ -1,5 +1,8 @@
 package app.yarn.ui.inbox
 
+import androidx.compose.material.icons.outlined.GppGood
+import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -106,14 +109,16 @@ private fun at(page: SettingsPage) = InboxDestination.Setting(page)
 /** Everything settings search knows, in the order it lists ties: pages first, then what's on them. */
 private val INDEX = listOf(
     Entry(R.string.pro_row_title, InboxDestination.Plan, "pro subscription premium upgrade plan lifetime trial buy", page = true),
-    Entry(R.string.appearance, at(SettingsPage.APPEARANCE), "look display", page = true),
+    Entry(R.string.look_feel, at(SettingsPage.APPEARANCE), "appearance look display theme", page = true),
     Entry(R.string.notifications, at(SettingsPage.NOTIFICATIONS), "alerts", page = true),
-    Entry(R.string.messaging, at(SettingsPage.MESSAGING), "sms texts sending", page = true),
-    Entry(R.string.smart_features, at(SettingsPage.AI), "ai intelligence", page = true),
+    Entry(R.string.chats_sims, at(SettingsPage.MESSAGING), "messaging sms texts sending sim mms", page = true),
+    Entry(R.string.tabs_sorting, at(SettingsPage.AI), "tabs sorting categories sort smart features ai intelligence", page = true),
+    Entry(R.string.smart_features, at(SettingsPage.AI), "ai intelligence on device off"),
     Entry(R.string.privacy_security, at(SettingsPage.PRIVACY), "security private", page = true),
     Entry(R.string.clean_up, at(SettingsPage.CLEANUP), "junk storage space delete old", page = true),
-    Entry(R.string.blocked_filters, at(SettingsPage.BLOCKED), "block filters", page = true),
+    Entry(R.string.spam_blocking, at(SettingsPage.BLOCKED), "spam block blocked filters scam fraud", page = true),
     Entry(R.string.backup_restore, at(SettingsPage.BACKUP), "backup google drive cloud", page = true),
+    Entry(R.string.business_logos, at(SettingsPage.LOGOS), "logo logos icons business brand pictures", page = true),
     Entry(R.string.help_feedback, null, "help bug problem report contact support whatsapp email idea suggest", page = true),
     Entry(R.string.about_yarn, at(SettingsPage.ABOUT), "version licences licenses privacy policy", page = true),
     Entry(R.string.starred, InboxDestination.Starred, "saved important favourite favorite star", page = true),
@@ -123,11 +128,11 @@ private val INDEX = listOf(
     // Appearance
     Entry(R.string.app_language, at(SettingsPage.APPEARANCE), "language hindi english"),
     Entry(R.string.theme, at(SettingsPage.APPEARANCE), "dark mode light night black"),
+    Entry(R.string.dark_theme, at(SettingsPage.APPEARANCE), "dark mode night black theme"),
     Entry(R.string.wallpaper_colours, at(SettingsPage.APPEARANCE), "material you dynamic colours colors"),
     Entry(R.string.accent_colour, at(SettingsPage.APPEARANCE), "colour color"),
     Entry(R.string.chat_wallpaper, at(SettingsPage.APPEARANCE), "background"),
-    Entry(R.string.logos_request_all, at(SettingsPage.APPEARANCE), "logo logos icons business brand pictures missing request"),
-    Entry(R.string.text_size, at(SettingsPage.APPEARANCE), "font bigger smaller large small"),
+        Entry(R.string.text_size, at(SettingsPage.APPEARANCE), "font bigger smaller large small"),
     Entry(R.string.swipe_right, at(SettingsPage.APPEARANCE), "gesture swipe archive"),
     Entry(R.string.swipe_left, at(SettingsPage.APPEARANCE), "gesture swipe delete"),
     // Notifications
@@ -135,7 +140,7 @@ private val INDEX = listOf(
     Entry(R.string.which_notify, at(SettingsPage.NOTIFICATIONS), "sound silent tabs ring mute alerts"),
     Entry(R.string.suspected_spam, at(SettingsPage.NOTIFICATIONS), "spam alerts"),
     Entry(R.string.sounds_vibration, at(SettingsPage.NOTIFICATIONS), "ringtone tone vibrate"),
-    // Messaging
+    // Chats, SIMs & MMS
     Entry(R.string.undo_send, at(SettingsPage.MESSAGING), "cancel unsend"),
     Entry(R.string.delivery_reports, at(SettingsPage.MESSAGING), "delivered receipts ticks"),
     Entry(R.string.group_messaging, at(SettingsPage.MESSAGING), "mms group chat"),
@@ -143,11 +148,11 @@ private val INDEX = listOf(
     Entry(R.string.auto_download, at(SettingsPage.MESSAGING), "mms pictures photos media"),
     Entry(R.string.auto_download_roaming, at(SettingsPage.MESSAGING), "roaming data mms"),
     Entry(R.string.sim_cards, at(SettingsPage.MESSAGING), "dual sim default"),
-    // Smart features
+    Entry(R.string.smart_replies, at(SettingsPage.MESSAGING), "suggestions quick reply"),
+    Entry(R.string.translate_into, at(SettingsPage.MESSAGING), "translation language"),
+    Entry(R.string.online_translation, at(SettingsPage.MESSAGING), "translate internet"),
+    // Tabs & sorting
     Entry(R.string.smart_sorting, at(SettingsPage.AI), "tabs categories sort"),
-    Entry(R.string.smart_replies, at(SettingsPage.AI), "suggestions quick reply"),
-    Entry(R.string.translate_into, at(SettingsPage.AI), "translation language"),
-    Entry(R.string.online_translation, at(SettingsPage.AI), "translate internet"),
     Entry(R.string.resort_all, at(SettingsPage.AI), "sort again"),
     Entry(R.string.forget_learned, at(SettingsPage.AI), "reset learning"),
     // Privacy & security
@@ -157,8 +162,9 @@ private val INDEX = listOf(
     // Clean up
     Entry(R.string.verification_codes, at(SettingsPage.CLEANUP), "otp codes old delete"),
     Entry(R.string.offers_promotions, at(SettingsPage.CLEANUP), "promotions ads delete"),
-    Entry(R.string.clean_automatically, at(SettingsPage.CLEANUP), "auto clean"),
-    // Blocked
+    Entry(R.string.clean_automatically, at(SettingsPage.CLEANUP), "auto clean automatic delete"),
+    // Spam & blocking
+    Entry(R.string.spam_folder, InboxDestination.Spam, "spam junk scam"),
     Entry(R.string.block_number, at(SettingsPage.BLOCKED), "block number"),
     Entry(R.string.filter_word, at(SettingsPage.BLOCKED), "keyword words filter"),
     Entry(R.string.blocked_conversations, at(SettingsPage.BLOCKED), "blocked chats"),
@@ -167,6 +173,8 @@ private val INDEX = listOf(
     Entry(R.string.back_up_daily, at(SettingsPage.BACKUP), "automatic daily backup"),
     Entry(R.string.include_media, at(SettingsPage.BACKUP), "photos videos mms"),
     Entry(R.string.restore_from_drive, at(SettingsPage.BACKUP), "restore new phone"),
+    // Business logos
+    Entry(R.string.logos_request_all, at(SettingsPage.LOGOS), "logo logos icons business brand pictures missing request"),
 )
 
 /** The index in the app's language. */
@@ -197,11 +205,12 @@ internal fun iconFor(target: InboxDestination?): ImageVector = when (target) {
         SettingsPage.APPEARANCE -> Icons.Outlined.Palette
         SettingsPage.NOTIFICATIONS -> Icons.Outlined.Notifications
         SettingsPage.MESSAGING -> Icons.Outlined.Sms
-        SettingsPage.AI -> Icons.Outlined.AutoAwesome
+        SettingsPage.AI -> Icons.Outlined.Category
         SettingsPage.PRIVACY -> Icons.Outlined.Lock
         SettingsPage.CLEANUP -> Icons.Outlined.CleaningServices
-        SettingsPage.BLOCKED -> Icons.Outlined.Block
+        SettingsPage.BLOCKED -> Icons.Outlined.GppGood
         SettingsPage.BACKUP -> Icons.Outlined.Backup
+        SettingsPage.LOGOS -> Icons.Outlined.Storefront
         SettingsPage.ABOUT -> Icons.Outlined.Info
     }
     else -> Icons.Outlined.Settings

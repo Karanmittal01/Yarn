@@ -46,7 +46,7 @@ fun AiSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     var confirmReset by remember { mutableStateOf(false) }
     val job by vm.c.progress.job.collectAsStateWithLifecycle()
     val started = stringResource(R.string.resort_started)
-    SettingsScaffold(stringResource(R.string.smart_features), onBack) {
+    SettingsScaffold(stringResource(R.string.tabs_sorting), onBack) {
         smartFeatureItems(
             s, update = { t -> vm.update(t) }, onRecheck = { ReanalyzeWorker.enqueue(context) }, onReset = { confirmReset = true },
             job = job,
@@ -67,7 +67,10 @@ fun AiSettingsScreen(vm: SettingsViewModel, onBack: () -> Unit) {
     }
 }
 
-/** The Smart features rows, split out so they can be rendered in screenshot tests. */
+/**
+ * Tabs & sorting: smart sorting first, re-sorting and forgetting what Yarn learned, and at the bottom the
+ * switch for every smart feature at once. Split out so it can be rendered in screenshot tests.
+ */
 internal fun LazyListScope.smartFeatureItems(
     s: AppSettings,
     update: ((AppSettings) -> AppSettings) -> Unit,
@@ -77,14 +80,6 @@ internal fun LazyListScope.smartFeatureItems(
     onResort: () -> Unit = {},
 ) {
     val on = s.aiEnabled
-    item {
-        SettingsGroup {
-            SwitchRow(stringResource(R.string.smart_features), stringResource(R.string.smart_features_sub), s.aiEnabled, icon = Icons.Outlined.AutoAwesome, tint = Color(0xFF1466F0)) { v ->
-                update { it.copy(aiEnabled = v) }
-            }
-        }
-    }
-    item { SectionHeader(stringResource(R.string.organise)) }
     item {
         // Yarn Free sorts codes into the OTP tab; every other tab is Pro.
         val pro = rememberPro()
@@ -96,7 +91,39 @@ internal fun LazyListScope.smartFeatureItems(
             if (!pro) ProLockedRow(stringResource(R.string.pro_every_tab), stringResource(R.string.pro_f_tabs))
         }
     }
-    item { SectionHeader(stringResource(R.string.assist)) }
+    item { Spacer(Modifier.height(12.dp)) }
+    item {
+        SettingsGroup {
+            if (job != null) {
+                app.yarn.ui.common.JobProgressBar(job, Modifier.padding(horizontal = 16.dp, vertical = 14.dp))
+            } else {
+                ClickRow(stringResource(R.string.resort_all), stringResource(R.string.resort_all_sub), icon = Icons.Outlined.Refresh, tint = Color(0xFF7C5CFF), onClick = onResort)
+            }
+            ClickRow(stringResource(R.string.forget_learned), destructive = true) { onReset() }
+        }
+    }
+    item { SectionHeader(stringResource(R.string.on_device_ai)) }
+    item {
+        SettingsGroup {
+            SwitchRow(stringResource(R.string.smart_features), stringResource(R.string.smart_features_sub), s.aiEnabled, icon = Icons.Outlined.AutoAwesome, tint = Color(0xFF1466F0)) { v ->
+                update { it.copy(aiEnabled = v) }
+            }
+        }
+    }
+    item {
+        Text(
+            stringResource(R.string.ai_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp),
+        )
+    }
+}
+
+/** Smart replies and translation, on the Chats page: they work inside chats. */
+internal fun LazyListScope.assistItems(s: AppSettings, update: ((AppSettings) -> AppSettings) -> Unit) {
+    val on = s.aiEnabled
+    item { SectionHeader(stringResource(R.string.replies_translation)) }
     item {
         SettingsGroup {
             SwitchRow(stringResource(R.string.smart_replies), stringResource(R.string.smart_replies_sub), s.smartReplies, enabled = on, icon = Icons.Outlined.Quickreply, tint = Color(0xFF0FA3B1)) { v ->
@@ -112,29 +139,5 @@ internal fun LazyListScope.smartFeatureItems(
                 update { it.copy(onlineTranslation = v) }
             }
         }
-    }
-    item { Spacer(Modifier.height(20.dp)) }
-    item {
-        SettingsGroup {
-            if (job != null) {
-                app.yarn.ui.common.JobProgressBar(job, Modifier.padding(horizontal = 16.dp, vertical = 14.dp))
-            } else {
-                ClickRow(stringResource(R.string.resort_all), stringResource(R.string.resort_all_sub), icon = Icons.Outlined.Refresh, tint = Color(0xFF7C5CFF), onClick = onResort)
-            }
-        }
-    }
-    item { Spacer(Modifier.height(12.dp)) }
-    item {
-        SettingsGroup {
-            ClickRow(stringResource(R.string.forget_learned), destructive = true) { onReset() }
-        }
-    }
-    item {
-        Text(
-            stringResource(R.string.ai_note),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 12.dp),
-        )
     }
 }

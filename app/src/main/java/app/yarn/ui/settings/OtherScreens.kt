@@ -1,5 +1,6 @@
 package app.yarn.ui.settings
 
+import androidx.compose.material.icons.outlined.GppMaybe
 import kotlinx.coroutines.launch
 import app.yarn.ui.common.ConfirmDialog
 import androidx.compose.runtime.rememberCoroutineScope
@@ -97,10 +98,16 @@ private fun SimpleScaffold(title: String, onBack: () -> Unit, content: @Composab
 }
 
 @Composable
-fun BlockedScreen(vm: SettingsViewModel, onBack: () -> Unit, onBlockedConversations: () -> Unit) {
+fun BlockedScreen(vm: SettingsViewModel, onBack: () -> Unit, onSpam: () -> Unit = {}, onBlockedConversations: () -> Unit) {
     val rules by vm.c.db.blocks().observe().collectAsState(initial = emptyList())
     var add by remember { mutableStateOf<String?>(null) }
-    SettingsScaffold(stringResource(R.string.blocked), onBack) {
+    SettingsScaffold(stringResource(R.string.spam_blocking), onBack) {
+        item {
+            SettingsGroup {
+                ClickRow(stringResource(R.string.spam_folder), icon = Icons.Outlined.GppMaybe, tint = androidx.compose.ui.graphics.Color(0xFFF2453D)) { onSpam() }
+            }
+        }
+        item { Spacer(Modifier.height(12.dp)) }
         item {
             SettingsGroup {
                 ClickRow(stringResource(R.string.block_number), icon = Icons.Outlined.Block, tint = androidx.compose.ui.graphics.Color(0xFFF2453D)) { add = BlockRuleEntity.NUMBER }

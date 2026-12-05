@@ -36,6 +36,7 @@ import app.yarn.ui.inbox.InboxItem
 import app.yarn.ui.settings.NavRow
 import app.yarn.ui.settings.settingsHubItems
 import app.yarn.ui.settings.smartFeatureItems
+import app.yarn.ui.settings.assistItems
 import app.yarn.ui.settings.notificationItems
 import app.yarn.ui.settings.backupItems
 import app.yarn.ui.settings.SettingsGroup
@@ -574,6 +575,24 @@ class UiSnapshotTest {
     @Test fun chatRunsLight() = shot(false, "46_chat_runs_delivered_light") { RunsMock() }
     @Test fun accountSheetDark() = shot(true, "47_account_sheet_dark") {
         androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) { app.yarn.ui.inbox.AccountSheetContent(karan, listOf(jio, airtel), true, app.yarn.data.prefs.AppSettings(otpAutoDeleteMinutes = 240), {}, {}, {}, {}, {}) }
+    }
+    // The settings home: you, Yarn Pro, search, folders, quick switches, then every page in one list.
+    @androidx.compose.runtime.Composable private fun HomeMock(plan: app.yarn.billing.Access, settings: app.yarn.data.prefs.AppSettings = app.yarn.data.prefs.AppSettings(otpAutoDeleteMinutes = 1440, promoAutoDeleteDays = 30)) {
+        androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) {
+            app.yarn.ui.inbox.AccountSheetContent(karan, listOf(airtel), true, settings, {}, {}, {}, {}, {}, plan = plan)
+        }
+    }
+    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun settingsHomeDark() = shot(true, "114_settings_home_dark") { HomeMock(app.yarn.billing.Access.Pro(lifetime = true)) }
+    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun settingsHomeLight() = shot(false, "115_settings_home_light") { HomeMock(app.yarn.billing.Access.Pro(lifetime = true)) }
+    @Test fun settingsHomeFree() = shot(true, "116_settings_home_free_dark") {
+        app.yarn.ui.settings.LocalPro.provides(false).let { androidx.compose.runtime.CompositionLocalProvider(it) { HomeMock(app.yarn.billing.Access.Free(), app.yarn.data.prefs.AppSettings()) } }
+    }
+    @Test @Config(qualifiers = "hi-w411dp-h891dp-xxhdpi") fun settingsHomeHindi() = shot(false, "117_settings_home_trial_hindi") { HomeMock(app.yarn.billing.Access.Trial(12)) }
+    @Test fun tabsSortingPage() = shot(true, "118_tabs_sorting_dark") {
+        app.yarn.ui.settings.SettingsScaffold(androidx.compose.ui.res.stringResource(app.yarn.R.string.tabs_sorting), {}) { smartFeatureItems(app.yarn.data.prefs.AppSettings(), {}, {}, {}) }
+    }
+    @Test fun chatsAssistPage() = shot(false, "119_chats_replies_translation_light") {
+        app.yarn.ui.settings.SettingsScaffold(androidx.compose.ui.res.stringResource(app.yarn.R.string.chats_sims), {}) { assistItems(app.yarn.data.prefs.AppSettings()) {} }
     }
     // The whole menu, with a line under each setting saying what's inside.
     @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun accountSheetHintsDark() = shot(true, "103_account_sheet_hints_dark") {
