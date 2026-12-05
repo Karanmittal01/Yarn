@@ -1338,6 +1338,44 @@ NEW += [
     ("Vidal Health", "vidalhealth.com", ["VHTPAL"], "Vidal Health"),
 ]
 
+# From the app's logo requests, 5 Dec evening (an entrance-exam aspirant's inbox): sender IDs of brands Yarn knows.
+ALIASES += [
+    ("IBPS", ["IBPRBI"]), ("T.I.M.E.", ["MYTIME"]), ("Zerodha", ["ZRODHA"]), ("Razorpay", ["RZRPAY"]),
+    ("Paytm", ["IPAYTM", "VPAYTM"]), ("Pine Labs", ["PINEIB"]), ("Burger Singh", ["BRSNGH"]),
+    ("Burger King", ["BURKIN", "BRGKNG"]), ("Urban Company", ["URBNCP"]), ("NHAI", ["NHAI"]),
+    ("Delhi Police", ["SPLBRC"]), ("Ayushman Bharat", ["NHASMS"]), ("PVR INOX", ["PVRVIP"]), ("Nykaa", ["NYKMAN"]),
+    ("Bewakoof", ["BWKOOF"]), ("LG", ["LGCARE"]), ("Samsung", ["SAMCCC"]), ("IndianOil", ["CHMIOC", "IOCMKT"]),
+    ("Excitel", ["EXCITE"]), ("CDSL", ["CVLKRA"]), ("EazyDiner", ["EDINER"]), ("Spinny", ["SPINSL"]),
+    ("Cashify", ["CASHFI"]), ("SonyLIV", ["LIVOTP"]), ("Mamaearth", ["MAMERT"]), ("SSC", ["SSCNRC", "SSCSMS"]),
+    ("Sanchar Saathi", ["ISATHI", "DOTGOI", "DOTDEL"]), ("Election Commission", ["ECISMS"]), ("Passport Seva", ["TCSPSK"]),
+    ("Liberty General", ["LIBGEN"]), ("Bakingo", ["BKINGO"]), ("District", ["DSTRKT"]), ("Protean", ["PTNPAN"]),
+    ("Symbiosis", ["SYMSTS", "SYMSIU"]), ("Great Learning", ["GLEARN"]), ("IIM CAT", ["IIMKOZ", "IIMCJO"]),
+    ("Dish TV", ["WATCHO"]),
+]
+NEW += [
+    ("XLRI", "xlri.ac.in", ["XATXAM"], "XLRI"),
+    ("GIBS Bangalore", "gibsbschool.com", ["ADGIBS", "GIBSMB", "HIGIBS", "GIBSME"], "GIBS Business School"),
+    ("BIMTECH", "bimtech.ac.in", ["BIMTCH"], "BIMTECH"),
+    ("SGT University", "sgtuniversity.ac.in", ["SGTUNI"], "SGT University"),
+    ("Woxsen University", "woxsen.edu.in", ["WOXSEN"], "Woxsen University"),
+    ("SOIL", "soilindia.net", ["SOILIN", "SOILPG"], "SOIL Institute of Management"),
+    ("DBS Global University", "dbsglobaluniversity.ac.in", ["DBSDDN"], "DBS Global University"),
+    ("SRCC", "srcc.edu", ["SRCCIN"], "SRCC Shri Ram College of Commerce"),
+    ("Great Lakes", "greatlakes.edu.in", ["GLIMPG"], "Great Lakes Institute of Management"),
+    ("IMI", "imi.edu", ["IMIADM"], "International Management Institute IMI"),
+    ("JKLU", "jklu.edu.in", ["JKLUJA"], "JK Lakshmipat University"),
+    ("KR Mangalam University", "krmangalam.edu.in", ["KRMUNV"], "KR Mangalam University"),
+    ("DU SOL", "sol.du.ac.in", ["SOLDUO"], "DU SOL"),
+    ("LPU", "lpu.in", ["LPUONL"], "LPU Touch"),
+    ("SIEC", "siecindia.com", ["SIECIN"], "SIEC"),
+    ("NDMA", "ndma.gov.in", ["NDMAEW"], "NDMA India"),
+    ("MUFG Intime", "in.mpms.mufg.com", ["MUFGIN", "LNKRTA"], "MUFG Intime"),
+    ("Bigshare", "bigshareonline.com", ["BSSIPO"], "Bigshare"),
+    ("EatClub", "eatclub.in", ["ETCLUB"], "EatClub"),
+    ("OTTplay", "ottplay.com", ["OTTPLY"], "OTTplay"),
+    ("Colgate", "colgate.com/en-in", ["COLGAT"], "Colgate"),
+]
+
 # Corrections, published in the brand pack: exact sender IDs (the six letters in the middle, "APLTYR"
 # for "AX-APLTYR-S") that a prefix matched to the wrong business. The value is the business it really
 # is (its logo must be in the app or the pack), or "" when it's none Yarn knows: it then shows its plain

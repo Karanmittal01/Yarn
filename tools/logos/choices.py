@@ -368,3 +368,14 @@ TUNE["bombayshavingcompany"] = {"ops": [("crop", 0.32, 0.26, 0.69, 0.76)]}
 TUNE["ignou"] = {"override_bg": (0, 51, 141)}
 # From the app's logo requests (Dec 2026).
 pick(P, "vidalhealth")
+# Logo requests, 5 Dec evening. Play search mostly found other apps here ("Soil Health", "Great Lakes Health and
+# Fitness"...), so the institutes' own website logos; no logo where neither was clean (SGT, DBS, Great Lakes, MUFG
+# Intime, Bigshare, Colgate).
+pick(P, "xlri", "gibsbangalore", "lpu", "eatclub", "ottplay", "ndma")
+pick(S, "bimtech", "woxsenuniversity", "soil", "srcc", "imi", "jklu", "krmangalamuniversity", "dusol", "siec")
+pick(X, "sgtuniversity", "dbsglobaluniversity", "greatlakes", "mufgintime", "bigshare", "colgate")
+TUNE["bimtech"] = {"ops": [("crop", 0.0, 0.0, 0.62, 1.0)]}
+TUNE["gibsbangalore"] = {"ops": [("crop", 0.08, 0.38, 0.40, 0.62)]}
+TUNE["bimtech"] = {"ops": [("crop", 0.0, 0.0, 0.68, 1.0)]}
+pick(X, "srcc")
+TUNE["bimtech"] = {"ops": [("crop", 0.0, 0.0, 0.76, 1.0)]}
