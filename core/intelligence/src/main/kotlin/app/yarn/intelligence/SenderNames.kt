@@ -1569,6 +1569,7 @@ object SenderNames {
         Brand("CRACKU", "Cracku"),
         Brand("DLYOBJ", "DailyObjects"),
         Brand("DAILYO", "DailyObjects"),
+        Brand("VHTPAL", "Vidal Health"),
         Brand("XPBEES", "XpressBees"),
         Brand("SLCBNK", "slice"),
         Brand("PHEASY", "PharmEasy"),
@@ -1943,6 +1944,7 @@ object SenderNames {
         Brand("TATLUX", "Tata CLiQ Luxury"),
         Brand("AIRMCA", "Airtel", Category.UPDATES), // missed-call alerts
         Brand("AIRDOT", "Airtel", Category.UPDATES), // notices DoT has operators send (report spam to 1909)
+        Brand("AIRINF", "Airtel", Category.UPDATES), // app login codes and account notices
         Brand("LOCKER", "DigiLocker", Category.UPDATES),
         Brand("COWIN", "CoWIN", Category.UPDATES),
         Brand("GOOGLE", "Google", Category.UPDATES),

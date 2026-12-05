@@ -366,3 +366,5 @@ TUNE["bharatpe"] = {"ops": [("crop", 0.17, 0.08, 0.83, 0.72)]}
 TUNE["amaron"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.66)]}
 TUNE["bombayshavingcompany"] = {"ops": [("crop", 0.32, 0.26, 0.69, 0.76)]}
 TUNE["ignou"] = {"override_bg": (0, 51, 141)}
+# From the app's logo requests (Dec 2026).
+pick(P, "vidalhealth")

@@ -1318,7 +1318,7 @@ ALIASES += [
     ("Parivahan", ["VAAHAN"]),
     ("Shoppers Stop", ["SSLSTP"]),
     ("Tata CLiQ Luxury", ["TATLUX"]),
-    ("Airtel", ["AIRMCA", "AIRDOT"]),
+    ("Airtel", ["AIRMCA", "AIRDOT", "AIRINF"]),
     ("DigiLocker", ["LOCKER"]),
     ("Telegram", ["TELEGR"]),
     ("Levi's", ["LEVIIN"]),
@@ -1331,6 +1331,11 @@ ALIASES += [
     ("Nykaa", ["INYKAA"]),
     ("The Souled Store", ["SOULST"]),
     ("Pine Labs", ["PLPRKS"]),
+]
+
+# From the app's logo requests (Dec 2026).
+NEW += [
+    ("Vidal Health", "vidalhealth.com", ["VHTPAL"], "Vidal Health"),
 ]
 
 # Corrections, published in the brand pack: exact sender IDs (the six letters in the middle, "APLTYR"
