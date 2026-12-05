@@ -78,9 +78,11 @@ class SenderNamesTest {
         assertThat(SenderNames.brandKey("+91620021")).isNull()
     }
 
-    @Test fun applesCodeNumberIsApple() {
-        assertThat(SenderNames.pretty("57575711")).isEqualTo("Apple")
-        assertThat(SenderNames.brandKey("57575711")).isEqualTo("apple")
+    @Test fun aSharedCodeNumberBelongsToNoOne() {
+        // 57575711 carries codes from Apple, Uber, Google, Microsoft and more: never one brand's name or logo.
+        assertThat(SenderNames.pretty("57575711")).isNull()
+        assertThat(SenderNames.brandKey("57575711")).isNull()
+        assertThat(SenderNames.logoKey("57575711")).isNull()
     }
 
     @Test fun ordinaryNumbersNeverBorrowABrand() {

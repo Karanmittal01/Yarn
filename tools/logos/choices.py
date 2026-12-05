@@ -351,3 +351,8 @@ pick(W, "blitz")
 # its "DO" mark.
 pick(P, "digiyatra", "cracku")
 pick(W, "dailyobjects")
+
+# Logo audit (Dec 2026): Bank of Baroda's Play icon carried an "OLD" ribbon; "GATI" on Play is an unrelated
+# attendance app (gati.com shows Allcargo Gati's own mark).
+pick(S, "bankofbaroda")
+pick(W, "gati")

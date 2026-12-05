@@ -53,10 +53,37 @@ class SenderCorrectionsTest {
         assertThat(SenderNames.correctionId("CP-APLPHR-S")).isEqualTo("APLPHR")
         assertThat(SenderNames.correctionId("APLPHR")).isEqualTo("APLPHR")
         assertThat(SenderNames.correctionId("+919812345678")).isNull()
-        assertThat(SenderNames.correctionId("59039149")).isNull()
+        assertThat(SenderNames.correctionId("9812345678")).isNull()
+        // Short codes go by their digits.
+        assertThat(SenderNames.correctionId("620021")).isEqualTo("620021")
+        assertThat(SenderNames.correctionId("JK-620021-P")).isEqualTo("620021")
         assertThat(SenderNames.correctionId("someone@example.com")).isNull()
         SenderNames.setFixes(mapOf("ab" to "Too short", "ZQ-XWV" to "Dash"))
         SenderNames.setHidden(setOf("x"))
         assertThat(SenderNames.pretty("VM-HDFCBK-S")).isEqualTo("HDFC Bank")
+    }
+
+    @Test fun theMostSpecificPrefixWins() {
+        // Sister companies with their own sender IDs never show the parent's name and logo.
+        val expected = mapOf(
+            "HDFCLI" to "HDFC Life", "HDFCER" to "HDFC ERGO", "HDFCBK" to "HDFC Bank",
+            "SBICRD" to "SBI Card", "SBILIF" to "SBI Life", "SBIINB" to "SBI",
+            "JIOMRT" to "JioMart", "JIOCIN" to "JioCinema", "JIOINF" to "Jio",
+            "TATA1M" to "Tata 1mg", "TATAAI" to "Tata AIA", "BOBCRD" to "Bob Card", "BOBTXN" to "Bank of Baroda",
+            "OLAELE" to "Ola Electric", "OLACAB" to "Ola", "PNBHFL" to "PNB Housing", "PNBSMS" to "PNB",
+            "ICICIL" to "ICICI Lombard", "ICICIB" to "ICICI Bank", "KOTAKL" to "Kotak Life", "BSESYM" to "BSES",
+        )
+        expected.forEach { (id, name) -> assertThat(SenderNames.pretty("VM-$id-S")).isEqualTo(name) }
+    }
+
+    @Test fun aShortCodeCanBeFixedOrHiddenToo() {
+        SenderNames.setHidden(setOf("620021"))
+        assertThat(SenderNames.pretty("620021")).isNull()
+        assertThat(SenderNames.logoKey("JK-620021-P")).isNull()
+        assertThat(SenderNames.brandKey("620021")).isEqualTo("jio")
+        SenderNames.setHidden(emptySet())
+        SenderNames.setFixes(mapOf("620021" to ""))
+        assertThat(SenderNames.pretty("620021")).isNull()
+        assertThat(SenderNames.brandKey("JK-620021-P")).isNull()
     }
 }

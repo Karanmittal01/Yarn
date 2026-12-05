@@ -1960,9 +1960,17 @@ object SenderNames {
     private val NONE = Brand("", "")
     private val found = java.util.concurrent.ConcurrentHashMap<String, Brand>()
 
-    /** Well-known numeric short codes; they have no letters to match a prefix against. */
+    /**
+     * [KNOWN] longest prefix first, so the most specific entry always wins ("HDFCLI" is HDFC Life even
+     * though "HDFC" is the bank), whatever order the list is written in. Same-length entries keep their order.
+     */
+    private val BY_LENGTH: List<Brand> = KNOWN.sortedByDescending { it.prefix.length }
+
+    /**
+     * Numeric short codes that belong to one business; they have no letters to match a prefix against.
+     * Never a shared code: 57575711, for one, carries codes from Apple, Uber, Google, Microsoft and more.
+     */
     private val SHORT_CODES = mapOf(
-        "57575711" to Brand("57575711", "Apple"),
         "620021" to Brand("620021", "Jio"),
     )
 
@@ -1970,15 +1978,15 @@ object SenderNames {
         val a = address.trim()
         rcsAgent(a)?.let { return agentBrand(it) }
         if (a.contains('@')) return null
-        if (a.none { it.isLetter() }) return if (a.startsWith("+")) null else SHORT_CODES[a.filter(Char::isDigit)]
+        if (a.none { it.isLetter() }) return if (a.startsWith("+")) null else a.filter(Char::isDigit).let { d -> SHORT_CODES[d]?.takeIf { d !in fixes } }
         val token = SenderAnalyzer.brandToken(a)
         // Numeric headers also arrive with the carrier's prefix ("JM-620021-S"): the number is what counts.
-        if (token.isNotEmpty() && token.all(Char::isDigit)) return SHORT_CODES[token]
+        if (token.isNotEmpty() && token.all(Char::isDigit)) return SHORT_CODES[token]?.takeIf { token !in fixes }
         // Plain words that happen to start like a brand ("CREDIT" isn't CRED) belong to no one.
         if (token in NOT_BRANDS) return null
         // A sender the built-in list matched wrongly loses that brand, trust included.
         if (token in fixes) return null
-        val hit = found.getOrPut(token) { KNOWN.firstOrNull { token.startsWith(it.prefix) } ?: NONE }
+        val hit = found.getOrPut(token) { BY_LENGTH.firstOrNull { token.startsWith(it.prefix) } ?: NONE }
         return hit.takeIf { it !== NONE }
     }
 
@@ -2049,10 +2057,14 @@ object SenderNames {
         hidden = ids.filter { PACK_PREFIX.matches(it) }.toSet()
     }
 
-    /** The sender ID that corrections and hiding go by ("AX-APLHLT-S" is "APLHLT"), or null for numbers, emails and RCS. */
+    /**
+     * The sender ID that corrections and hiding go by: "AX-APLHLT-S" is "APLHLT", and a short code is its
+     * digits ("620021"). Null for phone numbers, emails and RCS chats.
+     */
     fun correctionId(address: String): String? {
         val a = address.trim()
-        if (rcsAgent(a) != null || a.contains('@') || a.none { it.isLetter() }) return null
+        if (rcsAgent(a) != null || a.contains('@') || a.startsWith("+")) return null
+        if (a.none { it.isLetter() }) return a.filter(Char::isDigit).takeIf { it.length in 3..8 && it.length == a.length }
         return SenderAnalyzer.brandToken(a).takeIf { PACK_PREFIX.matches(it) }
     }
 
@@ -2071,7 +2083,8 @@ object SenderNames {
         val a = address.trim()
         rcsAgent(a)?.let { id -> return agentBrand(id)?.name ?: agentName(id) }
         if (a.contains('@')) return null
-        shownCorrection(a)?.let { return if (it === NONE) SenderAnalyzer.brandToken(a) else it.name }
+        // Hidden or corrected to none: a letter ID shows itself; a short code shows as its number.
+        shownCorrection(a)?.let { return if (it !== NONE) it.name else if (a.none { c -> c.isLetter() }) null else SenderAnalyzer.brandToken(a) }
         known(a)?.let { return it.name }
         downloadedFor(a)?.let { return it.name }
         return if (a.none { it.isLetter() }) null else SenderAnalyzer.brandToken(a)

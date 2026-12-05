@@ -9,12 +9,12 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE); os.chdir(HERE)
 import fetch, fetch_site  # noqa: E402
-from brands import NEW  # noqa: E402
+from brands import EXISTING, NEW  # noqa: E402
 
 
 def main():
     out, names = sys.argv[1], sys.argv[2:]
-    by = {e[0]: e for e in NEW}
+    by = {e[0]: e for e in EXISTING + NEW}
     os.makedirs(fetch.RAW, exist_ok=True)
     cells = []
     for n in names:
