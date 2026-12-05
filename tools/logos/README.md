@@ -60,3 +60,25 @@ Also correct `SenderNames.kt` (an exact entry, or a tighter prefix) so the next 
 Requests and corrections often come from spam (one-tap requests send everything without a logo). Give
 those no logo; add their six-letter IDs to `SPAM` in `brands.py` instead. `publish.sh` puts the list in the
 pack, and Yarn 6400+ files those senders under Spam (never a known brand or a contact).
+
+## Spam reports
+
+When someone taps *Report spam* on a business (letter sender IDs only), Yarn sends the form that sender ID
+and nothing else, with the Name answer `SPAM`. `requests.py` lists these as `[SPAM-REPORT]`. Add unknown
+IDs to `SPAM` after a look; never a known brand's ID (the app ignores the list for known brands anyway).
+
+## Spam rules
+
+`spam_rules.json` holds spam rules Yarn downloads with the pack: phrases (regular expressions, matched
+case-insensitively at a word start), how many different ones must appear (`min`), whether the message needs
+a link or number (`link`), a `weight` (at most 0.75) and the `reason` shown in the app. They only judge
+senders Yarn doesn't know, never contacts, known brands, or transactional (-T) and government (-G)
+notices. `"off": true` switches every rule off on every phone at the next refresh.
+
+`pack.py` checks them and writes `core/intelligence/src/test/resources/pack-rules.tsv`; `publish.sh` then
+runs the corpus tests with the rules on (every sensitivity, with and without DLT suffixes) and refuses to
+publish if a real message would go to Spam. To try a rule first:
+
+    python3 tools/logos/pack.py && ./gradlew -q :core:intelligence:test --tests 'app.yarn.intelligence.RemoteRules*' -i | grep "rule "
+
+When the spam list or the rules change, phones quietly recheck their last 30 days of messages.

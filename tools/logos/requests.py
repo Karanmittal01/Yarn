@@ -1,9 +1,11 @@
 """Logo requests from the Yarn app (a Google Form whose answers are published as CSV): lists the ones not
 handled yet, and says for each whether Yarn already knows its sender ID.
 
-Two kinds arrive: requests for a missing logo, and corrections ("Wrong name or logo?" in the app),
-whose Name answer starts with "WRONG:" and says what Yarn showed and, if the user knew, who it really
-is. A correction is fixed for everyone with an entry in FIXES (brands.py), published in the brand pack.
+Three kinds arrive: requests for a missing logo; corrections ("Wrong name or logo?" in the app), whose
+Name answer starts with "WRONG:" and says what Yarn showed and, if the user knew, who it really is; and
+spam reports (Name answer "SPAM", sender ID only), sent when someone reports a business as spam.
+A correction is fixed for everyone with an entry in FIXES (brands.py); a spam report, once checked (a
+known brand's offers aren't spam for everyone), by adding the ID to SPAM. Both are published in the pack.
 
     python3 tools/logos/requests.py <published-csv-url>             # list new requests
     python3 tools/logos/requests.py <published-csv-url> --done      # mark everything listed as handled
@@ -41,14 +43,15 @@ def main():
         parts = [p for p in sid.split("-") if p]
         token = parts[1] if len(parts) >= 2 else (parts[0] if parts else "")
         brand = brand_for(token, prefixes)
-        kind = "CORRECTION" if r["Name"].startswith("WRONG:") else "request"
+        kind = "CORRECTION" if r["Name"].startswith("WRONG:") else "SPAM-REPORT" if r["Name"] == "SPAM" else "request"
         fix = f"  fix={FIXES[token]!r}" if token in FIXES else ""
         fix += "  SPAM-LISTED" if token in SPAM else ""
         print(f"{r['Timestamp']}  [{kind}]  {sid}  name={r['Name']!r}  version={r['Yarn Version']}  known={brand or '-'}{fix}")
         if r["Message"]:
             print(f"    message: {r['Message']}")
     fixes = sum(1 for r in new if r["Name"].startswith("WRONG:"))
-    print(f"{len(new)} new request(s), {fixes} of them correction(s)")
+    spam = sum(1 for r in new if r["Name"] == "SPAM")
+    print(f"{len(new)} new request(s): {fixes} correction(s), {spam} spam report(s)")
     if "--done" in sys.argv:
         with open(DONE, "a") as f:
             for r in rows:

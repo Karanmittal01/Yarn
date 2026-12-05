@@ -111,6 +111,21 @@ class LogoRequestSendTest {
         assertThat(LogoRequests.wasReported(context, "AX-APLTYR-S")).isFalse()
     }
 
+    @Test fun aSpamReportCarriesOnlyTheSenderId() = runTest {
+        assertThat(LogoRequests.reportSpam(context, "jx-prdfgg-p", url)).isEqualTo(LogoRequests.Outcome.SENT)
+        val got = bodies.single()
+        assertThat(got["entry.278660007"]).isEqualTo("JX-PRDFGG-P")
+        assertThat(got["entry.1822263441"]).isEqualTo("SPAM")
+        assertThat(got["entry.1238436914"]).isEmpty()
+        // Once per sender, whatever its prefix or suffix; and never a person's number or a short code.
+        assertThat(LogoRequests.reportSpam(context, "AD-PRDFGG-S", url)).isEqualTo(LogoRequests.Outcome.ALREADY)
+        assertThat(LogoRequests.reportSpam(context, "+919812345678", url)).isEqualTo(LogoRequests.Outcome.FAILED)
+        assertThat(LogoRequests.reportSpam(context, "57575711", url)).isEqualTo(LogoRequests.Outcome.FAILED)
+        assertThat(bodies).hasSize(1)
+        // A spam report is not a logo request.
+        assertThat(LogoRequests.wasRequested(context, "JX-PRDFGG-P")).isFalse()
+    }
+
     @Test fun aSignInPageIsNotASavedAnswer() = runTest {
         status = 302
         // No SIM in the test either, so it fails and can be tried again.

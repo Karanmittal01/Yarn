@@ -300,6 +300,42 @@ object LogoRequests {
 
     private const val K_REPORTED = "reported"
 
+    /** The form's Name answer for a spam report, so the developer's sheet tells it apart. */
+    const val SPAM_MARK = "SPAM"
+    private const val SPAM_DAILY_LIMIT = 30
+    private const val K_SPAMMED = "spammed"
+    private const val K_SPAM_TIMES = "spam_times"
+
+    /** A business's letter sender ID ("JX-PRDFGG-P"): never a person's number or a numeric short code. */
+    fun isBusinessId(address: String): Boolean {
+        val a = address.trim()
+        if (a.startsWith("+") || a.contains('@')) return false
+        val k = key(a)
+        return k.length in 3..9 && k.all { it in 'A'..'Z' || it in '0'..'9' } && k.any { it in 'A'..'Z' }
+    }
+
+    /**
+     * When the user reports a business as spam: its sender ID, and nothing else (no message text, no
+     * phone number), goes to Yarn's developer over the internet, so it can be blocked on every phone
+     * through the website's spam list. Once per sender, quietly; a failure is simply dropped.
+     */
+    suspend fun reportSpam(context: Context, address: String, formUrl: String = FORM_URL): Outcome = withContext(Dispatchers.IO) {
+        if (!isBusinessId(address)) return@withContext Outcome.FAILED
+        val prefs = prefs(context)
+        val done = prefs.getStringSet(K_SPAMMED, emptySet()).orEmpty()
+        val key = key(address)
+        if (key in done) return@withContext Outcome.ALREADY
+        val now = System.currentTimeMillis()
+        val today = prefs.getStringSet(K_SPAM_TIMES, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.filter { now - it < DAY_MS }
+        if (today.size >= SPAM_DAILY_LIMIT) return@withContext Outcome.LIMIT
+        if (!postForm(formUrl, formBody(SPAM_MARK, address, null))) return@withContext Outcome.FAILED
+        prefs.edit {
+            putStringSet(K_SPAMMED, done + key)
+            putStringSet(K_SPAM_TIMES, (today + now).map { it.toString() }.toSet())
+        }
+        Outcome.SENT
+    }
+
     /** At most this many in one go, so one tap stays a reasonable number of form answers. */
     const val MAX_AT_ONCE = 200
 
@@ -466,6 +502,19 @@ internal fun LogoRequestPreview(name: String, address: String, sample: String?, 
                 Text(stringResource(R.string.logo_request_include), androidx.compose.ui.Modifier.weight(1f), style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
                 androidx.compose.material3.Switch(checked = include, onCheckedChange = null)
             }
+        }
+    }
+}
+
+/**
+ * Sends the sender ID of each one-business conversation in [ids] that the user just reported as spam
+ * ([LogoRequests.reportSpam]). Runs on the app's scope, so leaving the screen doesn't cut it short.
+ */
+fun reportSpamSenders(c: app.yarn.AppContainer, ids: Collection<Long>) {
+    c.scope.launch {
+        ids.take(LogoRequests.MAX_AT_ONCE).forEach { id ->
+            val address = c.db.conversations().get(id)?.addresses?.singleOrNull() ?: return@forEach
+            if (LogoRequests.isBusinessId(address)) LogoRequests.reportSpam(c.app, address)
         }
     }
 }

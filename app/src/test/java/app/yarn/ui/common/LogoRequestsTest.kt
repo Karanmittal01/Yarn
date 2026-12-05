@@ -47,4 +47,13 @@ class LogoRequestsTest {
         assertThat(LogoRequests.excerpt("Dear Customer, your bill is ready")).isEqualTo("Dear Customer, your bill is ready")
         assertThat(LogoRequests.excerpt("linked to ABHA address garvitmittal24@abdm")).doesNotContain("garvit")
     }
+
+    @Test fun onlyBusinessLetterIdsCanBeReportedAsSpam() {
+        assertThat(LogoRequests.isBusinessId("JX-PRDFGG-P")).isTrue()
+        assertThat(LogoRequests.isBusinessId("PRDFGG")).isTrue()
+        assertThat(LogoRequests.isBusinessId("+919812345678")).isFalse()
+        assertThat(LogoRequests.isBusinessId("9812345678")).isFalse()
+        assertThat(LogoRequests.isBusinessId("57575711")).isFalse()
+        assertThat(LogoRequests.isBusinessId("someone@example.com")).isFalse()
+    }
 }

@@ -379,6 +379,7 @@ class ConversationViewModel(private val c: AppContainer, val conversationId: Lon
 
     fun markSpam(spam: Boolean) = viewModelScope.launch(app.yarn.CrashLog.handler) {
         c.conversations.setSpam(listOf(conversationId), spam)
+        if (spam) app.yarn.ui.common.reportSpamSenders(c, listOf(conversationId))
         _scam.value = null
         _events.tryEmit(c.app.getString(if (spam) R.string.reported_spam else R.string.marked_not_spam))
     }

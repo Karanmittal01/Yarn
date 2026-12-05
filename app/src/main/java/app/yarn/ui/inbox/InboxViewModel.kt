@@ -374,6 +374,7 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
 
     fun spam(isSpam: Boolean, ids: Set<Long> = selected()) = act(ids) {
         c.conversations.setSpam(it, isSpam)
+        if (isSpam) app.yarn.ui.common.reportSpamSenders(c, it)
         _events.tryEmit(UndoEvent(if (isSpam) c.app.getString(R.string.moved_spam_msg) else c.app.getString(R.string.moved_inbox_msg), null))
     }
 
