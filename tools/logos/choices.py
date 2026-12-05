@@ -358,3 +358,11 @@ pick(S, "bankofbaroda")
 pick(W, "gati")
 # "i-BILLDESK" on Play is a billing app from another company; billdesk.com's own mark (og:image) instead.
 pick(S, "billdesk")
+# Logo audit, Play icons from another company or a sub-app (Dec 2026): each brand's own logo from its website.
+# HP Gas is HPCL's LPG brand: HPCL's logo, not the "HP PAY" app. BharatPe: its mark without the "BUSINESS" label.
+pick(S, "godrej", "hiranandani", "delhiairport", "reliancejewels", "sterlingholidays", "aosmith", "amaron",
+     "bombayshavingcompany", "ignou", "hpgas")
+TUNE["bharatpe"] = {"ops": [("crop", 0.17, 0.08, 0.83, 0.72)]}
+TUNE["amaron"] = {"ops": [("crop", 0.0, 0.0, 1.0, 0.66)]}
+TUNE["bombayshavingcompany"] = {"ops": [("crop", 0.32, 0.26, 0.69, 0.76)]}
+TUNE["ignou"] = {"override_bg": (0, 51, 141)}
