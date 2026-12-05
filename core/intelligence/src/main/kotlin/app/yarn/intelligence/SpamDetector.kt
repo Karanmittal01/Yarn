@@ -28,6 +28,45 @@ object KnownSpam {
     fun isListed(address: String): Boolean = SenderNames.correctionId(address)?.let { it in ids } == true
 }
 
+/**
+ * Spam rules downloaded with the brand pack, so new spam patterns need no app update. A rule is a list of
+ * phrases (small regular expressions); it counts when [Rule.minHits] different ones appear. They only ever
+ * judge senders Yarn doesn't know: never a contact, a known brand, or a transactional or government
+ * notice; no rule counts for more than [MAX_WEIGHT]; and the pack can switch them all off.
+ */
+object RemoteRules {
+    class Rule(val id: String, val pattern: Regex, val weight: Float, val scam: Boolean, val needsLink: Boolean, val minHits: Int, val reason: String)
+
+    /** A rule as the pack gives it, before it's checked. */
+    data class Def(val id: String, val phrases: List<String>, val weight: Double, val scam: Boolean, val needsLink: Boolean, val minHits: Int, val reason: String)
+
+    const val MAX_WEIGHT = 0.75f
+    private const val MAX_RULES = 200
+    private const val MAX_PHRASES = 80
+    private const val MAX_PHRASE = 160
+    private val RISKY = Regex("""\)[*+{]|\\[1-9k]""")
+
+    @Volatile var rules: List<Rule> = emptyList()
+        private set
+
+    /** Uses the well-formed rules among [defs]; anything odd is skipped, and [off] turns them all off. */
+    fun set(defs: List<Def>, off: Boolean = false) {
+        rules = if (off) emptyList() else defs.take(MAX_RULES).mapNotNull(::check)
+    }
+
+    fun check(d: Def): Rule? {
+        val phrases = d.phrases.map { it.trim() }.filter { it.isNotEmpty() && it.length <= MAX_PHRASE }.take(MAX_PHRASES)
+        // A repeated group ("(a+)+") or a back-reference can make matching take forever: refuse the rule.
+        if (phrases.any { RISKY.containsMatchIn(it) }) return null
+        if (phrases.isEmpty() || d.reason.isBlank() || d.reason.length > 120 || d.id.isBlank()) return null
+        val pattern = runCatching { Regex("(?i)\\b(?:${phrases.joinToString("|")})") }.getOrNull() ?: return null
+        // A phrase that matches nothing-in-particular ("", ".*") would hit every message.
+        if (pattern.containsMatchIn("") || pattern.containsMatchIn("a")) return null
+        val weight = d.weight.toFloat().takeIf { it.isFinite() && it > 0f }?.coerceAtMost(MAX_WEIGHT) ?: return null
+        return Rule(d.id, pattern, weight, d.scam, d.needsLink, d.minHits.coerceIn(1, 5), d.reason.trim())
+    }
+}
+
 class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.MEDIUM) {
 
     private class Signal(val pattern: Regex, val weight: Float, val reason: String, val scam: Boolean, val needsLink: Boolean = false)
@@ -288,6 +327,12 @@ class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.ME
         val notice = sender.commercialSuffix == CommercialSuffix.TRANSACTIONAL || sender.commercialSuffix == CommercialSuffix.GOVERNMENT
         val known = brand != null || sender.kind == SenderKind.CONTACT || sender.isStarredContact
         if (!known && KnownSpam.isListed(sender.address)) hit(0.9f, "Reported as spam by Yarn users", false)
+        if (!known && !notice) {
+            RemoteRules.rules.forEach { r ->
+                if (r.needsLink && !linked) return@forEach
+                if (r.pattern.findAll(text).map { it.value.lowercase() }.distinct().take(r.minHits).count() >= r.minHits) hit(r.weight, r.reason, r.scam)
+            }
+        }
         if (!known && !notice && linked) {
             if (PROPERTY.findAll(text).map { it.value.lowercase() }.distinct().count() >= 2) hit(0.65f, "Property ad from an unknown sender", false)
             if (STOCK_TIP.containsMatchIn(text) && (CHAT_CONTACT.containsMatchIn(text) || Regex("(?i)\\bbuy\\b").containsMatchIn(text))) {

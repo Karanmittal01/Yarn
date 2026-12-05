@@ -43,6 +43,22 @@ class BrandPackFormatTest {
         assertThat(pack.spam).containsExactly("PRDFGG")
     }
 
+    @Test fun readsSpamRules() {
+        val pack = BrandPackFormat.parse(
+            """{"format":1,"version":4,"brands":[],"logos":{},"rules":[""" +
+                """{"id":"admissions","phrases":["admissions? open","apply now"],"weight":0.6,"scam":false,"link":true,"min":2,"reason":"Admission ad"},""" +
+                """"junk",{"id":"nophrases","weight":0.5,"reason":"x"}],"rules_off":true}""",
+        )!!
+        assertThat(pack.rules.map { it.id }).containsExactly("admissions")
+        assertThat(pack.rules.single().phrases).containsExactly("admissions? open", "apply now").inOrder()
+        assertThat(pack.rules.single().minHits).isEqualTo(2)
+        assertThat(pack.rulesOff).isTrue()
+        // Packs from before rules read as none, switched on.
+        val old = BrandPackFormat.parse("""{"format":1,"version":1,"brands":[],"logos":{}}""")!!
+        assertThat(old.rules).isEmpty()
+        assertThat(old.rulesOff).isFalse()
+    }
+
     @Test fun refusesWhatIsntAPack() {
         assertThat(BrandPackFormat.parse("not json")).isNull()
         assertThat(BrandPackFormat.parse("""{"format":2,"version":1,"brands":[],"logos":{}}""")).isNull()

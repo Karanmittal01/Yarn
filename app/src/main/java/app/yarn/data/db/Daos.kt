@@ -452,6 +452,10 @@ abstract class MessageDao {
     @Query("SELECT * FROM messages WHERE id > :afterId ORDER BY id ASC LIMIT :limit")
     abstract suspend fun pageAfter(afterId: Long, limit: Int): List<MessageEntity>
 
+    /** Messages from [since] on, a page at a time: the quiet recheck of recent messages. */
+    @Query("SELECT * FROM messages WHERE id > :afterId AND date >= :since ORDER BY id ASC LIMIT :limit")
+    abstract suspend fun pageAfterSince(afterId: Long, since: Long, limit: Int): List<MessageEntity>
+
     @Query("SELECT COUNT(*) FROM messages WHERE id <= :id")
     abstract suspend fun countUpTo(id: Long): Int
 

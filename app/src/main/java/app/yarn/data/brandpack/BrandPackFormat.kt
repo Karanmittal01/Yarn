@@ -1,5 +1,6 @@
 package app.yarn.data.brandpack
 
+import app.yarn.intelligence.RemoteRules
 import org.json.JSONObject
 
 /**
@@ -8,13 +9,17 @@ import org.json.JSONObject
  * none), and each logo's SHA-256, so a logo file is only kept if it is exactly the one listed:
  *
  *     {"format": 1, "version": 20261204120000, "brands": [["BBLITZ", "Blitz"], …],
- *      "fixes": {"APLTYR": "Apollo Tyres", "SOMEID": ""}, "spam": ["PRDFGG", …], "logos": {"blitz": "<sha256>", …}}
+ *      "fixes": {"APLTYR": "Apollo Tyres", "SOMEID": ""}, "spam": ["PRDFGG", …], "logos": {"blitz": "<sha256>", …},
+ *      "rules": [{"id": "admissions", "phrases": ["admissions? open", …], "weight": 0.6, "scam": false,
+ *                 "link": true, "min": 2, "reason": "…"}, …], "rules_off": false}
  *
- * Versions of Yarn from before "fixes" existed skip it, so the same file serves every version.
+ * "rules" are spam rules ([RemoteRules]); "rules_off" turns them all off at once. Versions of Yarn from
+ * before a key existed skip it, so the same file serves every version.
  * Nothing here touches the network or the disk.
  */
 object BrandPackFormat {
-    data class Pack(val version: Long, val brands: List<Pair<String, String>>, val logos: Map<String, String>, val fixes: Map<String, String> = emptyMap(), val spam: Set<String> = emptySet())
+    data class Pack(val version: Long, val brands: List<Pair<String, String>>, val logos: Map<String, String>, val fixes: Map<String, String> = emptyMap(), val spam: Set<String> = emptySet(),
+        val rules: List<RemoteRules.Def> = emptyList(), val rulesOff: Boolean = false)
 
     const val FORMAT = 1
     private const val MAX_BRANDS = 20_000
@@ -49,7 +54,22 @@ object BrandPackFormat {
         }
         // Sender IDs reported as spam.
         val spam = o.optJSONArray("spam")?.let { a -> (0 until minOf(a.length(), MAX_BRANDS)).map { a.optString(it) }.filter { PREFIX.matches(it) }.toSet() }.orEmpty()
-        Pack(o.getLong("version"), brands, hashes, fixes, spam)
+        val rules = o.optJSONArray("rules")?.let { a ->
+            (0 until minOf(a.length(), 200)).mapNotNull { i ->
+                val r = a.optJSONObject(i) ?: return@mapNotNull null
+                val phrases = r.optJSONArray("phrases") ?: return@mapNotNull null
+                RemoteRules.Def(
+                    id = r.optString("id"),
+                    phrases = (0 until minOf(phrases.length(), 80)).map { phrases.optString(it) },
+                    weight = r.optDouble("weight", 0.0),
+                    scam = r.optBoolean("scam"),
+                    needsLink = r.optBoolean("link", true),
+                    minHits = r.optInt("min", 1),
+                    reason = r.optString("reason"),
+                )
+            }
+        }.orEmpty()
+        Pack(o.getLong("version"), brands, hashes, fixes, spam, rules, o.optBoolean("rules_off"))
     }.getOrNull()
 
     /**

@@ -139,8 +139,8 @@ class AppContainer(val app: Application) {
         scope.launch {
             val s = settings.current()
             GoogleBackupWorker.schedule(app, s.googleAccount != null && s.autoBackup)
-            // After every update, re-sort every message once with the new smart sorting (resuming if
-            // an earlier run was cut short). When the rules themselves changed, the on-device model's
+            // After every update, quietly recheck the last 30 days with the new smart sorting (resuming if
+            // an earlier run was cut short); older messages stay where they are. When the rules themselves changed, the on-device model's
             // earlier picks are redone too.
             val newRules = s.rulesVersion < YarnApplication.RULES_VERSION
             if (s.initialImportDone && newRules) db.messages().resetModelCategories()

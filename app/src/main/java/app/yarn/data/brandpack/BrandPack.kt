@@ -23,8 +23,9 @@ import java.security.MessageDigest
  *
  * Every phone downloads the same whole pack, so the website never learns who messages anyone; nothing
  * about the user's messages is sent. Downloaded brands only name and show a logo for sender IDs Yarn
- * doesn't already know; they never change what counts as spam or which tab a message goes to (see
- * [SenderNames.setDownloaded]). A logo is only kept if its SHA-256 is the one the pack lists.
+ * doesn't already know (see [SenderNames.setDownloaded]). The pack's spam list and spam rules only ever
+ * judge senders Yarn doesn't know (see [app.yarn.intelligence.RemoteRules]); when they change, the last 30
+ * days are quietly rechecked. A logo is only kept if its SHA-256 is the one the pack lists.
  */
 class BrandPack(
     private val context: Context,
@@ -90,9 +91,19 @@ class BrandPack(
         SenderNames.setDownloaded(pack.brands)
         SenderNames.setFixes(pack.fixes)
         app.yarn.intelligence.KnownSpam.set(pack.spam)
+        app.yarn.intelligence.RemoteRules.set(pack.rules, pack.rulesOff)
+        // A changed spam list or rule set quietly rechecks the last 30 days, not every message.
+        val spamRules = spamSignature(pack)
+        if (prefs.getString(K_SPAM_RULES, null) != spamRules) {
+            prefs.edit { putString(K_SPAM_RULES, spamRules) }
+            runCatching { app.yarn.work.ReanalyzeWorker.enqueueRecheck(context) }
+        }
         val saved = logoDir.listFiles()?.filter { it.name.endsWith(".webp") }?.map { it.name.removeSuffix(".webp") }?.toSet().orEmpty()
         BrandLogos.useDownloaded(logoDir, saved.filter { savedHash(it) == pack.logos[it] }.toSet())
     }
+
+    private fun spamSignature(pack: BrandPackFormat.Pack): String =
+        sha256((pack.spam.sorted().joinToString(",") + "|" + pack.rulesOff + "|" + pack.rules.joinToString("\n")).toByteArray())
 
     private fun savedHash(key: String): String? = File(logoDir, "$key.webp").takeIf { it.exists() }?.let { runCatching { sha256(it.readBytes()) }.getOrNull() }
 
@@ -158,6 +169,7 @@ class BrandPack(
         private const val MAX_LOGO_BYTES = 256 * 1024
         private const val K_CHECKED = "checked_at"
         private const val K_ETAG = "etag"
+        private const val K_SPAM_RULES = "spam_rules"
 
         fun sha256(bytes: ByteArray): String = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     }

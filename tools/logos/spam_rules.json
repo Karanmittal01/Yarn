@@ -1,0 +1,15 @@
+{
+  "_about": "Spam rules Yarn downloads with the brand pack (docs/brandpack/pack.json), so new spam patterns need no app update. Each rule is a list of phrases (case-insensitive regular expressions, matched at a word start); it counts when 'min' different phrases appear, and only when 'link' is false or the message has a link or number to act on. Rules only ever judge senders Yarn doesn't know: never a contact, a known brand, or a transactional or government notice. 'weight' is capped at 0.75 by the app; 'scam' marks it as a scam rather than ordinary spam. Set 'off' to true to switch every rule off on every phone. publish.sh refuses to publish if any rule would put a real message from the test corpus into Spam.",
+  "off": false,
+  "rules": [
+    {
+      "id": "admissions",
+      "phrases": ["admissions? (?:are |is )?open", "apply now", "last date to apply", "limited seats", "scholarships? (?:of |up ?to |worth )", "100% placements?", "placement (?:assistance|record)", "highest (?:salary )?package", "enrol(?:l)? now", "registrations? (?:are |is )?open", "free counsell?ing", "spot admissions?", "direct admissions?"],
+      "weight": 0.6,
+      "scam": false,
+      "link": true,
+      "min": 2,
+      "reason": "College or coaching admission ad from a sender Yarn doesn't know"
+    }
+  ]
+}

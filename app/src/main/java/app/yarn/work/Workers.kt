@@ -150,27 +150,28 @@ class SyncWorker(context: Context, params: WorkerParameters) : CoroutineWorker(c
 }
 
 /**
- * Re-runs analysis for every message: after an app update (with improved smart sorting), and after
- * the user changes spam sensitivity or resets learning. Works in batches, each saved in one
- * transaction, so chats move to their new tabs as it goes; an update's re-sort resumes where it
- * stopped if Android ends it early.
+ * Re-runs analysis. After the user changes spam sensitivity or resets learning, for every message, with
+ * progress shown. After an app update or new spam rules from the website, quietly: only the last
+ * [RECENT_DAYS] days, nothing shown, so thousands of older messages never shuffle between tabs. Works in
+ * batches, each saved in one transaction; a quiet run resumes where it stopped if Android ends it early.
  */
 class ReanalyzeWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
         val c = applicationContext.container
-        val afterUpdate = inputData.getBoolean(KEY_UPDATE, false)
-        val kind = if (afterUpdate) JobKind.UPDATING else JobKind.RESORTING
+        val quiet = inputData.getBoolean(KEY_UPDATE, false)
         val version = app.yarn.BuildConfig.VERSION_CODE
         c.engine.reload()
         c.engine.ensureFilters()
-        val start = c.settings.current().let { if (afterUpdate && it.resortCursorFor == version) it.resortCursor else 0L }
-        val total = c.db.messages().count()
-        var done = if (start > 0) c.db.messages().countUpTo(start) else 0
+        val since = if (quiet) System.currentTimeMillis() - RECENT_DAYS * 86_400_000L else 0L
+        val fresh = inputData.getBoolean(KEY_FRESH, false) && runAttemptCount == 0
+        val start = c.settings.current().let { if (quiet && !fresh && it.resortCursorFor == version) it.resortCursor else 0L }
+        val total = if (quiet) 0 else c.db.messages().count()
+        var done = 0
         var cursor = start
-        c.progress.update(kind, done, total)
+        if (!quiet) c.progress.update(JobKind.RESORTING, done, total)
         try {
             while (!isStopped) {
-                val page = c.db.messages().pageAfter(cursor, BATCH)
+                val page = if (quiet) c.db.messages().pageAfterSince(cursor, since, BATCH) else c.db.messages().pageAfter(cursor, BATCH)
                 if (page.isEmpty()) break
                 val touched = HashSet<Long>()
                 c.db.withTransaction {
@@ -183,36 +184,48 @@ class ReanalyzeWorker(context: Context, params: WorkerParameters) : CoroutineWor
                 }
                 cursor = page.last().id
                 done += page.size
-                c.progress.update(kind, done, maxOf(total, done))
-                if (afterUpdate) c.settings.update { it.copy(resortCursor = cursor, resortCursorFor = version) }
+                if (quiet) c.settings.update { it.copy(resortCursor = cursor, resortCursorFor = version) }
+                else c.progress.update(JobKind.RESORTING, done, maxOf(total, done))
             }
             if (isStopped) return Result.retry()
-            // Every message now carries this version's sorting.
             c.settings.update { it.copy(sortedForApp = version, resortCursor = 0, resortCursorFor = 0) }
-            c.progress.complete(kind, maxOf(total, done))
+            if (!quiet) c.progress.complete(JobKind.RESORTING, maxOf(total, done))
             // Let the on-device model take a second look at whatever the rules were unsure about.
             runCatching { c.smartSorter.sortRecent(limit = 150) }
-            if (afterUpdate) kotlinx.coroutines.delay(4_000)
         } finally {
-            c.progress.finish(kind)
+            if (!quiet) c.progress.finish(JobKind.RESORTING)
         }
         return Result.success()
     }
 
     companion object {
         private const val KEY_UPDATE = "after_update"
+        private const val KEY_FRESH = "fresh"
         private const val BATCH = 400
+        /** How far back a quiet recheck goes. */
+        const val RECENT_DAYS = 30
 
-        /** After a settings change: start over, replacing any re-sort under way. */
+        /** After a settings change: every message, starting over, replacing any re-sort under way. */
         fun enqueue(context: Context) {
             WorkManager.getInstance(context).enqueueUniqueWork("reanalyze", ExistingWorkPolicy.REPLACE, OneTimeWorkRequestBuilder<ReanalyzeWorker>().build())
         }
 
-        /** After an app update: once, resuming an interrupted run rather than restarting a running one. */
+        /** After an app update: the recent messages, quietly, once (resuming an interrupted run). */
         fun enqueueAfterUpdate(context: Context) {
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "reanalyze", ExistingWorkPolicy.KEEP,
                 OneTimeWorkRequestBuilder<ReanalyzeWorker>().setInputData(workDataOf(KEY_UPDATE to true)).build(),
+            )
+        }
+
+        /**
+         * After new spam rules or a new spam list from the website: the recent messages, quietly, from the
+         * start. It waits for a run already under way (a full re-sort is never cut short by it).
+         */
+        fun enqueueRecheck(context: Context) {
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "reanalyze", ExistingWorkPolicy.APPEND_OR_REPLACE,
+                OneTimeWorkRequestBuilder<ReanalyzeWorker>().setInputData(workDataOf(KEY_UPDATE to true, KEY_FRESH to true)).build(),
             )
         }
     }
