@@ -356,3 +356,5 @@ pick(W, "dailyobjects")
 # attendance app (gati.com shows Allcargo Gati's own mark).
 pick(S, "bankofbaroda")
 pick(W, "gati")
+# "i-BILLDESK" on Play is a billing app from another company; billdesk.com's own mark (og:image) instead.
+pick(S, "billdesk")
