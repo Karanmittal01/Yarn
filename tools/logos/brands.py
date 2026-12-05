@@ -1333,3 +1333,10 @@ ALIASES += [
     ("Pine Labs", ["PLPRKS"]),
 ]
 
+# Corrections, published in the brand pack: exact sender IDs (the six letters in the middle, "APLTYR"
+# for "AX-APLTYR-S") that a prefix matched to the wrong business. The value is the business it really
+# is (its logo must be in the app or the pack), or "" when it's none Yarn knows: it then shows its plain
+# ID. A fix also takes away the built-in brand's spam trust. Add the right prefix to SenderNames too, so
+# the next app version gets it right by itself.
+FIXES = {
+}

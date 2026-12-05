@@ -52,6 +52,8 @@ data class InboxItem(
     val codeAt: Long = 0,
     /** A business with no logo in Yarn yet; with Pro, a long press on its picture asks for one. */
     val logoMissing: Boolean = false,
+    /** A business whose name or logo may be wrong: long-pressing its picture reports it. */
+    val logoFixable: Boolean = false,
 )
 
 /** A tab above the inbox. [pro] marks the one that offers Pro's other tabs to Yarn Free. */
@@ -150,6 +152,7 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
             sim = if (sims.size > 1) sims.firstOrNull { it.subId == c0.lastSubId } else null,
             codeAt = code?.second ?: 0,
             logoMissing = pro && business && app.yarn.ui.common.BrandLogos.isMissing(c.app, address),
+            logoFixable = !c0.isGroup && business && app.yarn.ui.common.BrandLogos.canCorrect(c.app, address),
         )
     }
 

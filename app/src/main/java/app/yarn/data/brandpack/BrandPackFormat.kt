@@ -4,14 +4,17 @@ import org.json.JSONObject
 
 /**
  * The brand pack's file (pack.json), read and checked. It lists sender-ID prefixes with the brand they
- * belong to, and each logo's SHA-256, so a logo file is only kept if it is exactly the one listed:
+ * belong to, corrections for sender IDs a prefix matched wrongly ("fixes": the right brand, or "" for
+ * none), and each logo's SHA-256, so a logo file is only kept if it is exactly the one listed:
  *
- *     {"format": 1, "version": 20261204120000, "brands": [["BBLITZ", "Blitz"], …], "logos": {"blitz": "<sha256>", …}}
+ *     {"format": 1, "version": 20261204120000, "brands": [["BBLITZ", "Blitz"], …],
+ *      "fixes": {"APLTYR": "Apollo Tyres", "SOMEID": ""}, "logos": {"blitz": "<sha256>", …}}
  *
+ * Versions of Yarn from before "fixes" existed skip it, so the same file serves every version.
  * Nothing here touches the network or the disk.
  */
 object BrandPackFormat {
-    data class Pack(val version: Long, val brands: List<Pair<String, String>>, val logos: Map<String, String>)
+    data class Pack(val version: Long, val brands: List<Pair<String, String>>, val logos: Map<String, String>, val fixes: Map<String, String> = emptyMap())
 
     const val FORMAT = 1
     private const val MAX_BRANDS = 20_000
@@ -36,7 +39,15 @@ object BrandPackFormat {
         if (logos.length() > MAX_LOGOS) return null
         val hashes = HashMap<String, String>()
         logos.keys().forEach { k -> logos.optString(k).takeIf { KEY.matches(k) && HASH.matches(it) }?.let { hashes[k] = it } }
-        Pack(o.getLong("version"), brands, hashes)
+        val fixes = HashMap<String, String>()
+        o.optJSONObject("fixes")?.let { f ->
+            if (f.length() > MAX_BRANDS) return null
+            f.keys().forEach { id ->
+                val name = f.optString(id).trim()
+                if (PREFIX.matches(id) && name.length <= 60 && name.none { it.isISOControl() }) fixes[id] = name
+            }
+        }
+        Pack(o.getLong("version"), brands, hashes, fixes)
     }.getOrNull()
 
     /**

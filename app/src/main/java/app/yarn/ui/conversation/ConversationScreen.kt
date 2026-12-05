@@ -210,6 +210,11 @@ fun ConversationScreen(
         app.yarn.ui.common.BrandLogos.isMissing(context, conv.addresses.firstOrNull())
     var askLogo by remember { mutableStateOf(false) }
     if (askLogo) app.yarn.ui.common.LogoRequestDialog(conv.title, conv.addresses.first(), conv.id) { askLogo = false }
+    // A business shown with a name or logo that may be wrong: reported in a tap, and hidden on this phone.
+    val sender = conv.addresses.firstOrNull()
+    val logoFixable = !conv.isGroup && participants[sender]?.photoUri == null && app.yarn.ui.common.BrandLogos.canCorrect(context, sender)
+    var fixLogo by remember { mutableStateOf(false) }
+    if (fixLogo && sender != null) app.yarn.ui.common.WrongLogoDialog(sender, conv.id) { fixLogo = false }
 
     Box(Modifier.fillMaxSize().chatWallpaper()) {
     Scaffold(
@@ -313,6 +318,10 @@ fun ConversationScreen(
                                 if (logoMissing) DropdownMenuItem(
                                     text = { Text(stringResource(R.string.logo_request)) },
                                     onClick = { menu = false; askLogo = true },
+                                )
+                                if (logoFixable) DropdownMenuItem(
+                                    text = { Text(stringResource(if (app.yarn.intelligence.SenderNames.isHidden(sender.orEmpty())) R.string.logo_show_again_menu else R.string.logo_wrong_menu)) },
+                                    onClick = { menu = false; fixLogo = true },
                                 )
                                 if (conv.isGroup) DropdownMenuItem(text = { Text(stringResource(R.string.rename_group)) }, onClick = { menu = false; rename = true })
                                 HorizontalDivider()

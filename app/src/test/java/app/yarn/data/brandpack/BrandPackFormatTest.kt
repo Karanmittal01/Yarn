@@ -29,6 +29,15 @@ class BrandPackFormatTest {
         assertThat(pack.logos).containsExactly("fine", b)
     }
 
+    @Test fun readsFixesForWronglyMatchedSenders() {
+        val pack = BrandPackFormat.parse(
+            """{"format":1,"version":2,"brands":[],"fixes":{"APLTYR":"Apollo Tyres","SOMEID":"","bad":"x","ZQ-XW":"y","LONGID":"${"x".repeat(61)}"},"logos":{}}""",
+        )!!
+        assertThat(pack.fixes).containsExactly("APLTYR", "Apollo Tyres", "SOMEID", "")
+        // A pack without fixes (every pack before them) still reads.
+        assertThat(BrandPackFormat.parse("""{"format":1,"version":1,"brands":[],"logos":{}}""")!!.fixes).isEmpty()
+    }
+
     @Test fun refusesWhatIsntAPack() {
         assertThat(BrandPackFormat.parse("not json")).isNull()
         assertThat(BrandPackFormat.parse("""{"format":2,"version":1,"brands":[],"logos":{}}""")).isNull()

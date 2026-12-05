@@ -91,6 +91,26 @@ class LogoRequestSendTest {
         assertThat(items.none { LogoRequests.wasRequested(context, it.address) }).isTrue()
     }
 
+    @Test fun aWrongLogoIsReportedOnceAndMarkedInTheNameAnswer() = runTest {
+        val outcome = LogoRequests.report(context, "Apollo Pharmacy", "ax-apltyr-s", " Apollo Tyres ", "Your tyre service is due on ##/##", url)
+        assertThat(outcome).isEqualTo(LogoRequests.Outcome.SENT)
+        val got = bodies.single()
+        assertThat(got["entry.278660007"]).isEqualTo("AX-APLTYR-S")
+        assertThat(got["entry.1822263441"]).isEqualTo("WRONG: shown as \"Apollo Pharmacy\"; it's \"Apollo Tyres\"")
+        assertThat(got["entry.1238436914"]).isEqualTo("Your tyre service is due on ##/##")
+        assertThat(LogoRequests.wasReported(context, "JD-APLTYR-T")).isTrue()
+        assertThat(LogoRequests.report(context, "Apollo Pharmacy", "AX-APLTYR-S", null, null, url)).isEqualTo(LogoRequests.Outcome.ALREADY)
+        assertThat(bodies).hasSize(1)
+        // Reporting a wrong logo is separate from asking for a missing one.
+        assertThat(LogoRequests.wasRequested(context, "AX-APLTYR-S")).isFalse()
+    }
+
+    @Test fun aWrongLogoReportNeedsTheInternet() = runTest {
+        status = 302
+        assertThat(LogoRequests.report(context, "Apollo Pharmacy", "AX-APLTYR-S", null, null, url)).isEqualTo(LogoRequests.Outcome.FAILED)
+        assertThat(LogoRequests.wasReported(context, "AX-APLTYR-S")).isFalse()
+    }
+
     @Test fun aSignInPageIsNotASavedAnswer() = runTest {
         status = 302
         // No SIM in the test either, so it fails and can be tried again.

@@ -246,6 +246,42 @@ object LogoRequests {
         sent
     }
 
+    // ---- Wrong name or logo ---------------------------------------------------------------------
+
+    /**
+     * The form's Name answer for a wrong name or logo: marked so the developer's sheet tells it apart
+     * from a request, with what Yarn shows and, if the user said, who the sender really is.
+     */
+    fun correctionName(shownAs: String, actually: String?): String {
+        val right = actually?.filterNot { it.isISOControl() }?.trim()?.take(60)?.takeIf { it.isNotEmpty() }
+        return "WRONG: shown as \"${shownAs.trim()}\"" + (right?.let { "; it's \"$it\"" } ?: "")
+    }
+
+    fun wasReported(context: Context, address: String): Boolean =
+        key(address) in prefs(context).getStringSet(K_REPORTED, emptySet()).orEmpty()
+
+    /**
+     * Tells Yarn's developer a sender shows the wrong name or logo, over the internet only. Once per
+     * sender, and counted in the day's limit with logo requests.
+     */
+    suspend fun report(context: Context, shownAs: String, address: String, actually: String?, sample: String?, formUrl: String = FORM_URL): Outcome = withContext(Dispatchers.IO) {
+        val prefs = prefs(context)
+        val reported = prefs.getStringSet(K_REPORTED, emptySet()).orEmpty()
+        val key = key(address)
+        if (key in reported) return@withContext Outcome.ALREADY
+        val now = System.currentTimeMillis()
+        val today = prefs.getStringSet(K_TIMES, emptySet()).orEmpty().mapNotNull { it.toLongOrNull() }.filter { now - it < DAY_MS }
+        if (today.size >= DAILY_LIMIT) return@withContext Outcome.LIMIT
+        if (!postForm(formUrl, formBody(correctionName(shownAs, actually), address, sample))) return@withContext Outcome.FAILED
+        prefs.edit {
+            putStringSet(K_REPORTED, reported + key)
+            putStringSet(K_TIMES, (today + now).map { it.toString() }.toSet())
+        }
+        Outcome.SENT
+    }
+
+    private const val K_REPORTED = "reported"
+
     /** At most this many in one go, so one tap stays a reasonable number of form answers. */
     const val MAX_AT_ONCE = 200
 

@@ -186,7 +186,9 @@ fun InboxScreen(
     val context = LocalContext.current
     var logoFor by remember { mutableStateOf<InboxItem?>(null) }
     logoFor?.let { item ->
-        app.yarn.ui.common.LogoRequestDialog(item.conversation.title, item.conversation.addresses.firstOrNull().orEmpty(), item.conversation.id) { logoFor = null }
+        val address = item.conversation.addresses.firstOrNull().orEmpty()
+        if (item.logoMissing) app.yarn.ui.common.LogoRequestDialog(item.conversation.title, address, item.conversation.id) { logoFor = null }
+        else app.yarn.ui.common.WrongLogoDialog(address, item.conversation.id) { logoFor = null }
     }
     var crashNote by remember { mutableStateOf<app.yarn.ui.common.Feedback.Note?>(null) }
     crashNote?.let { note -> app.yarn.ui.common.FeedbackChooser(note) { crashNote = null } }
@@ -708,10 +710,14 @@ fun ConversationRow(
             .semantics(mergeDescendants = true) { contentDescription = a11y; stateDescription = if (selected) selectedDesc else "" },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val askLogo = if (item.logoMissing && !selected) onRequestLogo else null
+        // Long-pressing a business's picture asks for its missing logo, or reports a wrong one.
+        val askLogo = if ((item.logoMissing || item.logoFixable) && !selected) onRequestLogo else null
         Box(
             Modifier.size(46.dp).then(
-                if (askLogo != null) Modifier.clip(CircleShape).combinedClickable(onClick = onClick, onLongClick = { askLogo(item) }, onLongClickLabel = stringResource(R.string.logo_request))
+                if (askLogo != null) Modifier.clip(CircleShape).combinedClickable(
+                    onClick = onClick, onLongClick = { askLogo(item) },
+                    onLongClickLabel = stringResource(if (item.logoMissing) R.string.logo_request else R.string.logo_wrong_menu),
+                )
                 else Modifier,
             ),
             contentAlignment = Alignment.Center,

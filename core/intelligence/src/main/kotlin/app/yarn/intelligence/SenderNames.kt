@@ -1976,6 +1976,8 @@ object SenderNames {
         if (token.isNotEmpty() && token.all(Char::isDigit)) return SHORT_CODES[token]
         // Plain words that happen to start like a brand ("CREDIT" isn't CRED) belong to no one.
         if (token in NOT_BRANDS) return null
+        // A sender the built-in list matched wrongly loses that brand, trust included.
+        if (token in fixes) return null
         val hit = found.getOrPut(token) { KNOWN.firstOrNull { token.startsWith(it.prefix) } ?: NONE }
         return hit.takeIf { it !== NONE }
     }
@@ -2020,21 +2022,69 @@ object SenderNames {
         return hit.takeIf { it !== NONE }
     }
 
+    // ---- Corrections: the brand pack's fixes, and senders this phone's user hid ---------------------
+
+    /** Sender IDs a prefix matched to the wrong brand, with the right name ("" when it's no known brand). */
+    @Volatile private var fixes: Map<String, String> = emptyMap()
+
+    /** Sender IDs whose name and logo this phone's user asked Yarn to stop showing. */
+    @Volatile private var hidden: Set<String> = emptySet()
+
+    /**
+     * Corrections from the brand pack, as exact sender IDs ("APLHLT") with the business they really are,
+     * or "" for none. They win over every prefix, built-in or downloaded, and take away a built-in
+     * brand's trust; a corrected name never adds trust ([brandKey] stays null).
+     */
+    fun setFixes(fixes: Map<String, String>) {
+        this.fixes = fixes.filter { (id, name) -> PACK_PREFIX.matches(id) && name.length <= 60 }.mapValues { it.value.trim() }
+        found.clear()
+        foundDownloaded.clear()
+    }
+
+    /**
+     * Sender IDs the user hid on this phone: they show their plain ID with no logo. Only what's shown
+     * changes; spam trust and sorting still follow the brand ([brandKey], [brandCategory]).
+     */
+    fun setHidden(ids: Set<String>) {
+        hidden = ids.filter { PACK_PREFIX.matches(it) }.toSet()
+    }
+
+    /** The sender ID that corrections and hiding go by ("AX-APLHLT-S" is "APLHLT"), or null for numbers, emails and RCS. */
+    fun correctionId(address: String): String? {
+        val a = address.trim()
+        if (rcsAgent(a) != null || a.contains('@') || a.none { it.isLetter() }) return null
+        return SenderAnalyzer.brandToken(a).takeIf { PACK_PREFIX.matches(it) }
+    }
+
+    fun isHidden(address: String): Boolean = correctionId(address)?.let { it in hidden } == true
+
+    /** What's shown for a corrected or hidden sender: the right brand, or [NONE] for none; null when nothing applies. */
+    private fun shownCorrection(address: String): Brand? {
+        val id = correctionId(address) ?: return null
+        if (id in hidden) return NONE
+        val name = fixes[id] ?: return null
+        return if (name.isEmpty()) NONE else Brand(id, name)
+    }
+
     /** Readable name for an alphanumeric sender, or null when [address] isn't one. */
     fun pretty(address: String): String? {
         val a = address.trim()
         rcsAgent(a)?.let { id -> return agentBrand(id)?.name ?: agentName(id) }
         if (a.contains('@')) return null
+        shownCorrection(a)?.let { return if (it === NONE) SenderAnalyzer.brandToken(a) else it.name }
         known(a)?.let { return it.name }
         downloadedFor(a)?.let { return it.name }
         return if (a.none { it.isLetter() }) null else SenderAnalyzer.brandToken(a)
     }
 
     /**
-     * The key of the logo to show for [address]: a built-in brand's, else a downloaded brand's. Only for
-     * showing a logo; whether a sender is a trusted brand is [brandKey].
+     * The key of the logo to show for [address]: a correction's, else a built-in brand's, else a
+     * downloaded brand's. Only for showing a logo; whether a sender is a trusted brand is [brandKey].
      */
-    fun logoKey(address: String): String? = brandKey(address) ?: downloadedFor(address)?.name?.let(::keyOf)
+    fun logoKey(address: String): String? {
+        shownCorrection(address)?.let { return if (it === NONE) null else keyOf(it.name) }
+        return brandKey(address) ?: downloadedFor(address)?.name?.let(::keyOf)
+    }
 
     private fun keyOf(name: String) = name.lowercase().filter { it in 'a'..'z' || it in '0'..'9' }
 

@@ -57,6 +57,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import app.yarn.data.brandpack.BrandPack
+import app.yarn.ui.common.HiddenLogos
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 
@@ -130,6 +131,8 @@ class AppContainer(val app: Application) {
             }
         }
         // Logos and names downloaded earlier, before the first check of this run.
+        // Senders whose name and logo the user hid, then the downloaded brands.
+        HiddenLogos.load(app)
         scope.launch { brandPack.loadSaved() }
         refreshPlatformState()
         MaintenanceWorker.schedule(app)

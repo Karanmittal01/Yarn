@@ -1,5 +1,6 @@
 """Builds the brand pack Yarn downloads when it's opened (docs/brandpack, served by GitHub Pages):
-pack.json (sender-ID prefixes with their brand, and each logo's SHA-256) and the logo images.
+pack.json (sender-ID prefixes with their brand, corrections for sender IDs a prefix matched wrongly,
+and each logo's SHA-256) and the logo images.
 
     python tools/logos/pack.py
 
@@ -17,7 +18,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, HERE)
-from brands import NEW, ALIASES  # noqa: E402
+from brands import NEW, ALIASES, FIXES  # noqa: E402
 
 ASSETS = os.path.join(ROOT, "app", "src", "main", "assets", "logos")
 OUT = os.path.join(ROOT, "docs", "brandpack")
@@ -44,10 +45,12 @@ def main():
 
     path = os.path.join(OUT, "pack.json")
     old = json.load(open(path)) if os.path.exists(path) else {}
-    content = {"format": 1, "brands": brands, "logos": logos}
+    # Exact sender IDs that a prefix matched to the wrong business: the right name, or "" for none.
+    fixes = {sid: name for sid, name in sorted(FIXES.items())}
+    content = {"format": 1, "brands": brands, "fixes": fixes, "logos": logos}
     unchanged = {k: old.get(k) for k in content} == content
     version = old.get("version") if unchanged else int(time.strftime("%Y%m%d%H%M%S", time.gmtime()))
-    pack = {"format": 1, "version": version, "brands": brands, "logos": logos}
+    pack = {"format": 1, "version": version, "brands": brands, "fixes": fixes, "logos": logos}
 
     os.makedirs(OUT_LOGOS, exist_ok=True)
     copied = 0
@@ -62,7 +65,7 @@ def main():
     with open(path, "w") as f:
         json.dump(pack, f, separators=(",", ":"), ensure_ascii=False)
     size = os.path.getsize(path)
-    print(f"version {version} ({'unchanged' if unchanged else 'new'}); {len(brands)} prefixes, {len(logos)} logos "
+    print(f"version {version} ({'unchanged' if unchanged else 'new'}); {len(brands)} prefixes, {len(fixes)} fixes, {len(logos)} logos "
           f"({copied} copied); pack.json {size // 1024} KB")
 
 

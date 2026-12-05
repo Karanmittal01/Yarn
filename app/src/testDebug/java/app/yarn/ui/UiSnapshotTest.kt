@@ -624,6 +624,20 @@ class UiSnapshotTest {
     }
     @Test fun logoRequestWithMessage() = shot(true, "108_logo_request_message_dark") { LogoRequestMock(true) }
     @Test fun logoRequestWithoutMessage() = shot(false, "109_logo_request_no_message_light") { LogoRequestMock(false) }
+    // A wrong name or logo: what Yarn shows, who it really is, and hiding it on this phone.
+    @androidx.compose.runtime.Composable private fun WrongLogoMock(reported: Boolean) {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(24.dp)) {
+                androidx.compose.material3.Text("Wrong name or logo?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 16.dp))
+                app.yarn.ui.common.WrongLogoContent(
+                    "Apollo Pharmacy", "AX-APLTYR-S", "Your car's tyre rotation is due. Book at apltyr.in/... and save Rs.###", reported,
+                    actually = if (reported) "" else "Apollo Tyres", onActually = {}, include = true, onInclude = {}, hide = true, onHide = {},
+                )
+            }
+        }
+    }
+    @Test fun wrongLogoReport() = shot(true, "120_wrong_logo_dark") { WrongLogoMock(false) }
+    @Test fun wrongLogoAlreadyReported() = shot(false, "121_wrong_logo_reported_light") { WrongLogoMock(true) }
     // Every missing logo in one go: the settings row, then the list of what's asked for.
     private val missingLogos = listOf(
         app.yarn.ui.common.LogoRequests.Missing("JD-SHPKRT-S", "Shopkart", 1),

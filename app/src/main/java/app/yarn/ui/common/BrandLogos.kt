@@ -37,6 +37,11 @@ object BrandLogos {
         _revision.value++
     }
 
+    /** Draws every logo again, e.g. after a sender's logo was hidden or shown again. */
+    fun redraw() {
+        _revision.value++
+    }
+
     private fun names(context: Context): Set<String> = (available ?: synchronized(this) {
         available ?: runCatching { context.assets.list(DIR)?.map { it.substringBeforeLast('.') }?.toSet() }
             .getOrNull().orEmpty().also { available = it }
@@ -66,7 +71,16 @@ object BrandLogos {
      */
     fun isMissing(context: Context, address: String?): Boolean =
         !address.isNullOrBlank() && '@' !in address && address.any { it.isLetter() } && address.none { it == ' ' } &&
-            SenderNames.isBusiness(address) && find(context, address) == null
+            SenderNames.isBusiness(address) && !SenderNames.isHidden(address) && find(context, address) == null
+
+    /**
+     * A business sender showing a brand's name or logo that may be wrong: one its user can report, or
+     * hide on this phone. Also true once hidden, so it can be shown again.
+     */
+    fun canCorrect(context: Context, address: String?): Boolean {
+        if (address.isNullOrBlank() || SenderNames.correctionId(address) == null) return false
+        return SenderNames.isHidden(address) || find(context, address) != null
+    }
 
     fun isLogo(uri: String?): Boolean = uri?.startsWith(SCHEME) == true
 

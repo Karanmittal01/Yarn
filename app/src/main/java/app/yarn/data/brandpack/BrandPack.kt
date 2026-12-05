@@ -88,6 +88,7 @@ class BrandPack(
 
     private fun use(pack: BrandPackFormat.Pack) {
         SenderNames.setDownloaded(pack.brands)
+        SenderNames.setFixes(pack.fixes)
         val saved = logoDir.listFiles()?.filter { it.name.endsWith(".webp") }?.map { it.name.removeSuffix(".webp") }?.toSet().orEmpty()
         BrandLogos.useDownloaded(logoDir, saved.filter { savedHash(it) == pack.logos[it] }.toSet())
     }
