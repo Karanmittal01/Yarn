@@ -45,3 +45,12 @@ are published as CSV (the link is kept out of the repository; anyone with it cou
    `python3 tools/logos/gen_kotlin.py`.
 3. `tools/logos/publish.sh "Logos: <names>"` puts it on the website (phones get it when Yarn is next opened), then
    `python3 tools/logos/requests.py <csv-url> --done`.
+
+## Corrections ("Wrong name or logo?")
+
+People can report a sender that shows the wrong business (a prefix caught a look-alike ID). The report
+arrives in the same form, with its Name answer starting `WRONG:`; `requests.py` lists it as
+`[CORRECTION]`. To fix it for everyone without an app update, add the exact six-letter ID to `FIXES` in
+`brands.py` with the right business (its logo must exist, built in or in the pack) or `""` for none, then
+`publish.sh`. A fix beats every prefix and takes away the built-in brand's spam trust (Yarn 6300+).
+Also correct `SenderNames.kt` (an exact entry, or a tighter prefix) so the next version gets it right.
