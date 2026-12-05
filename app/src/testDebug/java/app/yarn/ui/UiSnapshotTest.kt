@@ -1,5 +1,6 @@
 package app.yarn.ui
 
+import androidx.compose.material.icons.outlined.Storefront
 import app.yarn.data.repo.filter
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
@@ -604,6 +605,31 @@ class UiSnapshotTest {
     }
     @Test fun logoRequestWithMessage() = shot(true, "108_logo_request_message_dark") { LogoRequestMock(true) }
     @Test fun logoRequestWithoutMessage() = shot(false, "109_logo_request_no_message_light") { LogoRequestMock(false) }
+    // Every missing logo in one go: the settings row, then the list of what's asked for.
+    private val missingLogos = listOf(
+        app.yarn.ui.common.LogoRequests.Missing("JD-SHPKRT-S", "Shopkart", 1),
+        app.yarn.ui.common.LogoRequests.Missing("AX-CLNVUE-T", "CLNVUE", 2),
+        app.yarn.ui.common.LogoRequests.Missing("VM-FRSHMT-P", "Freshmart", 3),
+        app.yarn.ui.common.LogoRequests.Missing("CP-TRVLGO-S", "Travelgo", 4),
+    )
+    @Test fun logosRequestAll() = shot(true, "112_logos_request_all_dark") {
+        androidx.compose.material3.Surface(color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(24.dp)) {
+                androidx.compose.material3.Text("Request 4 logos?", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(bottom = 16.dp))
+                app.yarn.ui.common.MissingLogosPreview(missingLogos, true) {}
+            }
+        }
+    }
+    @Test fun logosRequestRow() = shot(false, "113_logos_request_row_light") {
+        androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxSize()) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                app.yarn.ui.settings.SectionHeader("Business logos")
+                app.yarn.ui.settings.SettingsGroup {
+                    app.yarn.ui.settings.ClickRow("Request missing logos", "4 businesses in your chats have no logo yet", androidx.compose.material.icons.Icons.Outlined.Storefront) {}
+                }
+            }
+        }
+    }
     @Test fun settingsSearchLock() = shot(true, "104_settings_search_lock_dark") { SearchMock("lock") }
     @Test fun settingsSearchDarkMode() = shot(false, "105_settings_search_dark_mode_light") { SearchMock("dark mode") }
     @Test fun settingsSearchEmpty() = shot(true, "106_settings_search_empty_dark") { SearchMock("") }

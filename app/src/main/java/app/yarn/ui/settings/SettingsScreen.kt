@@ -42,6 +42,7 @@ import androidx.compose.material.icons.outlined.TextFields
 import app.yarn.ui.inbox.InboxViewModel.Companion.SPAM_TAB
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sms
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -235,6 +236,15 @@ fun AppearanceScreen(vm: SettingsViewModel, onBack: () -> Unit) {
             WallpaperPicker(wallpaper, pro) { w ->
                 if (!pro && w != app.yarn.ui.theme.Wallpaper.DEFAULT) vm.c.licence.requestPro()
                 else if (pro) vm.update { it.copy(chatWallpaper = if (w == app.yarn.ui.theme.Wallpaper.DEFAULT) "" else w.name) }
+            }
+        }
+        // Asking for every missing logo at once (the inbox asks for one at a time).
+        item { SectionHeader(stringResource(R.string.business_logos)) }
+        item {
+            SettingsGroup {
+                // Logos are part of Pro, like asking for one from the inbox.
+                if (rememberPro()) app.yarn.ui.common.MissingLogosRow()
+                else ProLockedRow(stringResource(R.string.logos_request_all), stringResource(R.string.pro_f_logos), Icons.Outlined.Storefront)
             }
         }
         item { SectionHeader(stringResource(R.string.text_size)) }

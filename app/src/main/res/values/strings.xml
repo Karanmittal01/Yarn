@@ -1009,4 +1009,24 @@
     <string name="hint_help">Report a problem or share an idea</string>
     <string name="hint_about">Version and privacy</string>
     <string name="logo_request_include">Include their latest message</string>
+    <string name="business_logos">Business logos</string>
+    <string name="logos_request_all">Request missing logos</string>
+    <string name="logos_none_missing">Every business in your chats has a logo or has been asked for</string>
+    <string name="logos_requesting">Requesting… %1$d of %2$d</string>
+    <string name="logos_request_all_body">Yarn sends these businesses\' sender IDs and the names it shows to Yarn\'s developer over the internet, so their logos can be added. Digits and links in messages are hidden.</string>
+    <string name="logos_include_messages">Include each business\'s latest message</string>
+    <string name="logos_request_offline">Couldn\'t send. Connect to the internet and try again.</string>
+    <string name="logos_requested_some">Requested %1$d of %2$d logos. Try again later for the rest.</string>
+    <plurals name="logos_missing_count">
+        <item quantity="one">%d business in your chats has no logo yet</item>
+        <item quantity="other">%d businesses in your chats have no logo yet</item>
+    </plurals>
+    <plurals name="logos_request_all_title">
+        <item quantity="one">Request %d logo?</item>
+        <item quantity="other">Request %d logos?</item>
+    </plurals>
+    <plurals name="logos_requested_all">
+        <item quantity="one">Requested %d logo. It shows up in Yarn once it\'s added.</item>
+        <item quantity="other">Requested %d logos. They show up in Yarn once they\'re added.</item>
+    </plurals>
 </resources>

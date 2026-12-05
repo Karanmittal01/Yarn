@@ -1007,4 +1007,24 @@
     <string name="hint_help">समस्या बताएं या सुझाव दें</string>
     <string name="hint_about">वर्ज़न और प्राइवेसी</string>
     <string name="logo_request_include">उनका आख़िरी मैसेज भी भेजें</string>
+    <string name="business_logos">बिज़नेस लोगो</string>
+    <string name="logos_request_all">छूटे हुए लोगो मांगें</string>
+    <string name="logos_none_missing">आपकी चैट के हर बिज़नेस का लोगो है या मांगा जा चुका है</string>
+    <string name="logos_requesting">मांगे जा रहे हैं… %2$d में से %1$d</string>
+    <string name="logos_request_all_body">Yarn इन बिज़नेस की सेंडर ID और Yarn में दिखने वाले नाम इंटरनेट से Yarn के डेवलपर को भेजता है, ताकि उनके लोगो जोड़े जा सकें। मैसेज के अंक और लिंक छिपे रहते हैं।</string>
+    <string name="logos_include_messages">हर बिज़नेस का आख़िरी मैसेज भी भेजें</string>
+    <string name="logos_request_offline">भेजा नहीं जा सका। इंटरनेट से जुड़ें और फिर कोशिश करें।</string>
+    <string name="logos_requested_some">%2$d में से %1$d लोगो मांगे गए। बाकी के लिए बाद में फिर कोशिश करें।</string>
+    <plurals name="logos_missing_count">
+        <item quantity="one">आपकी चैट में %d बिज़नेस का लोगो अभी नहीं है</item>
+        <item quantity="other">आपकी चैट में %d बिज़नेस के लोगो अभी नहीं हैं</item>
+    </plurals>
+    <plurals name="logos_request_all_title">
+        <item quantity="one">%d लोगो मांगें?</item>
+        <item quantity="other">%d लोगो मांगें?</item>
+    </plurals>
+    <plurals name="logos_requested_all">
+        <item quantity="one">%d लोगो मांगा गया। जुड़ते ही Yarn में दिखेगा।</item>
+        <item quantity="other">%d लोगो मांगे गए। जुड़ते ही Yarn में दिखेंगे।</item>
+    </plurals>
 </resources>

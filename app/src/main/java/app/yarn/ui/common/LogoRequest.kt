@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.widget.Toast
+import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -191,9 +192,156 @@ object LogoRequests {
         }
     }
 
+    /** The latest message a sender sent in chat [conversationId], as it may leave the phone ([excerpt]). */
+    suspend fun latestSample(context: Context, conversationId: Long): String? = withContext(Dispatchers.IO) {
+        context.applicationContext.container.db.messages().recent(conversationId, 20)
+            .firstOrNull { !it.outgoing && it.body.isNotBlank() }?.body?.let { excerpt(it) }
+    }
+
+    /** A business in the user's chats with no logo in Yarn yet. */
+    data class Missing(val address: String, val name: String, val conversationId: Long)
+
+    /**
+     * Every business in the user's chats that has no logo and hasn't been asked for, one per sender,
+     * latest first. Spam, blocked and group chats are left out.
+     */
+    suspend fun missing(context: Context): List<Missing> = withContext(Dispatchers.IO) {
+        val sent = prefs(context).getStringSet(K_SENT, emptySet()).orEmpty()
+        context.applicationContext.container.db.conversations().all()
+            .filter { !it.spam && !it.blocked && !it.isGroup && it.messageCount > 0 }
+            .sortedByDescending { it.lastMessageAt }
+            .mapNotNull { c -> c.addresses.singleOrNull()?.takeIf { BrandLogos.isMissing(context, it) }?.let { Missing(it, c.title, c.id) } }
+            .filter { key(it.address) !in sent }
+            .distinctBy { key(it.address) }
+    }
+
+    /**
+     * Asks for all of [items] at once, over the internet only: never as texts, as there may be dozens.
+     * Each one is remembered as it goes, so a dropped connection keeps what was sent. Gives up after a
+     * few failures in a row (no internet) and returns how many were sent.
+     */
+    suspend fun sendAll(
+        context: Context,
+        items: List<Missing>,
+        withMessages: Boolean,
+        formUrl: String = FORM_URL,
+        onProgress: (Int) -> Unit = {},
+    ): Int = withContext(Dispatchers.IO) {
+        val prefs = prefs(context)
+        var sent = 0
+        var failedInARow = 0
+        for (item in items.take(MAX_AT_ONCE)) {
+            val key = key(item.address)
+            if (key in prefs.getStringSet(K_SENT, emptySet()).orEmpty()) continue
+            val sample = if (withMessages) latestSample(context, item.conversationId) else null
+            if (postForm(formUrl, formBody(item.name, item.address, sample))) {
+                prefs.edit { putStringSet(K_SENT, prefs.getStringSet(K_SENT, emptySet()).orEmpty() + key) }
+                sent++
+                failedInARow = 0
+                onProgress(sent)
+            } else if (++failedInARow >= 3) {
+                break
+            }
+        }
+        sent
+    }
+
+    /** At most this many in one go, so one tap stays a reasonable number of form answers. */
+    const val MAX_AT_ONCE = 200
+
     private const val SENT_TIMEOUT_MS = 60_000L
     private const val K_SENT = "sent"
     private const val K_TIMES = "times"
+}
+
+/**
+ * The settings row that asks for every missing logo in one go: how many businesses in the user's
+ * chats have none, and a tap to see exactly what is sent and send it.
+ */
+@Composable
+fun MissingLogosRow() {
+    val context = LocalContext.current
+    var round by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val missing by androidx.compose.runtime.produceState<List<LogoRequests.Missing>?>(null, round) {
+        value = LogoRequests.missing(context)
+    }
+    var asking by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    // While sending: how many have gone, of how many.
+    var progress by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Pair<Int, Int>?>(null) }
+    val list = missing
+    app.yarn.ui.settings.ClickRow(
+        stringResource(R.string.logos_request_all),
+        summary = when {
+            progress != null -> progress!!.let { (done, total) -> stringResource(R.string.logos_requesting, done, total) }
+            list == null -> null
+            list.isEmpty() -> stringResource(R.string.logos_none_missing)
+            else -> androidx.compose.ui.res.pluralStringResource(R.plurals.logos_missing_count, list.size, list.size)
+        },
+        icon = androidx.compose.material.icons.Icons.Outlined.Storefront,
+    ) {
+        when {
+            progress != null || list == null -> Unit
+            list.isEmpty() -> Toast.makeText(context, R.string.logos_none_missing, Toast.LENGTH_SHORT).show()
+            else -> asking = true
+        }
+    }
+    if (asking && list != null) {
+        var include by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
+        AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(androidx.compose.ui.res.pluralStringResource(R.plurals.logos_request_all_title, list.size, list.size)) },
+            text = { MissingLogosPreview(list, include) { include = it } },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = false
+                    val total = list.size.coerceAtMost(LogoRequests.MAX_AT_ONCE)
+                    progress = 0 to total
+                    val app = context.applicationContext
+                    // Yarn's own scope, so leaving the page doesn't stop it.
+                    app.container.scope.launch(Dispatchers.Main) {
+                        val sent = LogoRequests.sendAll(app, list, include) { done -> progress = done to total }
+                        val note = when {
+                            sent == 0 -> app.getString(R.string.logos_request_offline)
+                            sent < total -> app.getString(R.string.logos_requested_some, sent, total)
+                            else -> app.resources.getQuantityString(R.plurals.logos_requested_all, sent, sent)
+                        }
+                        Toast.makeText(app, note, Toast.LENGTH_LONG).show()
+                        progress = null
+                        round++
+                    }
+                }) { Text(stringResource(R.string.logo_request_send)) }
+            },
+            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}
+
+/** What the one-tap request sends: what happens, the businesses it names, and the switch for their messages. */
+@Composable
+internal fun MissingLogosPreview(items: List<LogoRequests.Missing>, include: Boolean, onInclude: (Boolean) -> Unit) {
+    val m = androidx.compose.material3.MaterialTheme
+    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState())) {
+        Text(stringResource(R.string.logos_request_all_body))
+        androidx.compose.foundation.layout.Column(
+            androidx.compose.ui.Modifier.padding(top = 12.dp).fillMaxWidth()
+                .background(m.colorScheme.surfaceVariant, androidx.compose.foundation.shape.RoundedCornerShape(12.dp))
+                .padding(12.dp),
+        ) {
+            items.take(LogoRequests.MAX_AT_ONCE).forEach { item ->
+                val id = item.address.trim().uppercase()
+                val plain = item.name.isBlank() || item.name.equals(id, ignoreCase = true) || item.name.equals(LogoRequests.key(id), ignoreCase = true)
+                Text(if (plain) id else "${item.name} · $id", style = m.typography.bodySmall, modifier = androidx.compose.ui.Modifier.padding(vertical = 2.dp))
+            }
+        }
+        androidx.compose.foundation.layout.Row(
+            androidx.compose.ui.Modifier.fillMaxWidth().padding(top = 8.dp)
+                .toggleable(include, role = androidx.compose.ui.semantics.Role.Switch, onValueChange = onInclude),
+            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.logos_include_messages), androidx.compose.ui.Modifier.weight(1f), style = m.typography.bodyMedium)
+            androidx.compose.material3.Switch(checked = include, onCheckedChange = null)
+        }
+    }
 }
 
 /**
@@ -213,12 +361,7 @@ fun LogoRequestDialog(name: String, address: String, conversationId: Long? = nul
     }
     val shown = name.ifBlank { address }
     val sample by androidx.compose.runtime.produceState<String?>(null, conversationId) {
-        value = conversationId?.let { id ->
-            withContext(Dispatchers.IO) {
-                context.applicationContext.container.db.messages().recent(id, 20)
-                    .firstOrNull { !it.outgoing && it.body.isNotBlank() }?.body?.let { LogoRequests.excerpt(it) }
-            }
-        }
+        value = conversationId?.let { LogoRequests.latestSample(context, it) }
     }
     var include by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(true) }
     val message = sample?.takeIf { include }

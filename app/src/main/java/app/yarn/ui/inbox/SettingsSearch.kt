@@ -126,6 +126,7 @@ private val INDEX = listOf(
     Entry(R.string.wallpaper_colours, at(SettingsPage.APPEARANCE), "material you dynamic colours colors"),
     Entry(R.string.accent_colour, at(SettingsPage.APPEARANCE), "colour color"),
     Entry(R.string.chat_wallpaper, at(SettingsPage.APPEARANCE), "background"),
+    Entry(R.string.logos_request_all, at(SettingsPage.APPEARANCE), "logo logos icons business brand pictures missing request"),
     Entry(R.string.text_size, at(SettingsPage.APPEARANCE), "font bigger smaller large small"),
     Entry(R.string.swipe_right, at(SettingsPage.APPEARANCE), "gesture swipe archive"),
     Entry(R.string.swipe_left, at(SettingsPage.APPEARANCE), "gesture swipe delete"),

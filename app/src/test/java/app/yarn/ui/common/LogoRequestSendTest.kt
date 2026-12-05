@@ -63,6 +63,34 @@ class LogoRequestSendTest {
         assertThat(bodies).hasSize(1)
     }
 
+    @Test fun oneTapAsksForEveryMissingLogoOnce() = runTest {
+        LogoRequests.send(context, "Blitz", "VM-BBLITZ-S", null, url)
+        bodies.clear()
+        val items = listOf(
+            LogoRequests.Missing("JD-BBLITZ-S", "Blitz", 1), // already asked for: skipped
+            LogoRequests.Missing("AX-NEWONE-S", "New One", 2),
+            LogoRequests.Missing("VM-OTHERB-T", "OTHERB", 3),
+        )
+        val progress = mutableListOf<Int>()
+        assertThat(LogoRequests.sendAll(context, items, withMessages = false, formUrl = url) { progress += it }).isEqualTo(2)
+        assertThat(bodies.map { it["entry.278660007"] }).containsExactly("AX-NEWONE-S", "VM-OTHERB-T").inOrder()
+        assertThat(bodies.map { it["entry.1238436914"] }).containsExactly("", "")
+        assertThat(progress).containsExactly(1, 2).inOrder()
+        assertThat(LogoRequests.wasRequested(context, "NEWONE")).isTrue()
+        // A second tap sends nothing new.
+        assertThat(LogoRequests.sendAll(context, items, withMessages = false, formUrl = url)).isEqualTo(0)
+        assertThat(bodies).hasSize(2)
+    }
+
+    @Test fun oneTapGivesUpWithoutInternetAndNeverTexts() = runTest {
+        status = 302
+        val items = (1..6).map { LogoRequests.Missing("AX-BRAND$it-S", "Brand $it", it.toLong()) }
+        assertThat(LogoRequests.sendAll(context, items, withMessages = false, formUrl = url)).isEqualTo(0)
+        // Three failures in a row and it stops; none counts as asked for.
+        assertThat(bodies).hasSize(3)
+        assertThat(items.none { LogoRequests.wasRequested(context, it.address) }).isTrue()
+    }
+
     @Test fun aSignInPageIsNotASavedAnswer() = runTest {
         status = 302
         // No SIM in the test either, so it fails and can be tried again.
