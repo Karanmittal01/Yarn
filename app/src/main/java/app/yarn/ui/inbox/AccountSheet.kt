@@ -166,15 +166,15 @@ fun AccountSheetContent(
             return@Column
         }
         // Who you are, in one slim line: a tap changes your name or picture.
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
                     .clickable(onClickLabel = stringResource(R.string.edit_profile), onClick = onEditProfile)
                     .padding(vertical = 6.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(46.dp).border(2.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
-                    MyAvatar(name, me?.photoUri, 40.dp)
+                Box(Modifier.size(42.dp).border(2.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
+                    MyAvatar(name, me?.photoUri, 36.dp)
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -194,11 +194,11 @@ fun AccountSheetContent(
             }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(24.dp)) }
         }
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(4.dp))
         app.yarn.ui.settings.ProBanner(plan) { onNavigate(InboxDestination.Plan) }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         app.yarn.ui.settings.SearchSettingsBox { searching = true }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
         app.yarn.ui.settings.FolderButtons(hasUnread) { folder ->
             when (folder) {
                 app.yarn.ui.settings.Folder.STARRED -> onNavigate(InboxDestination.Starred)
