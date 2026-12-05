@@ -53,81 +53,15 @@ const val FREE_BIN_DAYS = 7
 /** How a message from tab [group] should notify. */
 fun AppSettings.notifyFor(group: CategoryGroup): NotifyMode = notifyTabs[group] ?: DEFAULT_NOTIFY.getValue(group)
 
-/**
- * How a message notifies, by the tab it sits in: [tab] is the user's own tab holding it (see [holding]),
- * null for its built-in tab, where [group] (its kind) decides. A tab of one kind shares that kind's
- * setting; a tab of chats or words has its own, and until one is chosen its messages notify as they
- * did before the tab was made.
- */
-fun AppSettings.notifyFor(tab: CustomTab?, group: CategoryGroup): NotifyMode = when {
-    tab?.kind != null -> notifyFor(tab.kind)
-    tab != null -> tab.notify ?: notifyFor(group)
-    else -> notifyFor(group)
-}
-
-/**
- * The user's own tab a received message sits in: the first, in row order, that wants it, as the inbox
- * reads it ([app.yarn.data.repo.TabRules]); null when none does and it stays in its built-in tab.
- * [category] is the chat's own when the user moved the chat as a whole.
- */
-fun List<CustomTab>.holding(conversationId: Long, category: Category, body: String): CustomTab? = firstOrNull { t ->
-    when {
-        t.kind != null -> category.group == t.kind
-        t.chats.isNotEmpty() -> conversationId in t.chats
-        else -> t.words.map { it.trim() }.any { it.isNotEmpty() && body.contains(it, ignoreCase = true) }
-    }
-}
-
 /** Messages are filed into tabs only while both Smart features and Smart sorting are on. */
 val AppSettings.sortingOn: Boolean get() = aiEnabled && autoCategorize
 
-/**
- * A tab the user made (Yarn Pro): one kind of message ([kind]: bank & payments, orders, travel),
- * the chats they picked ([chats], conversation ids), or messages containing any of [words].
- */
-data class CustomTab(
-    val id: String,
-    val name: String,
-    val kind: CategoryGroup? = null,
-    val chats: List<Long> = emptyList(),
-    val words: List<String> = emptyList(),
-    /** How a tab of chats or words notifies; null: each message as in its built-in tab. A tab of one kind uses that kind's setting. */
-    val notify: NotifyMode? = null,
-) {
-    companion object {
-        /** At most this many, so the tab row stays easy to scan. */
-        const val MAX = 5
-
-        fun toJson(tabs: List<CustomTab>): String = org.json.JSONArray(tabs.map { t ->
-            org.json.JSONObject()
-                .put("id", t.id).put("name", t.name)
-                .put("kind", t.kind?.name ?: "")
-                .put("chats", org.json.JSONArray(t.chats))
-                .put("words", org.json.JSONArray(t.words))
-                .put("notify", t.notify?.name ?: "")
-        }).toString()
-
-        fun fromJson(json: String?): List<CustomTab> = runCatching {
-            val a = org.json.JSONArray(json ?: return emptyList())
-            (0 until a.length()).mapNotNull { i ->
-                val o = a.getJSONObject(i)
-                val chats = o.optJSONArray("chats")?.let { c -> (0 until c.length()).map { c.getLong(it) } }.orEmpty()
-                val words = o.optJSONArray("words")?.let { w -> (0 until w.length()).map { w.getString(it) } }.orEmpty()
-                val kind = o.optString("kind").takeIf { it.isNotEmpty() }?.let { k -> runCatching { CategoryGroup.valueOf(k) }.getOrNull() }
-                val notify = o.optString("notify").takeIf { it.isNotEmpty() }?.let { n -> runCatching { NotifyMode.valueOf(n) }.getOrNull() }
-                CustomTab(o.getString("id"), o.getString("name"), kind, chats, words, notify)
-                    .takeIf { it.kind != null || it.chats.isNotEmpty() || it.words.isNotEmpty() }
-            }
-        }.getOrDefault(emptyList())
-    }
-}
-
 data class AppSettings(
     val onboardingDone: Boolean = false,
-    /** Tabs the user made, after the built-in ones (Yarn Pro). */
-    val customTabs: List<CustomTab> = emptyList(),
-    /** Built-in tabs the user turned off ("PERSONAL", "OFFERS", "SPAM"…); their messages stay in All. */
+    /** Tabs the user turned off ("PERSONAL", "OFFERS", "SPAM"…); their messages stay in All. */
     val hiddenTabs: Set<String> = emptySet(),
+    /** What Home lists: tab names ("PERSONAL", "OTP", "MONEY", "OFFERS") and "OTHER" for everything else. */
+    val homeSections: Set<String> = app.yarn.data.repo.DEFAULT_HOME,
     /** Your name and picture as set in Yarn; blank falls back to your "Me" card in Contacts. */
     val profileName: String = "",
     val profilePhoto: String = "",
@@ -219,7 +153,9 @@ class SettingsRepository(private val context: Context) {
         /** Before per-tab choices: whether offers notified (silently). Read once to carry the choice over. */
         val notifyPromotions = booleanPreferencesKey("notify_promotions")
         val notifyTabs = stringPreferencesKey("notify_tabs")
+        /** Tabs people made, before they were removed: cleared on the next save. */
         val customTabs = stringPreferencesKey("custom_tabs")
+        val homeSections = stringPreferencesKey("home_sections")
         val hiddenTabs = stringPreferencesKey("hidden_tabs")
         val notifySpam = booleanPreferencesKey("notify_spam")
         val otpCopy = booleanPreferencesKey("otp_copy")
@@ -283,7 +219,8 @@ class SettingsRepository(private val context: Context) {
             p[K.sendDelay] = s.sendDelaySeconds
             p[K.previews] = s.showNotificationPreviews
             p[K.notifyTabs] = s.notifyTabs.entries.joinToString(",") { "${it.key.name}:${it.value.name}" }
-            p[K.customTabs] = CustomTab.toJson(s.customTabs)
+            p.remove(K.customTabs)
+            p[K.homeSections] = s.homeSections.joinToString(",")
             p[K.hiddenTabs] = s.hiddenTabs.joinToString(",")
             p[K.notifySpam] = s.notifySpam
             p[K.otpCopy] = s.otpCopyAction
@@ -339,7 +276,7 @@ class SettingsRepository(private val context: Context) {
 
     private fun readFrom(p: Preferences, d: AppSettings): AppSettings = AppSettings(
         onboardingDone = p[K.onboardingDone] ?: d.onboardingDone,
-        customTabs = p[K.customTabs]?.let { CustomTab.fromJson(it) } ?: d.customTabs,
+        homeSections = p[K.homeSections]?.split(',')?.filter { it.isNotBlank() }?.toSet()?.takeIf { it.isNotEmpty() } ?: d.homeSections,
         hiddenTabs = p[K.hiddenTabs]?.split(',')?.filter { it.isNotBlank() }?.toSet() ?: d.hiddenTabs,
         profileName = p[K.profileName] ?: d.profileName,
         profilePhoto = p[K.profilePhoto] ?: d.profilePhoto,

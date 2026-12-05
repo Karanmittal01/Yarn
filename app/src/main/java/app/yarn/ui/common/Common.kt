@@ -193,7 +193,7 @@ object CategoryUi {
     fun groupIcon(g: InboxGroup): ImageVector = when (g) {
         InboxGroup.PERSONAL -> Icons.Outlined.Person
         InboxGroup.OTP -> Icons.Outlined.Password
-        InboxGroup.UPDATES -> Icons.Outlined.Inventory2
+        InboxGroup.MONEY -> Icons.Outlined.AccountBalance
         InboxGroup.OFFERS -> Icons.Outlined.LocalOffer
     }
 
@@ -286,26 +286,30 @@ fun ConfirmDialog(
 fun CategoryPickerDialog(current: Category?, onPick: (Category, Boolean) -> Unit, onDismiss: () -> Unit) {
     var always by remember { mutableStateOf(true) }
     val currentGroup = InboxGroup.of(current)
+    // Orders, deliveries, trips and notices have no tab; they can still be moved there, to sit in All.
+    val inOther = current != null && currentGroup == null && current != Category.SPAM
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.move_to)) },
         text = {
             Column {
-                InboxGroup.entries.forEach { g ->
-                    val selected = g == currentGroup
+                val choices = InboxGroup.entries.map { g -> Triple(CategoryUi.groupIcon(g), g.label, g.representative) to (g == currentGroup) } +
+                    (Triple(Icons.Outlined.Inventory2, R.string.group_other, Category.UPDATES) to inOther)
+                choices.forEach { (choice, selected) ->
+                    val (icon, label, representative) = choice
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .clip(MaterialTheme.shapes.medium)
                             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
-                            // Picking the tab it's already in keeps its kind (a bank alert stays a bank alert in Updates).
-                            .clickable { onPick(if (selected && current != null) current else g.representative, always); onDismiss() }
+                            // Picking the tab it's already in keeps its kind (a card payment stays a payment in Money).
+                            .clickable { onPick(if (selected && current != null) current else representative, always); onDismiss() }
                             .padding(horizontal = 14.dp, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        androidx.compose.material3.Icon(CategoryUi.groupIcon(g), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        androidx.compose.material3.Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(14.dp))
-                        Text(stringResource(g.label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                         if (selected) Text(stringResource(R.string.current), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

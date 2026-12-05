@@ -118,7 +118,7 @@ fun YarnNavHost(external: StateFlow<ExternalNav?>, consume: () -> Unit) {
         ) { entry ->
             // The inbox's own ViewModel, so the profile shows the same you, SIMs and unread state.
             val home = androidx.compose.runtime.remember(entry) { nav.getBackStackEntry<HomeRoute>() }
-            val inboxVm = yarnViewModel(key = "inbox", owner = home) { InboxViewModel(it, InboxFilter()) }
+            val inboxVm = yarnViewModel(key = "inbox", owner = home) { InboxViewModel(it, InboxViewModel.HOME) }
             val me by inboxVm.me.collectAsStateWithLifecycle()
             val sims by inboxVm.sims.collectAsStateWithLifecycle()
             val settings by inboxVm.settings.collectAsStateWithLifecycle()
@@ -220,7 +220,7 @@ fun YarnNavHost(external: StateFlow<ExternalNav?>, consume: () -> Unit) {
 /** Single pane on phones; list + conversation side by side on tablets, foldables and landscape. */
 @Composable
 private fun HomePane(nav: NavHostController) {
-    val inboxVm = yarnViewModel(key = "inbox") { InboxViewModel(it, InboxFilter()) }
+    val inboxVm = yarnViewModel(key = "inbox") { InboxViewModel(it, InboxViewModel.HOME) }
     var selected by rememberSaveable { mutableStateOf<Long?>(null) }
     var selectedSection by rememberSaveable { mutableStateOf("") }
     val onNavigate: (InboxDestination) -> Unit = { d -> navigateTo(nav, d) }

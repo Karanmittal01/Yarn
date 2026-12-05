@@ -1,7 +1,6 @@
 package app.yarn.ui.inbox
 
 import app.yarn.intelligence.group
-import app.yarn.data.repo.filter
 import kotlinx.coroutines.withContext
 import app.yarn.data.prefs.sortingOn
 import androidx.lifecycle.ViewModel
@@ -14,6 +13,7 @@ import app.yarn.data.repo.Cleaner
 import app.yarn.data.repo.InboxFilter
 import app.yarn.data.repo.JunkKind
 import app.yarn.data.repo.InboxGroup
+import app.yarn.data.repo.homeCategories
 import app.yarn.data.repo.InboxView
 import app.yarn.data.repo.SyncProgress
 import app.yarn.intelligence.Category
@@ -63,17 +63,15 @@ data class InboxChip(
     val group: InboxGroup? = null,
     val unread: Int = 0,
     val pro: Boolean = false,
-    /** A tab the user made: shown by its own name, removed with a long press. */
-    val custom: app.yarn.data.prefs.CustomTab? = null,
-    /** The "+" chip, which opens the tab editor instead of a list. */
-    val add: Boolean = false,
-    /** A built-in tab that a long press can hide ("PERSONAL", "SPAM"…); null for All and Unread. */
+    /** A tab that a long press can hide ("PERSONAL", "SPAM"…); null for Home, All and Unread. */
     val hideKey: String? = null,
+    /** Home: a long press chooses what it shows. */
+    val home: Boolean = false,
 ) {
-    val key: String get() = custom?.id ?: if (add) "add" else label.toString()
+    val key: String get() = label.toString()
 }
 
-/** One built-in tab in the tab editor: its key, name and whether it's shown. */
+/** One tab in the Home sheet's list of tabs: its key, name and whether it's shown. */
 data class BuiltInTab(val key: String, @androidx.annotation.StringRes val label: Int, val shown: Boolean)
 
 data class InboxStatus(
@@ -89,7 +87,29 @@ data class UndoEvent(val message: String, val undo: (suspend () -> Unit)?)
 @OptIn(ExperimentalCoroutinesApi::class)
 class InboxViewModel(private val c: AppContainer, private val initial: InboxFilter) : ViewModel() {
     private val _filter = MutableStateFlow(initial)
-    val filter: StateFlow<InboxFilter> = _filter
+
+    /** The main inbox (Home, All and the tabs), rather than the Archived, Spam or Blocked page. */
+    private val main = initial.view == InboxView.ALL || initial.view == InboxView.HOME
+
+    /** Whether tabs are on (sorting) and which: Yarn Free has All and OTP; Pro has Home and every tab. */
+    private data class TabSetup(val sorting: Boolean, val pro: Boolean, val hidden: Set<String>, val home: Set<String>)
+
+    private val tabs = combine(
+        c.settings.settings.map { Triple(it.sortingOn, it.hiddenTabs, it.homeSections) }, c.licence.access.map { it.isPro },
+    ) { (sorting, hidden, home), pro -> TabSetup(sorting, pro, hidden, home) }.distinctUntilChanged()
+
+    /** Home needs tabs (Pro, with sorting on); without them it's All. */
+    private fun shows(f: InboxFilter, t: TabSetup): InboxFilter =
+        if (f.view == InboxView.HOME && !(t.sorting && t.pro)) InboxFilter() else f
+
+    /** What [f] lists: Home becomes the sections the user picked (or All, when that's all of them). */
+    private fun resolve(f: InboxFilter, t: TabSetup): InboxFilter {
+        val g = shows(f, t)
+        return if (g.view != InboxView.HOME) g else homeCategories(t.home)?.let { InboxFilter(InboxView.CATEGORY, it) } ?: g
+    }
+
+    /** The list being shown, as the tab row selects it. */
+    val filter: StateFlow<InboxFilter> = combine(_filter, tabs) { f, t -> shows(f, t) }.stateIn(safeScope, SharingStarted.Eagerly, initial)
 
     /** The newest code per chat from the last few hours, so it can be copied straight from the list. */
     private val freshCodes = app.yarn.data.repo.freshCodeCutoff()
@@ -102,12 +122,9 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
     val section: StateFlow<InboxGroup?> = _filter.map { sectionOf(it) }
         .stateIn(safeScope, SharingStarted.Eagerly, sectionOf(initial))
 
-    /** The user's own tabs while they have Pro (without it they're hidden, so they take nothing from the others). */
-    private val ownTabs = combine(c.settings.settings.map { it.customTabs }, c.licence.access.map { it.isPro }) { tabs, pro -> if (pro) tabs else emptyList() }
+    val items: StateFlow<List<InboxItem>?> = combine(_filter, tabs) { f, t -> shows(f, t) to resolve(f, t) }
         .distinctUntilChanged()
-
-    val items: StateFlow<List<InboxItem>?> = combine(_filter, ownTabs) { f, tabs -> f to tabs }
-        .flatMapLatest { (f, tabs) -> c.conversations.observe(f, tabs).map { sectionOf(f) to it } }
+        .flatMapLatest { (f, r) -> c.conversations.observe(r).map { sectionOf(f) to it } }
         .combine(c.contacts.version) { list, _ -> list }
         // Logos that arrived from Yarn's website show at once.
         .combine(app.yarn.ui.common.BrandLogos.revision) { list, _ -> list }
@@ -159,49 +176,55 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
     /** Only groups that actually contain messages are offered as filters. */
     private val spamTab = combine(c.db.conversations().spamCount(), c.db.conversations().unreadSpam()) { total, unread -> total to unread }
 
-    /** Whether tabs are on (sorting) and which ones: Yarn Free has All and OTP; Pro has them all. */
-    private data class TabSetup(val sorting: Boolean, val pro: Boolean, val custom: List<app.yarn.data.prefs.CustomTab>, val hidden: Set<String>)
-
-    private val tabs = combine(
-        c.settings.settings.map { Triple(it.sortingOn, it.customTabs, it.hiddenTabs) }, c.licence.access.map { it.isPro },
-    ) { (sorting, custom, hidden), pro -> TabSetup(sorting, pro, custom, hidden) }.distinctUntilChanged()
-
-    /** Every built-in tab, shown or not, for the tab editor. */
+    /** Every tab that can be turned off, shown or not, for the Home sheet. */
     val builtInTabs: StateFlow<List<BuiltInTab>> = c.settings.settings.map { s ->
         InboxGroup.entries.map { BuiltInTab(it.name, it.label, it.name !in s.hiddenTabs) } + BuiltInTab(SPAM_TAB, R.string.verdict_spam, SPAM_TAB !in s.hiddenTabs)
     }.stateIn(safeScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    val customTabs: StateFlow<List<app.yarn.data.prefs.CustomTab>> = c.settings.settings.map { it.customTabs }
-        .stateIn(safeScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+    val homeSections: StateFlow<Set<String>> = c.settings.settings.map { it.homeSections }
+        .stateIn(safeScope, SharingStarted.WhileSubscribed(5_000), app.yarn.data.repo.DEFAULT_HOME)
+
+    /** Each tab's chats and unread chats, and Home's when it isn't simply All. */
+    private val tabCounts = tabs.map { homeCategories(it.home) }.distinctUntilChanged().flatMapLatest { home ->
+        c.conversations.observeTabCounts(InboxGroup.entries.associate { it.name to it.categories } + listOfNotNull(home?.let { HOME_KEY to it }))
+    }
 
     val chips: StateFlow<List<InboxChip>> = combine(
-        c.db.conversations().totalsByCategory(), ownTabs.flatMapLatest { c.conversations.observeTabCounts(InboxGroup.entries, it) }, spamTab, _filter, tabs,
-    ) { totals, counts, spam, current, (sorting, pro, custom, hidden) ->
+        c.db.conversations().totalsByCategory(), tabCounts, spamTab, _filter, tabs,
+    ) { totals, counts, spam, current, t ->
         val unreadAll = totals.sumOf { it.unread }
+        val spamFilter = InboxFilter(InboxView.SPAM)
+        val spamChip = if ((spam.first > 0 || current == spamFilter) && SPAM_TAB !in t.hidden) InboxChip(R.string.verdict_spam, spamFilter, unread = spam.second, hideKey = SPAM_TAB) else null
+        val unreadChip = if (unreadAll > 0 || current.view == InboxView.UNREAD) InboxChip(R.string.filter_unread, InboxFilter(InboxView.UNREAD), unread = unreadAll) else null
+        val all = InboxChip(R.string.chip_all, InboxFilter())
         // A chat counts once per tab it has messages in, and as unread there only if that part is unread.
         buildList {
-            add(InboxChip(R.string.chip_all, InboxFilter()))
-            if (!pro) {
+            if (!t.pro) {
                 // Yarn Free: All and OTP, and a way to Pro's other tabs.
-                if (sorting) {
+                add(all)
+                if (t.sorting) {
                     add(InboxChip(InboxGroup.OTP.label, InboxGroup.OTP.filter, InboxGroup.OTP, counts[InboxGroup.OTP.name]?.unread ?: 0))
                     add(InboxChip(R.string.chip_pro_tabs, InboxFilter(), pro = true))
                 }
                 return@buildList
             }
-            if (unreadAll > 0 || current.view == InboxView.UNREAD) add(InboxChip(R.string.filter_unread, InboxFilter(InboxView.UNREAD), unread = unreadAll))
-            // With sorting off there are no tabs: one list, plus Unread and Spam.
-            if (sorting) InboxGroup.entries.filter { it.name !in hidden }.forEach { g ->
+            if (!t.sorting) {
+                // With sorting off there are no tabs: one list, plus Unread and Spam.
+                add(all)
+                unreadChip?.let(::add)
+                spamChip?.let(::add)
+                return@buildList
+            }
+            // Home first (Yarn opens on it), then each tab, Spam, and All for everything.
+            val homeUnread = if (homeCategories(t.home) == null) unreadAll else counts[HOME_KEY]?.unread ?: 0
+            add(InboxChip(R.string.tab_home, HOME, unread = homeUnread, home = true))
+            InboxGroup.entries.filter { it.name !in t.hidden }.forEach { g ->
                 val n = counts[g.name]
                 if ((n?.chats ?: 0) > 0 || g == InboxGroup.PERSONAL || current == g.filter) add(InboxChip(g.label, g.filter, g, n?.unread ?: 0, hideKey = g.name))
             }
-            // Tabs the user made, after the built-in ones. One of a kind counts unread like a section.
-            if (sorting) custom.forEach { t -> add(InboxChip(0, t.filter, unread = counts[t.id]?.unread ?: 0, custom = t)) }
-            // Spam is a tab like the others, last in the row.
-            val spamFilter = InboxFilter(InboxView.SPAM)
-            if ((spam.first > 0 || current == spamFilter) && SPAM_TAB !in hidden) add(InboxChip(R.string.verdict_spam, spamFilter, unread = spam.second, hideKey = SPAM_TAB))
-            // Always last: makes tabs and turns any of them on or off.
-            if (sorting) add(InboxChip(R.string.chip_new_tab, InboxFilter(), add = true))
+            spamChip?.let(::add)
+            add(all)
+            unreadChip?.let(::add)
         }
     }.stateIn(safeScope, SharingStarted.WhileSubscribed(5_000), listOf(InboxChip(R.string.chip_all, InboxFilter())))
 
@@ -228,7 +251,7 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
 
     /** The crash report from last time, until it's shared or dismissed. */
     // Live, because a crash Android noted (native code, out of memory) is read just after launch.
-    val crash: StateFlow<String?> = if (initial.view == InboxView.ALL) app.yarn.CrashLog.pendingReport else MutableStateFlow(null)
+    val crash: StateFlow<String?> = if (main) app.yarn.CrashLog.pendingReport else MutableStateFlow(null)
     fun dismissCrash() { app.yarn.CrashLog.dismiss() }
 
     /** Sorting / re-sorting progress, and any backup or restore under way. */
@@ -247,7 +270,7 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
     /** Old codes and offers that could be cleared; only counted while the inbox would suggest a clean-up. */
     @OptIn(kotlinx.coroutines.FlowPreview::class)
     val junk: StateFlow<Int> = c.settings.settings
-        .map { s -> initial.view == InboxView.ALL && s.initialImportDone && !Cleaner.isAutoCleanOn(s) && System.currentTimeMillis() - s.cleanHintDismissedAt > CLEAN_HINT_SNOOZE_MS }
+        .map { s -> main && s.initialImportDone && !Cleaner.isAutoCleanOn(s) && System.currentTimeMillis() - s.cleanHintDismissedAt > CLEAN_HINT_SNOOZE_MS }
         .distinctUntilChanged()
         .flatMapLatest { eligible ->
             if (!eligible) flowOf(0)
@@ -270,39 +293,28 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
 
     fun setFilter(f: InboxFilter) { _filter.value = f; clearSelection() }
 
-    /** Adds a tab the user made and opens it. */
-    fun addCustomTab(tab: app.yarn.data.prefs.CustomTab) = viewModelScope.launch(app.yarn.CrashLog.handler) {
-        c.settings.update { s -> if (s.customTabs.size >= app.yarn.data.prefs.CustomTab.MAX) s else s.copy(customTabs = s.customTabs + tab) }
-        setFilter(tab.filter)
-    }
-
     /** Turns a built-in tab on or off; its messages stay in All either way. */
     fun setTabShown(key: String, shown: Boolean) = viewModelScope.launch(app.yarn.CrashLog.handler) {
         c.settings.update { s -> s.copy(hiddenTabs = if (shown) s.hiddenTabs - key else s.hiddenTabs + key) }
         val f = _filter.value
         val showing = if (key == SPAM_TAB) f.view == InboxView.SPAM else InboxGroup.entries.firstOrNull { it.filter == f }?.name == key
-        if (!shown && showing) setFilter(InboxFilter())
+        if (!shown && showing) setFilter(initial)
     }
 
-    fun removeCustomTab(tab: app.yarn.data.prefs.CustomTab) = viewModelScope.launch(app.yarn.CrashLog.handler) {
-        c.settings.update { s -> s.copy(customTabs = s.customTabs.filterNot { it.id == tab.id }) }
-        if (_filter.value.custom?.id == tab.id) setFilter(InboxFilter())
-    }
-
-    /** Recent chats to pick from when making a tab of chosen chats. */
-    suspend fun recentChats(): List<ConversationEntity> = withContext(Dispatchers.IO) {
-        c.db.conversations().recent(300)
+    /** What Home shows; at least one section. */
+    fun setHomeSections(sections: Set<String>) = viewModelScope.launch(app.yarn.CrashLog.handler) {
+        if (sections.isNotEmpty()) c.settings.update { it.copy(homeSections = sections) }
     }
 
     init {
         // Sorting turned off, or Pro ended, while a tab was open: back to the one list.
         safeScope.launch {
-            tabs.collect { (on, pro) ->
+            tabs.collect { t ->
                 val f = _filter.value
                 val tab = f.view == InboxView.CATEGORY
                 // Only the main inbox's tabs: the Spam page in the menu stays open on Yarn Free.
-                val notFree = initial.view == InboxView.ALL && (f.view == InboxView.UNREAD || f.view == InboxView.SPAM || (tab && f != InboxGroup.OTP.filter))
-                if ((!on && tab) || (!pro && notFree)) setFilter(InboxFilter())
+                val notFree = main && (f.view == InboxView.UNREAD || f.view == InboxView.SPAM || (tab && f != InboxGroup.OTP.filter))
+                if ((!t.sorting && tab) || (!t.pro && notFree)) setFilter(initial)
             }
         }
     }
@@ -380,7 +392,7 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
 
     fun setCategory(category: Category, always: Boolean, ids: Set<Long> = selected()) = act(ids) {
         c.conversations.setCategory(it, category, always)
-        _events.tryEmit(UndoEvent(c.app.getString(R.string.moved_to_group, c.app.getString(InboxGroup.of(category)?.label ?: R.string.category_generic)), null))
+        _events.tryEmit(UndoEvent(c.app.getString(R.string.moved_to_group, c.app.getString(InboxGroup.of(category)?.label ?: R.string.group_other)), null))
     }
 
     suspend fun transcript(ids: Set<Long>): String = buildString {
@@ -410,6 +422,12 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
     companion object {
         /** The Spam tab's key among the tabs a user can turn off. */
         const val SPAM_TAB = "SPAM"
+
+        /** Home's key among the tab counts. */
+        private const val HOME_KEY = "HOME"
+
+        /** The main inbox's first tab, where Yarn opens. */
+        val HOME = InboxFilter(InboxView.HOME)
 
         fun sectionOf(f: InboxFilter): InboxGroup? =
             if (f.view != InboxView.CATEGORY) null

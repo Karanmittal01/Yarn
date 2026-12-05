@@ -4,10 +4,9 @@
     <string name="brand_name" translatable="false">Yarn - AI Messaging</string>
     <string name="shortcut_new_message">New message</string>
     <string name="group_personal">Personal</string>
-    <string name="group_otp">OTP</string>
+    <string name="group_otp">OTPs</string>
     <string name="group_transactions">Transactions</string>
     <string name="group_shopping">Shopping</string>
-    <string name="group_updates">Updates</string>
     <string name="group_offers">Offers</string>
     <string name="category_personal">Personal</string>
     <string name="category_work">Work</string>
@@ -123,7 +122,6 @@
     <string name="moved_spam_msg">Moved to spam. Yarn will learn from this.</string>
     <string name="moved_inbox_msg">Moved to inbox. Yarn will trust these senders.</string>
     <string name="moved_to_group">Moved to %1$s. Yarn will learn from this.</string>
-    <string name="category_generic">category</string>
     <string name="code_copied_n">Code %1$s copied</string>
     <string name="make_default_title">Make Yarn your SMS app</string>
     <string name="make_default_text">Android lets only your default SMS app send and receive messages.</string>
@@ -893,7 +891,7 @@
     <string name="pro_yearly_note">Renews every year. Cancel anytime.</string>
     <string name="pro_lifetime">Lifetime</string>
     <string name="pro_lifetime_note">Pay once. Pro forever.</string>
-    <string name="pro_f_tabs">Smart tabs: Personal, Updates, Offers and Spam, plus your own custom tabs</string>
+    <string name="pro_f_tabs">Smart tabs: Home with just what you pick, plus Personal, Money, Offers and Spam</string>
     <string name="pro_f_spam">Spam filter and scam warnings</string>
     <string name="pro_f_logos">Logos for 1,000+ Indian businesses</string>
     <string name="pro_f_backup">Automatic daily backup to Google Drive</string>
@@ -963,37 +961,14 @@
     <string name="kind_money">Bank &amp; payments</string>
     <string name="kind_orders">Orders &amp; deliveries</string>
     <string name="kind_other_updates">Other updates</string>
-    <string name="chip_new_tab">Edit tabs</string>
-    <string name="custom_tab_title">Make a tab</string>
-    <string name="custom_tab_intro">Pick what it should show. You can make up to 5 tabs; long-press any tab to remove it.</string>
-    <string name="custom_tab_money_desc">Debits, credits, UPI, cards and bills</string>
-    <string name="custom_tab_orders_desc">Orders, deliveries and returns</string>
-    <string name="custom_tab_travel_desc">Tickets, PNR, flights and cabs</string>
-    <string name="custom_tab_chats">Chats I pick</string>
-    <string name="custom_tab_chats_desc">Family, work, your society: whoever you choose</string>
-    <string name="custom_tab_words">Messages with a word</string>
-    <string name="custom_tab_words_desc">Like salary, school or society</string>
-    <string name="custom_tab_name">Tab name</string>
-    <string name="custom_tab_words_field">Words to look for</string>
-    <string name="custom_tab_words_hint">Separate words with commas</string>
-    <string name="custom_tab_pick_chats">Choose chats</string>
-    <string name="custom_tab_add">Add tab</string>
-    <string name="custom_tab_remove_title">Remove the “%1$s” tab?</string>
-    <string name="custom_tab_remove_text">Only the tab goes; its messages stay in All. Make it again any time from +.</string>
-    <string name="custom_tab_remove">Remove</string>
     <string name="done">Done</string>
-    <string name="tabs_title">Your tabs</string>
-    <string name="tabs_intro">Each message sits in one tab: the first of your own tabs that wants it, otherwise its usual one. All shows everything, including tabs you switch off.</string>
-    <string name="tabs_make">Make a tab</string>
-    <string name="tabs_limit">You have %1$d tabs of your own, the most there can be. Switch one off to make another.</string>
     <string name="hide_tab_title">Hide the “%1$s” tab?</string>
-    <string name="hide_tab_text">Its messages stay in All. Turn it back on from + at the end of the tabs.</string>
+    <string name="hide_tab_text">Its messages stay in All. Long-press Home to turn it back on.</string>
     <string name="hide_tab">Hide</string>
     <string name="notify_mixed">Mixed</string>
     <string name="notify_tabs_off_hint">Tabs you\'ve turned off keep their last setting.</string>
     <string name="notify_sound_for">Sound for %1$s</string>
     <string name="notify_silent_for">Silent for %1$s</string>
-    <string name="notify_as_own_tab">Each message as in its own tab</string>
     <string name="search_settings">Search settings</string>
     <string name="look_feel">Look &amp; feel</string>
     <string name="chats_sims">Chats, SIMs &amp; MMS</string>
@@ -1053,4 +1028,19 @@
         <item quantity="one">Requested %d logo. It shows up in Yarn once it\'s added.</item>
         <item quantity="other">Requested %d logos. They show up in Yarn once they\'re added.</item>
     </plurals>
+    <!-- Home and the tab row -->
+    <string name="tab_home">Home</string>
+    <string name="group_money">Money</string>
+    <string name="group_other">Everything else</string>
+    <string name="home_sheet_title">Show on Home</string>
+    <string name="home_sheet_hint">Long-press Home to change this anytime.</string>
+    <string name="home_personal_sub">People and new numbers</string>
+    <string name="home_otp_sub">One-time codes</string>
+    <string name="home_money_sub">Debits, credits, UPI, cards, bills</string>
+    <string name="home_offers_sub">Sales and promotions</string>
+    <string name="home_other_sub">Orders, deliveries, travel, notices</string>
+    <string name="home_tabs">Tabs</string>
+    <string name="home_tabs_hint">Messages in a hidden tab stay in All.</string>
+    <string name="empty_home">Nothing on Home yet</string>
+    <string name="empty_home_text">Long-press Home to choose what it shows. Everything is in All.</string>
 </resources>

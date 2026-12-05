@@ -32,28 +32,24 @@ import java.text.DateFormat
 import java.util.Date
 import app.yarn.R
 
-enum class InboxView { ALL, IMPORTANT, UNREAD, CATEGORY, ARCHIVED, SPAM, BLOCKED, STARRED }
+enum class InboxView { ALL, HOME, IMPORTANT, UNREAD, CATEGORY, ARCHIVED, SPAM, BLOCKED, STARRED }
 
+/** A list in the inbox. [InboxView.HOME] lists the sections the user picked ([homeCategories]). */
 data class InboxFilter(
     val view: InboxView = InboxView.ALL,
     val categories: Set<Category> = emptySet(),
-    /** A tab the user made; its rule decides what's listed. */
-    val custom: app.yarn.data.prefs.CustomTab? = null,
 )
 
-/** What a tab the user made lists. */
-val app.yarn.data.prefs.CustomTab.filter: InboxFilter
-    get() = InboxFilter(InboxView.CATEGORY, kind?.let { k -> Category.entries.filter { it.group == k }.toSet() }.orEmpty(), custom = this)
-
 /**
- * The inbox tabs people see (with All and Spam): few, so a message has one obvious home. Money,
- * orders and trips all sit in Updates; the analyser still tells them apart ([CategoryGroup]) for
- * notifications and custom tabs.
+ * The inbox tabs people see (with Home, All and Spam): few, so a message has one obvious home. Orders,
+ * deliveries, trips and service notices have no tab of their own; they're in All, and on Home if the user
+ * picks "Everything else" ([HOME_OTHER]). The analyser still tells every kind apart ([CategoryGroup]) for
+ * notifications.
  */
 enum class InboxGroup(@androidx.annotation.StringRes val label: Int, val kinds: Set<CategoryGroup>, val representative: Category) {
     PERSONAL(R.string.group_personal, setOf(CategoryGroup.PERSONAL), Category.PERSONAL),
     OTP(R.string.group_otp, setOf(CategoryGroup.OTP), Category.OTP),
-    UPDATES(R.string.group_updates, setOf(CategoryGroup.TRANSACTIONS, CategoryGroup.SHOPPING, CategoryGroup.TRAVEL, CategoryGroup.UPDATES), Category.UPDATES),
+    MONEY(R.string.group_money, setOf(CategoryGroup.TRANSACTIONS), Category.BANKING),
     OFFERS(R.string.group_offers, setOf(CategoryGroup.OFFERS), Category.PROMOTIONS);
 
     val categories: Set<Category> get() = Category.entries.filter { it.group in kinds }.toSet()
@@ -62,6 +58,26 @@ enum class InboxGroup(@androidx.annotation.StringRes val label: Int, val kinds: 
     companion object {
         fun of(category: Category?): InboxGroup? = category?.group?.let { k -> entries.firstOrNull { k in it.kinds } }
     }
+}
+
+/** Home's choice for the kinds with no tab: orders, deliveries, travel and service notices. */
+const val HOME_OTHER = "OTHER"
+
+/** The kinds of message with no tab of their own. */
+val OTHER_KINDS: Set<CategoryGroup> = setOf(CategoryGroup.SHOPPING, CategoryGroup.TRAVEL, CategoryGroup.UPDATES)
+
+/** What Home shows out of the box. */
+val DEFAULT_HOME: Set<String> = setOf(InboxGroup.PERSONAL.name, InboxGroup.OTP.name, InboxGroup.MONEY.name)
+
+/** Everything Home can show, in the order the picker lists it. */
+val HOME_CHOICES: List<String> = InboxGroup.entries.map { it.name } + HOME_OTHER
+
+/** The categories Home lists for [sections]; null when that's everything, so Home is the same as All. */
+fun homeCategories(sections: Set<String>): Set<Category>? {
+    val picked = sections.filter { it in HOME_CHOICES }.toSet().ifEmpty { DEFAULT_HOME }
+    if (picked.containsAll(HOME_CHOICES)) return null
+    val kinds = InboxGroup.entries.filter { it.name in picked }.flatMap { it.kinds } + (if (HOME_OTHER in picked) OTHER_KINDS else emptySet())
+    return Category.entries.filter { it.group in kinds }.toSet()
 }
 
 /**
@@ -86,13 +102,13 @@ class ConversationRepository(
         scope.launch { db.blocks().observe().collect { blockRules = it } }
     }
 
-    /** The chats in a list; tabs read [tabs], the user's own tabs in row order, so no message shows in two. */
-    fun observe(filter: InboxFilter, tabs: List<app.yarn.data.prefs.CustomTab> = emptyList()): Flow<List<ConversationEntity>> {
+    /** The chats in a list. Home must be resolved to its categories first ([homeCategories]). */
+    fun observe(filter: InboxFilter): Flow<List<ConversationEntity>> {
         val base = "blocked = 0 AND (messageCount > 0 OR (draft IS NOT NULL AND draft != ''))"
         val live = "$base AND archived = 0 AND spam = 0"
-        if (filter.view == InboxView.CATEGORY || filter.custom != null) return observeTab(filter, tabs)
+        if (filter.view == InboxView.CATEGORY) return observeTab(filter)
         val where = when (filter.view) {
-            InboxView.ALL, InboxView.CATEGORY -> live
+            InboxView.ALL, InboxView.HOME, InboxView.CATEGORY -> live
             InboxView.IMPORTANT -> "$live AND ((unreadCount > 0 AND importance >= 65) OR starred = 1)"
             InboxView.UNREAD -> "$live AND unreadCount > 0"
             InboxView.ARCHIVED -> "$base AND archived = 1 AND spam = 0"
@@ -100,31 +116,19 @@ class ConversationRepository(
             InboxView.BLOCKED -> "blocked = 1"
             InboxView.STARRED -> "$base AND starred = 1"
         }
-        val order = if (filter.view == InboxView.ALL) "pinned DESC, pinnedAt DESC, lastMessageAt DESC" else "lastMessageAt DESC"
+        val order = if (filter.view == InboxView.ALL || filter.view == InboxView.HOME) "pinned DESC, pinnedAt DESC, lastMessageAt DESC" else "lastMessageAt DESC"
         return db.conversations().observe(SimpleSQLiteQuery("SELECT * FROM conversations WHERE $where ORDER BY $order"))
     }
 
     /**
-     * A tab lists every chat with a received message that belongs there ([TabRules]), so a bank chat can
-     * be in OTP and Updates at once, but no message is in two tabs. Each row shows that tab's newest
-     * message and unread count. Personal, and tabs of picked chats, show their chats whole and keep
-     * chats with nothing received yet.
+     * A tab (or Home) lists every chat with a received message of its kinds ([TabRules]), so a bank chat
+     * can be in OTP and Money at once. Each row shows that tab's newest message and unread count. With
+     * Personal among the kinds, chats show whole and chats with nothing received yet are kept.
      */
-    private fun observeTab(filter: InboxFilter, tabs: List<app.yarn.data.prefs.CustomTab>): Flow<List<ConversationEntity>> {
-        val mine = filter.custom
-        val keep = when {
-            mine != null && mine.chats.isNotEmpty() -> {
-                val earlier = TabRules.pickedChats(tabs.takeWhile { it.id != mine.id })
-                "c.id IN (${mine.chats.joinToString(",")})" + if (earlier.isEmpty()) "" else " AND c.id NOT IN (${earlier.joinToString(",")})"
-            }
-            mine == null && Category.PERSONAL in filter.categories -> {
-                val picked = TabRules.pickedChats(tabs)
-                "c.category IN (${sqlList(filter.categories)})" + if (picked.isEmpty()) "" else " AND c.id NOT IN (${picked.joinToString(",")})"
-            }
-            else -> null
-        }
+    private fun observeTab(filter: InboxFilter): Flow<List<ConversationEntity>> {
+        val keep = if (Category.PERSONAL in filter.categories) "c.category IN (${sqlList(filter.categories)})" else null
         val whole = keep != null
-        return db.conversations().observeSections(SimpleSQLiteQuery(sectionQuery(TabRules.condition(filter, tabs), keep))).map { rows ->
+        return db.conversations().observeSections(SimpleSQLiteQuery(sectionQuery(TabRules.inCategories(filter.categories), keep))).map { rows ->
             rows.map { r ->
                 val c = r.conversation
                 val inTab = r.sectionDate > 0
@@ -143,12 +147,14 @@ class ConversationRepository(
                     )
                 }
             }
+                // In the order the rows show their times (a chat may show an older message of this tab's kind).
+                .sortedWith(compareByDescending<ConversationEntity> { it.pinned }.thenByDescending { it.pinnedAt }.thenByDescending { it.lastMessageAt })
         }
     }
 
-    /** For each tab (built-in by name, the user's own by id): how many chats it lists, and how many have unread messages there. */
-    fun observeTabCounts(groups: List<InboxGroup>, tabs: List<app.yarn.data.prefs.CustomTab>): Flow<Map<String, app.yarn.data.db.TabCount>> {
-        val sql = TabRules.countsQuery(groups, tabs) ?: return kotlinx.coroutines.flow.flowOf(emptyMap())
+    /** For each tab, by key: how many chats it lists, and how many have unread messages there. */
+    fun observeTabCounts(tabs: Map<String, Set<Category>>): Flow<Map<String, app.yarn.data.db.TabCount>> {
+        val sql = TabRules.countsQuery(tabs) ?: return kotlinx.coroutines.flow.flowOf(emptyMap())
         return db.conversations().observeTabCounts(SimpleSQLiteQuery(sql)).map { rows -> rows.associateBy { it.tab } }
     }
 

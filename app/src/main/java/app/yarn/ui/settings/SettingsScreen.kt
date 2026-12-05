@@ -38,9 +38,8 @@ import androidx.compose.material.icons.outlined.CleaningServices
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.TextFields
 import app.yarn.ui.inbox.InboxViewModel.Companion.SPAM_TAB
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.Sms
@@ -296,36 +295,22 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.notificationItems(
             if (s.sortingOn && !pro) {
                 ProLockedRow(stringResource(R.string.notify_each_tab), stringResource(R.string.pro_f_notify), Icons.Outlined.Notifications)
             } else if (s.sortingOn) {
-                // One row per tab, as the inbox's tab row has them: the built-in tabs left on, then the user's
-                // own; a tab that's off has no row (it keeps its setting). Settings are kept by kind, so a
-                // tab sets the kinds it holds, less any the user's own tabs take; it shows "Mixed" while they
-                // differ (out of the box, bank alerts and trips ring while other updates stay quiet).
+                // One row per tab, as the inbox's tab row has them (a tab that's off has no row; it keeps its
+                // setting), then one for everything without a tab. Settings are kept by kind, so a row sets the
+                // kinds it holds and shows "Mixed" while they differ (out of the box, trips ring while other
+                // notices stay quiet).
                 val mixed = stringResource(R.string.notify_mixed)
                 val kinds = app.yarn.intelligence.CategoryGroup.entries
-                val claimed = s.customTabs.mapNotNull { it.kind }.toSet()
-                val own = s.customTabs.filter { it.kind == null }
-                val all = (kinds.map { s.notifyFor(it) } + own.mapNotNull { it.notify }).distinct().singleOrNull()
+                val all = kinds.map { s.notifyFor(it) }.distinct().singleOrNull()
                 ChoiceRow<NotifyMode?>(stringResource(R.string.notify_all_tabs), modes, all, icon = Icons.Outlined.Notifications, otherwise = mixed, summary = mixedSummary(s, kinds)) { m ->
-                    if (m != null) update { it.copy(notifyTabs = kinds.associateWith { m }, customTabs = it.customTabs.map { t -> if (t.kind == null) t.copy(notify = m) else t }) }
+                    if (m != null) update { it.copy(notifyTabs = kinds.associateWith { m }) }
                 }
-                InboxGroup.entries.filter { it.name !in s.hiddenTabs }.forEach { g ->
-                    val held = g.kinds - claimed
-                    if (held.isEmpty()) return@forEach
+                val rows = InboxGroup.entries.filter { it.name !in s.hiddenTabs }.map { Triple(stringResource(it.label), CategoryUi.groupIcon(it), it.kinds) } +
+                    Triple(stringResource(R.string.group_other), Icons.Outlined.Inventory2, app.yarn.data.repo.OTHER_KINDS)
+                rows.forEach { (label, icon, held) ->
                     val value = held.map { s.notifyFor(it) }.distinct().singleOrNull()
-                    ChoiceRow<NotifyMode?>(stringResource(g.label), modes, value, icon = CategoryUi.groupIcon(g), otherwise = mixed, summary = mixedSummary(s, held)) { m ->
+                    ChoiceRow<NotifyMode?>(label, modes, value, icon = icon, otherwise = mixed, summary = mixedSummary(s, held)) { m ->
                         if (m != null) update { it.copy(notifyTabs = it.notifyTabs + held.associateWith { m }) }
-                    }
-                }
-                s.customTabs.forEach { t ->
-                    val kind = t.kind
-                    val icon = kind?.let(CategoryUi::kindIcon) ?: if (t.chats.isNotEmpty()) Icons.Outlined.Forum else Icons.Outlined.TextFields
-                    val value = if (kind != null) s.notifyFor(kind) else t.notify
-                    val followsOwn = if (value == null) stringResource(R.string.notify_as_own_tab) else null
-                    ChoiceRow<NotifyMode?>(t.name, modes, value, icon = icon, otherwise = mixed, summary = followsOwn) { m ->
-                        if (m != null) update {
-                            if (kind != null) it.copy(notifyTabs = it.notifyTabs + (kind to m))
-                            else it.copy(customTabs = it.customTabs.map { o -> if (o.id == t.id) o.copy(notify = m) else o })
-                        }
                     }
                 }
             }

@@ -267,9 +267,7 @@ fun InboxScreen(
                             listState.scrollToItem(0)
                         }
                     }
-                    var editingTabs by remember { mutableStateOf(false) }
-                    var makingTab by remember { mutableStateOf(false) }
-                    var removing by remember { mutableStateOf<app.yarn.data.prefs.CustomTab?>(null) }
+                    var editingHome by remember { mutableStateOf(false) }
                     var hiding by remember { mutableStateOf<InboxChip?>(null) }
                     LazyRow(
                         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
@@ -277,24 +275,18 @@ fun InboxScreen(
                     ) {
                         items(chips, key = { it.key }) { chip ->
                             GroupChip(
-                                chip, selected = !chip.pro && !chip.add && chip.filter == filter,
-                                onLongClick = chip.custom?.let { t -> { removing = t } } ?: chip.hideKey?.let { { hiding = chip } },
+                                chip, selected = !chip.pro && chip.filter == filter,
+                                onLongClick = if (chip.home) ({ editingHome = true }) else chip.hideKey?.let { { hiding = chip } },
                             ) {
-                                when {
-                                    chip.pro -> context.container.licence.requestPro()
-                                    chip.add -> editingTabs = true
-                                    else -> vm.setFilter(chip.filter)
-                                }
+                                if (chip.pro) context.container.licence.requestPro() else vm.setFilter(chip.filter)
                             }
                         }
                     }
-                    if (editingTabs) {
+                    if (editingHome) {
                         val builtIn by vm.builtInTabs.collectAsStateWithLifecycle()
-                        val custom by vm.customTabs.collectAsStateWithLifecycle()
-                        TabsDialog(builtIn, custom, onShow = vm::setTabShown, onRemove = { vm.removeCustomTab(it) }, onMake = { makingTab = true }, onDismiss = { editingTabs = false })
+                        val sections by vm.homeSections.collectAsStateWithLifecycle()
+                        HomeSheet(sections, builtIn, onSections = { vm.setHomeSections(it) }, onShowTab = vm::setTabShown, onDismiss = { editingHome = false })
                     }
-                    if (makingTab) NewTabDialog(loadChats = vm::recentChats, onCreate = { vm.addCustomTab(it) }, onDismiss = { makingTab = false })
-                    removing?.let { t -> RemoveTabDialog(t, onRemove = { vm.removeCustomTab(t) }, onDismiss = { removing = null }) }
                     hiding?.let { chip -> HideTabDialog(stringResource(chip.label), onHide = { chip.hideKey?.let { vm.setTabShown(it, false) } }, onDismiss = { hiding = null }) }
                 } else {
                     Spacer(Modifier.height(6.dp))
@@ -335,7 +327,7 @@ fun InboxScreen(
             ) {
                 item(key = "banners", contentType = "banners") {
                     // Main inbox only: once, at the start of the trial, say what Pro brings and that it's free for now.
-                    if (filter.view == InboxView.ALL && onBack == null) ProWelcomeCard(plan, onOpen = { onNavigate(InboxDestination.Plan) })
+                    if ((filter.view == InboxView.ALL || filter.view == InboxView.HOME) && onBack == null) ProWelcomeCard(plan, onOpen = { onNavigate(InboxDestination.Plan) })
                     TrialBanner(plan, onOpen = { onNavigate(InboxDestination.Plan) })
                     crash?.let { report ->
                         CrashBanner(
@@ -547,7 +539,7 @@ private fun CrashBanner(onSend: () -> Unit, onDismiss: () -> Unit) {
 @Composable
 internal fun GroupChip(chip: InboxChip, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val idle = if (app.yarn.ui.theme.LocalDarkTheme.current) Color(0xFF3D3E43) else Color.White
-    val label = chip.custom?.name ?: stringResource(chip.label)
+    val label = stringResource(chip.label)
     val selectedDesc = stringResource(R.string.state_selected)
     val notSelectedDesc = stringResource(R.string.state_not_selected)
     val unreadDesc = stringResource(R.string.chip_unread, label, chip.unread)
@@ -570,8 +562,7 @@ internal fun GroupChip(chip: InboxChip, selected: Boolean, onLongClick: (() -> U
             Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(6.dp))
         }
-        if (chip.add) Icon(Icons.Outlined.Add, label, Modifier.size(20.dp), tint = fg)
-        else Text(label, style = MaterialTheme.typography.labelLarge, color = fg, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = fg, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
         if (chip.pro) {
             Spacer(Modifier.width(6.dp))
             app.yarn.ui.paywall.ProBadge()
@@ -993,7 +984,7 @@ private fun Banner(
 private fun EmptyInbox(view: InboxView, importing: Boolean) {
     Box(Modifier.fillMaxWidth().padding(horizontal = 40.dp, vertical = 96.dp), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            if (view == InboxView.ALL) YarnLogo(size = 56.dp) else Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.outline)
+            if (view == InboxView.ALL || view == InboxView.HOME) YarnLogo(size = 56.dp) else Icon(Icons.AutoMirrored.Outlined.Chat, null, Modifier.size(44.dp), tint = MaterialTheme.colorScheme.outline)
             Spacer(Modifier.height(16.dp))
             Text(
                 when {
@@ -1002,6 +993,7 @@ private fun EmptyInbox(view: InboxView, importing: Boolean) {
                     view == InboxView.SPAM -> stringResource(R.string.empty_spam)
                     view == InboxView.BLOCKED -> stringResource(R.string.empty_blocked)
                     view == InboxView.ALL -> stringResource(R.string.empty_all)
+                    view == InboxView.HOME -> stringResource(R.string.empty_home)
                     else -> stringResource(R.string.all_caught_up)
                 },
                 style = MaterialTheme.typography.titleMedium,
@@ -1011,6 +1003,7 @@ private fun EmptyInbox(view: InboxView, importing: Boolean) {
                 when (view) {
                     InboxView.SPAM -> stringResource(R.string.empty_spam_text)
                     InboxView.ALL -> stringResource(R.string.empty_all_text)
+                    InboxView.HOME -> stringResource(R.string.empty_home_text)
                     else -> ""
                 },
                 style = MaterialTheme.typography.bodyMedium,

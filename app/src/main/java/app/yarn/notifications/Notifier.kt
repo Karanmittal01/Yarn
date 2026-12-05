@@ -30,7 +30,6 @@ import app.yarn.data.db.YarnDatabase
 import app.yarn.data.prefs.SettingsRepository
 import app.yarn.data.prefs.NotifyMode
 import app.yarn.data.prefs.DEFAULT_NOTIFY
-import app.yarn.data.prefs.holding
 import app.yarn.data.prefs.notifyFor
 import app.yarn.intelligence.Category
 import app.yarn.intelligence.group
@@ -265,7 +264,7 @@ class Notifier(
     private fun tabMode(s: app.yarn.data.prefs.AppSettings, conversation: ConversationEntity, conversationId: Long, category: Category, body: String): NotifyMode {
         val filed = (if (conversation.categoryLocked) Category.fromName(conversation.category) else null) ?: category
         val group = filed.group ?: category.group ?: app.yarn.intelligence.CategoryGroup.PERSONAL
-        return s.notifyFor(s.customTabs.holding(conversationId, filed, body), group)
+        return s.notifyFor(group)
     }
 
     private fun ensureShortcut(conversation: ConversationEntity, person: Person?): String {

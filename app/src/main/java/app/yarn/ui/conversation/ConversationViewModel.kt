@@ -104,18 +104,12 @@ class ConversationViewModel(private val c: AppContainer, val conversationId: Lon
 
     private val _section = MutableStateFlow(openedFrom)
 
-    /** The user's own tabs while they have Pro: a chat opened from Updates leaves out what "Bank & payments" took. */
-    private val ownTabs: StateFlow<List<app.yarn.data.prefs.CustomTab>> =
-        combine(c.settings.settings.map { it.customTabs }, c.licence.access.map { it.isPro }) { tabs, pro -> if (pro) tabs else emptyList() }
-            .stateIn(safeScope, SharingStarted.Eagerly, emptyList())
-
     /** The section being shown, or null for the whole chat. A chat the user moved to a category is always whole. */
     val section: StateFlow<InboxGroup?> = combine(_section, conversation) { s, conv -> s?.takeUnless { conv?.categoryLocked == true } }
         .stateIn(safeScope, SharingStarted.Eagerly, openedFrom)
 
-    /** A tab's own messages: what its built-in kinds hold, less what the user's own tabs (Bank & payments…) took. */
-    private fun shown(s: InboxGroup): Set<Category> =
-        (s.categories - app.yarn.data.repo.TabRules.claimedCategories(ownTabs.value)).ifEmpty { s.categories }
+    /** A tab's own messages. */
+    private fun shown(s: InboxGroup): Set<Category> = s.categories
 
     fun showWholeChat() {
         _section.value = null
@@ -128,7 +122,7 @@ class ConversationViewModel(private val c: AppContainer, val conversationId: Lon
         .flowOn(Dispatchers.IO)
         .shareIn(safeScope, SharingStarted.Eagerly, replay = 1)
 
-    private val pages: Flow<PagingData<MessageWithAttachments>> = combine(section, ownTabs) { s, _ -> s }.flatMapLatest { s ->
+    private val pages: Flow<PagingData<MessageWithAttachments>> = section.flatMapLatest { s ->
         Pager(PagingConfig(pageSize = 40, prefetchDistance = 40, enablePlaceholders = true, initialLoadSize = 80)) {
             if (s == null) c.db.messages().paging(conversationId) else c.db.messages().pagingIn(conversationId, shown(s).map { it.name })
         }.flow
