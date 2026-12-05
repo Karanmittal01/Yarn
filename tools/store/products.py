@@ -1,4 +1,5 @@
-"""Creates Yarn's products in Play Console: the yearly subscription and the testers' lifetime unlock.
+"""Creates Yarn's products in Play Console: the yearly subscription, the lifetime unlock, and the
+year of Pro that promo codes give (Play's subscription codes can't give more than 90 days).
 
 Safe to run again: whatever already exists is left as it is (an inactive base plan is activated).
 Run by .github/workflows/play-products.yml with the Play service account in PLAY_JSON.
@@ -14,8 +15,8 @@ from googleapiclient.errors import HttpError
 
 PACKAGE = "app.yarn.messages"
 LANGUAGE = "en-GB"
-SUBSCRIPTION, BASE_PLAN, LIFETIME = "yarn", "yearly", "yarn_lifetime"
-YEARLY_INR, LIFETIME_INR = 199, 999
+SUBSCRIPTION, BASE_PLAN, LIFETIME, YEAR_PASS = "yarn", "yearly", "yarn_lifetime", "yarn_year_pass"
+YEARLY_INR, LIFETIME_INR, YEAR_PASS_INR = 199, 999, 199
 
 
 def inr(rupees):
@@ -92,14 +93,13 @@ def subscription(api, dry):
         print(f"Base plan '{BASE_PLAN}' activated.")
 
 
-def lifetime(api, dry):
-    title, description = "Yarn for life", "Yarn forever, for the people who helped build it."
+def one_time(api, dry, product, option_id, rupees, title, description, note):
     otp = api.monetization().onetimeproducts()
-    current = missing(lambda: otp.get(packageName=PACKAGE, productId=LIFETIME).execute())
+    current = missing(lambda: otp.get(packageName=PACKAGE, productId=product).execute())
     if current is None:
-        prices, other, version = convert(api, LIFETIME_INR)
+        prices, other, version = convert(api, rupees)
         option = {
-            "purchaseOptionId": "lifetime",
+            "purchaseOptionId": option_id,
             "buyOption": {"legacyCompatible": True},
             "regionalPricingAndAvailabilityConfigs": [
                 {"regionCode": code, "price": price, "availability": "AVAILABLE"} for code, price in sorted(prices.items())
@@ -109,32 +109,42 @@ def lifetime(api, dry):
             option["newRegionsConfig"] = {"usdPrice": other["usdPrice"], "eurPrice": other["eurPrice"], "availability": "AVAILABLE"}
         body = {
             "packageName": PACKAGE,
-            "productId": LIFETIME,
+            "productId": product,
             "listings": [{"languageCode": LANGUAGE, "title": title, "description": description}],
             "purchaseOptions": [option],
         }
-        print(f"One-time product '{LIFETIME}': will create at ₹{LIFETIME_INR} (only given through promo codes)")
+        print(f"One-time product '{product}': will create at ₹{rupees} ({note})")
         if dry:
             return
         current = otp.patch(
-            packageName=PACKAGE, productId=LIFETIME, body=body, allowMissing=True,
+            packageName=PACKAGE, productId=product, body=body, allowMissing=True,
             updateMask="listings,purchaseOptions", regionsVersion_version=version,
         ).execute()
-        print(f"One-time product '{LIFETIME}' created.")
+        print(f"One-time product '{product}' created.")
     else:
-        print(f"One-time product '{LIFETIME}' already exists.")
+        print(f"One-time product '{product}' already exists.")
 
     for option in current.get("purchaseOptions", []):
         state = option.get("state", "unknown")
         print(f"Purchase option '{option.get('purchaseOptionId')}': {state}")
         if state != "ACTIVE" and not dry:
             otp.purchaseOptions().batchUpdateStates(
-                packageName=PACKAGE, productId=LIFETIME,
+                packageName=PACKAGE, productId=product,
                 body={"requests": [{"activatePurchaseOptionRequest": {
-                    "packageName": PACKAGE, "productId": LIFETIME, "purchaseOptionId": option["purchaseOptionId"],
+                    "packageName": PACKAGE, "productId": product, "purchaseOptionId": option["purchaseOptionId"],
                 }}]},
             ).execute()
             print(f"Purchase option '{option['purchaseOptionId']}' activated.")
+
+
+def lifetime(api, dry):
+    one_time(api, dry, LIFETIME, "lifetime", LIFETIME_INR, "Yarn for life",
+             "Yarn forever, for the people who helped build it.", "sold in Yarn and given through promo codes")
+
+
+def year_pass(api, dry):
+    one_time(api, dry, YEAR_PASS, "year", YEAR_PASS_INR, "Yarn Pro for 1 year",
+             "A year of Yarn Pro from the day you redeem your code. It doesn't renew.", "only given through promo codes")
 
 
 def main():
@@ -145,7 +155,7 @@ def main():
     # The live API description: one-time products are newer than the client's bundled copy.
     api = build("androidpublisher", "v3", credentials=creds, cache_discovery=False, static_discovery=False)
     failed = False
-    for step in (subscription, lifetime):
+    for step in (subscription, lifetime, year_pass):
         try:
             step(api, dry)
         except HttpError as e:

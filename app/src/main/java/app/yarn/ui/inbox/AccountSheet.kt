@@ -228,8 +228,11 @@ fun AccountSheetContent(
         val planRow: Pair<String, String?>? = when (plan) {
             is app.yarn.billing.Access.Trial -> stringResource(R.string.pro_row_title) to
                 androidx.compose.ui.res.pluralStringResource(R.plurals.plan_days_left, plan.daysLeft, plan.daysLeft)
-            is app.yarn.billing.Access.Pro -> stringResource(R.string.pro_row_title) to
-                stringResource(if (plan.lifetime) R.string.plan_lifetime else R.string.plan_active)
+            is app.yarn.billing.Access.Pro -> stringResource(R.string.pro_row_title) to when {
+                plan.lifetime -> stringResource(R.string.plan_lifetime)
+                plan.until != null -> stringResource(R.string.plan_until, app.yarn.ui.paywall.proUntil(plan.until))
+                else -> stringResource(R.string.plan_active)
+            }
             is app.yarn.billing.Access.Free -> stringResource(R.string.pro_get) to null
             null -> null
         }

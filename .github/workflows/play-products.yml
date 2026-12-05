@@ -1,6 +1,6 @@
 name: Play products
 
-# Creates Yarn's yearly subscription and the testers' lifetime unlock in Play Console.
+# Creates Yarn's yearly subscription, the lifetime unlock and the year of Pro that codes give, in Play Console.
 # Run by hand; it leaves anything that already exists as it is.
 on:
   workflow_dispatch:

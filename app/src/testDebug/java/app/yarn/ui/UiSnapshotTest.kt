@@ -718,6 +718,14 @@ class UiSnapshotTest {
     @Test fun planLifetime() = shot(false, "68b_pro_trial_lifetime_light") { Paywall(app.yarn.billing.Access.Trial(12), app.yarn.billing.ProPlan.LIFETIME) }
     @Test fun planPending() = shot(false, "69_pro_payment_pending") { Paywall(app.yarn.billing.Access.Free(pending = true)) }
     @Test fun planSubscribed() = shot(false, "70_pro_subscribed") { Paywall(app.yarn.billing.Access.Pro()) }
+    // A year of Pro from a code: its end date, and no subscription to manage.
+    private val passEnds = java.util.GregorianCalendar(2027, java.util.Calendar.DECEMBER, 5, 12, 0).timeInMillis
+    @Test fun planYearPass() = shot(false, "110_pro_year_code") { Paywall(app.yarn.billing.Access.Pro(until = passEnds)) }
+    @Test fun planYearPassRow() = shot(true, "111_pro_year_code_row_dark") {
+        androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) {
+            app.yarn.ui.inbox.AccountSheetContent(karan, listOf(airtel), true, app.yarn.data.prefs.AppSettings(), {}, {}, {}, {}, {}, plan = app.yarn.billing.Access.Pro(until = passEnds))
+        }
+    }
     @Test @Config(qualifiers = "hi-w411dp-h891dp-xxhdpi") fun planHindi() = shot(true, "71_pro_free_hindi") { Paywall(app.yarn.billing.Access.Free()) }
     @Test fun planProfileRow() = shot(false, "72_profile_pro_trial_row") {
         androidx.compose.material3.Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) {

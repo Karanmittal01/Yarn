@@ -64,6 +64,32 @@ class PlanTest {
     }
 
     @Test
+    fun aYearCodeGivesProForAYearFromRedeemingIt() {
+        val redeemed = start + 10 * day
+        val owned = Plan.owned(listOf(PlayPurchase(listOf(Plan.YEAR_PASS), PlayPurchase.State.PURCHASED, false, "p1", redeemed)))
+        assertThat(owned.unlocked).isFalse()
+        assertThat(owned.passEnds).isEqualTo(redeemed + 365 * day)
+        assertThat(owned.toAcknowledge).containsExactly("p1")
+        // During the trial, a year after redeeming, and back to free after that.
+        assertThat(Plan.access(start, redeemed, owned)).isEqualTo(Access.Pro(until = redeemed + 365 * day))
+        assertThat(Plan.access(start, redeemed + 364 * day, owned).isPro).isTrue()
+        assertThat(Plan.access(start, redeemed + 365 * day, owned)).isEqualTo(Access.Free())
+        // Buying Pro keeps it with no end date.
+        val bought = owned.copy(unlocked = true)
+        assertThat(Plan.access(start, redeemed + 400 * day, bought)).isEqualTo(Access.Pro())
+    }
+
+    @Test
+    fun theLatestYearCodeCounts() {
+        val first = PlayPurchase(listOf(Plan.YEAR_PASS), PlayPurchase.State.PURCHASED, true, "a", start)
+        val second = first.copy(token = "b", time = start + 300 * day)
+        assertThat(Plan.owned(listOf(first, second)).passEnds).isEqualTo(start + 665 * day)
+        // A purchase Play reports without a time can't be counted from anywhere.
+        assertThat(Plan.owned(listOf(first.copy(time = 0))).passEnds).isNull()
+        assertThat(Plan.owned(listOf(first.copy(state = PlayPurchase.State.PENDING))).pending).isTrue()
+    }
+
+    @Test
     fun aPendingUpiPaymentDoesNotUnlockYet() {
         val owned = Plan.owned(listOf(purchase(Plan.SUBSCRIPTION, PlayPurchase.State.PENDING, acknowledged = false)))
         assertThat(owned.unlocked).isFalse()

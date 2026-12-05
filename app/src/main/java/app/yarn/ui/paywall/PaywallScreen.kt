@@ -136,12 +136,21 @@ fun PaywallScreen(onBack: (() -> Unit)?) {
                 val activity = context.findActivity() ?: return@TextButton
                 scope.launch {
                     note = null
-                    // Google's sheet is the sure way; the Play Store's own page is the fallback.
+                    // Google's sheet is the sure way (the right account, back in Yarn at once); the Play Store's own page is the fallback.
                     if (licence.redeem(activity) != Licence.Result.STARTED && !open(Licence.redeemIntent())) open(Licence.redeemOnWeb())
                 }
             }) { Text(stringResource(R.string.continue_)) }
         },
-        dismissButton = { TextButton(onClick = { redeemHelp = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            Row {
+                TextButton(onClick = { redeemHelp = false }) { Text(stringResource(R.string.cancel)) }
+                // Any code, lifetime ones included; Yarn picks it up on return.
+                TextButton(onClick = {
+                    redeemHelp = false
+                    if (!open(Licence.redeemIntent())) open(Licence.redeemOnWeb())
+                }) { Text(stringResource(R.string.plan_redeem_store)) }
+            }
+        },
     )
 }
 
@@ -225,7 +234,7 @@ fun PaywallContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             when {
-                access is Access.Pro && !access.lifetime -> Button(onClick = onManage, Modifier.fillMaxWidth().height(52.dp)) {
+                access is Access.Pro && !access.lifetime && access.until == null -> Button(onClick = onManage, Modifier.fillMaxWidth().height(52.dp)) {
                     Text(stringResource(R.string.plan_manage))
                 }
                 access is Access.Pro -> Unit
@@ -263,11 +272,17 @@ private fun words(access: Access, pending: Boolean): Pair<String, String> = when
     is Access.Trial -> stringResource(R.string.pro_trial_title) to
         if (pending) stringResource(R.string.plan_pending_sub)
         else pluralStringResource(R.plurals.pro_trial_left, access.daysLeft, access.daysLeft)
-    is Access.Pro -> if (access.lifetime) stringResource(R.string.pro_life_title) to stringResource(R.string.plan_lifetime_sub)
-        else stringResource(R.string.pro_yours_title) to stringResource(R.string.plan_subscribed_sub)
+    is Access.Pro -> when {
+        access.lifetime -> stringResource(R.string.pro_life_title) to stringResource(R.string.plan_lifetime_sub)
+        access.until != null -> stringResource(R.string.pro_yours_title) to stringResource(R.string.plan_pass_sub, proUntil(access.until))
+        else -> stringResource(R.string.pro_yours_title) to stringResource(R.string.plan_subscribed_sub)
+    }
     is Access.Free -> if (pending) stringResource(R.string.plan_pending_title) to stringResource(R.string.plan_pending_sub)
         else stringResource(R.string.pro_free_title) to stringResource(R.string.pro_free_sub)
 }
+
+/** The day a year's Pro from a code ends, e.g. "5 Dec 2027". */
+fun proUntil(until: Long): String = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(until))
 
 /** One way to buy Pro: its price, the early-bird discount, and how it's charged. */
 @Composable

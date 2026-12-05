@@ -150,10 +150,16 @@ class Licence(private val context: Context, private val scope: CoroutineScope) :
     }
 
     /**
-     * Redeems a tester's code inside Google's payment sheet for the lifetime unlock (its payment
-     * method menu has "Redeem code"). The purchase comes straight back to Yarn, so Pro unlocks at once.
+     * Redeems a code for a year of Pro inside Google's payment sheet (its payment method menu has
+     * "Redeem code"). The purchase comes straight back to Yarn, so Pro unlocks at once.
      */
-    suspend fun redeem(activity: Activity): Result = buy(activity, ProPlan.LIFETIME)
+    suspend fun redeem(activity: Activity): Result {
+        if (BuildConfig.DEBUG) return Result.UNAVAILABLE
+        val pass = lock.withLock { if (connect()) queryProduct(Plan.YEAR_PASS, ProductType.INAPP) else null }
+            ?: return Result.UNAVAILABLE
+        val offer = pass.oneTimePurchaseOfferDetailsList?.firstOrNull()?.offerToken
+        return launch(activity, pass, offer)
+    }
 
     private suspend fun launch(activity: Activity, product: ProductDetails, offerToken: String?): Result {
         val item = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(product)
@@ -229,6 +235,7 @@ class Licence(private val context: Context, private val scope: CoroutineScope) :
         prefs.edit {
             putBoolean(K_UNLOCKED, owned.unlocked)
             putBoolean(K_LIFETIME, owned.lifetime)
+            putLong(K_PASS_ENDS, owned.passEnds ?: 0)
             putBoolean(K_PENDING, owned.pending)
         }
         _access.value = compute(owned)
@@ -243,6 +250,7 @@ class Licence(private val context: Context, private val scope: CoroutineScope) :
     private fun cachedOwned() = Owned(
         unlocked = prefs.getBoolean(K_UNLOCKED, false),
         lifetime = prefs.getBoolean(K_LIFETIME, false),
+        passEnds = prefs.getLong(K_PASS_ENDS, 0).takeIf { it > 0 },
         pending = prefs.getBoolean(K_PENDING, false),
     )
 
@@ -346,6 +354,7 @@ class Licence(private val context: Context, private val scope: CoroutineScope) :
         },
         acknowledged = isAcknowledged,
         token = purchaseToken,
+        time = purchaseTime,
     )
 
     companion object {
@@ -355,6 +364,7 @@ class Licence(private val context: Context, private val scope: CoroutineScope) :
         private const val K_SEEN = "clock_seen"
         private const val K_UNLOCKED = "unlocked"
         private const val K_LIFETIME = "lifetime"
+        private const val K_PASS_ENDS = "pass_ends"
         private const val K_PENDING = "pending"
         private const val K_DOWNGRADE_SEEN = "downgrade_seen"
         private const val K_WELCOME_SEEN = "pro_welcome_seen"

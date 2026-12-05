@@ -840,6 +840,9 @@
     <string name="plan_check_again">Check again</string>
     <string name="plan_restore">Restore purchase</string>
     <string name="plan_redeem">Redeem code</string>
+    <string name="plan_redeem_store">Play Store</string>
+    <string name="plan_pass_sub">Pro until %1$s. It doesn\'t renew, so there\'s nothing to cancel.</string>
+    <string name="plan_until">Until %1$s</string>
     <string name="plan_unavailable">Couldn\'t reach Google Play. Check your connection and try again.</string>
     <string name="plan_failed">The payment didn\'t go through. Please try again.</string>
     <string name="plan_nothing_found">No purchase found for the Google account Yarn uses on this phone (the one shown when you tap Get Pro). Codes redeemed on another account don\'t carry over: use Redeem code here instead.</string>
@@ -861,7 +864,7 @@
     <string name="feedback_email">Email</string>
     <string name="feedback_other">Other apps</string>
     <string name="logo_request">Request a logo</string>
-    <string name="plan_redeem_steps">Google Play\'s payment sheet opens next. Tap the payment method, choose \"Redeem code\" and enter your code. You won\'t be charged.</string>
+    <string name="plan_redeem_steps">Google Play\'s payment sheet opens next. Tap the payment method, choose \"Redeem code\" and enter your code. You won\'t be charged.\n\nHave a lifetime code? Tap Play Store and enter it there.</string>
     <string name="ob_backup">Back up to Google Drive</string>
     <string name="ob_backup_body">Keep your messages, settings and profile safe in your own Google Drive, and bring them back on a new phone.</string>
     <string name="ob_choose_account">Choose Google account</string>

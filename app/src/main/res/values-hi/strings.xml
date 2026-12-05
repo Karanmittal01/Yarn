@@ -838,6 +838,9 @@
     <string name="plan_check_again">फिर से जांचें</string>
     <string name="plan_restore">खरीदारी वापस लाएं</string>
     <string name="plan_redeem">कोड रिडीम करें</string>
+    <string name="plan_redeem_store">Play Store</string>
+    <string name="plan_pass_sub">%1$s तक Pro। यह अपने-आप रिन्यू नहीं होता, इसलिए कुछ रद्द नहीं करना है।</string>
+    <string name="plan_until">%1$s तक</string>
     <string name="plan_unavailable">Google Play से कनेक्ट नहीं हो सका। इंटरनेट जांचें और फिर कोशिश करें।</string>
     <string name="plan_failed">भुगतान पूरा नहीं हुआ। कृपया फिर कोशिश करें।</string>
     <string name="plan_nothing_found">इस फ़ोन पर Yarn जिस Google खाते से चलता है (Pro लें दबाने पर दिखने वाला खाता), उस पर कोई खरीदारी नहीं मिली। दूसरे खाते पर रिडीम किए कोड यहां नहीं आते: इसके बजाय यहीं \"कोड रिडीम करें\" इस्तेमाल करें।</string>
@@ -859,7 +862,7 @@
     <string name="feedback_email">ईमेल</string>
     <string name="feedback_other">दूसरे ऐप</string>
     <string name="logo_request">लोगो का अनुरोध करें</string>
-    <string name="plan_redeem_steps">आगे Google Play की पेमेंट शीट खुलेगी। पेमेंट का तरीका टैप करें, \"कोड रिडीम करें\" चुनें और अपना कोड डालें। आपसे कोई पैसा नहीं लिया जाएगा।</string>
+    <string name="plan_redeem_steps">आगे Google Play की पेमेंट शीट खुलेगी। पेमेंट का तरीका टैप करें, \"कोड रिडीम करें\" चुनें और अपना कोड डालें। आपसे कोई पैसा नहीं लिया जाएगा।\n\nहमेशा वाला कोड है? Play Store टैप करें और वहां डालें।</string>
     <string name="ob_backup">Google Drive पर बैकअप</string>
     <string name="ob_backup_body">अपने मैसेज, सेटिंग और प्रोफ़ाइल अपनी Google Drive में सुरक्षित रखें, और नए फ़ोन पर वापस पाएं।</string>
     <string name="ob_choose_account">Google खाता चुनें</string>
