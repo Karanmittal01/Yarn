@@ -74,6 +74,19 @@ object LogoRequests {
 
     private val URL = Regex("(?i)\\b(?:https?://)?((?:[a-z0-9-]+\\.)+[a-z]{2,})(/\\S*)?")
     private val EMAIL = Regex("(?i)[\\w.+-]+@((?:[\\w-]+\\.)+[a-z]{2,})")
+    /** An @ handle with no website after it: an ABHA address ("asha12@abdm") or a UPI ID ("asha@okhdfc"). */
+    private val HANDLE = Regex("(?i)(?<![\\w.])[\\w.+-]+@([a-z][\\w-]*)(?![\\w.-]*\\.[a-z])")
+    /** A password, user ID or application number, and the value after it ("Password is: Abc@12"). */
+    private val SECRET = Regex(
+        "(?i)\\b(passwords?|passwd|pwd|pin|user ?id|username|login ?id|log-?in id|registration (?:no|number)|reg\\.? ?no|" +
+            "roll (?:no|number)|appl(?:n|ication)?\\.? ?(?:no|number)|app\\. ?no|snap id|file (?:no|number)|pnr)\\.?" +
+            "(?:\\s*(?:is|:|-|=|#)\\s*)*\\s*\\S+",
+    )
+    /** The name a message greets: "Dear Asha Rao," or "Hi RAHUL!", but not "Dear Customer,". */
+    private val GREETING = Regex(
+        "(?i)\\b(dear|hi|hello|hey)\\s+(?!(?:customer|candidate|applicant|user|sir|madam|member|parent|player|client|all|team|friend|valued)\\b)" +
+            "[a-z][a-z.']*(?:\\s+[a-z][a-z.']*){0,3}(?=\\s*[,!:])",
+    )
 
     /**
      * A message as it may leave the phone in a logo request: every digit becomes "#" (codes, amounts,
@@ -82,8 +95,13 @@ object LogoRequests {
      * so an English message stays in the plain SMS alphabet (160 characters a part, not 70).
      */
     fun excerpt(message: String, max: Int = 280): String {
-        // Email addresses first: their first half can look like a website ("care.team@…").
+        // Email addresses first: their first half can look like a website ("care.team@…"). Then handles
+        // with no website after the @ (ABHA and UPI addresses), what follows a password or an ID, and the
+        // person a message greets ("Dear Asha Rao,").
         val body = EMAIL.replace(message) { "...@" + it.groupValues[1] }
+            .let { HANDLE.replace(it) { m -> "...@" + m.groupValues[1] } }
+            .let { SECRET.replace(it) { m -> m.groupValues[1] + " ..." } }
+            .let { GREETING.replace(it) { m -> m.groupValues[1] + " ..." } }
         val out = StringBuilder()
         var at = 0
         fun plain(s: String) = out.append(s.replace(Regex("\\d"), "#"))

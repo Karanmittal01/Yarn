@@ -35,4 +35,16 @@ class LogoRequestsTest {
         assertThat(LogoRequests.text("Blitz", "VM-BBLITZ-S", version = 6000))
             .isEqualTo("Yarn logo request: VM-BBLITZ-S, shown as \"Blitz\". Yarn 6000")
     }
+
+    @Test fun passwordsIdsAndNamesNeverLeave() {
+        val e = LogoRequests.excerpt("Account created successfully for XAT 2027. Your registered email address is asha.rao@gmail.com and the password is y\$bKi#tv{-( . Click npfs.in/x to access your profile. - XLRI")
+        assertThat(e).doesNotContain("bKi")
+        assertThat(e).contains("password ...")
+        assertThat(LogoRequests.excerpt("Dear Candidate, Your new Password is: Mittal@24 Kindly do not share")).doesNotContain("Mittal")
+        assertThat(LogoRequests.excerpt("Congratulations! User ID: 1234567890 & Password: 778899 Login at npfs.in/a")).isEqualTo("Congratulations! User ID ... & Password ... Login at npfs.in/...")
+        assertThat(LogoRequests.excerpt("Dear Garvit Mittal, Thank you for showing interest")).isEqualTo("Dear ..., Thank you for showing interest")
+        assertThat(LogoRequests.excerpt("Hi RAHUL KUMAR! Your order is out")).doesNotContain("RAHUL")
+        assertThat(LogoRequests.excerpt("Dear Customer, your bill is ready")).isEqualTo("Dear Customer, your bill is ready")
+        assertThat(LogoRequests.excerpt("linked to ABHA address garvitmittal24@abdm")).doesNotContain("garvit")
+    }
 }
