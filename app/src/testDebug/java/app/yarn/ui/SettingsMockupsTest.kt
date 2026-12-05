@@ -576,6 +576,50 @@ class SettingsMockupsTest {
         Footer()
     }
 
+    // G: E with its settings as a list instead of a grid.
+    @Composable private fun OptionG() = Page {
+        Row(Modifier.fillMaxWidth().height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Avatar(38)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Karan Mittal", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                Text("+91 99100 22334", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Filled.Close, null, Modifier.size(24.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        ProBanner()
+        Spacer(Modifier.height(12.dp))
+        SearchPill()
+        Spacer(Modifier.height(12.dp))
+        Folders()
+        Header("Quick switches")
+        Card {
+            SwitchLine(Icons.Outlined.DarkMode, indigo, "Dark theme", true)
+            SwitchLine(Icons.Outlined.Lock, purple, "App lock", false)
+            SwitchLine(Icons.Outlined.Visibility, orange, "Show messages in notifications", true)
+            SwitchLine(Icons.Outlined.Quickreply, teal, "Smart replies", true, divider = false)
+        }
+        Header("Settings")
+        Card {
+            Line(Icons.Outlined.Category, blue, "Tabs & sorting", "On")
+            Line(Icons.Outlined.Notifications, orange, "Notifications")
+            Line(Icons.Outlined.GppGood, red, "Spam & blocking")
+            Line(Icons.AutoMirrored.Outlined.Send, green, "Chats, SIMs & MMS")
+            Line(Icons.Outlined.Palette, purple, "Look & feel", "System")
+            Line(Icons.Outlined.Backup, emerald, "Backup & clean-up", "Daily")
+            Line(Icons.Outlined.Storefront, pink, "Business logos", divider = false)
+        }
+        Spacer(Modifier.height(12.dp))
+        Card {
+            Line(Icons.AutoMirrored.Outlined.HelpOutline, teal, "Help & feedback")
+            Line(Icons.Outlined.Info, grey, "About Yarn", "0.1.6100", divider = false)
+        }
+        Footer()
+    }
+
+    @Test fun optionG() = shot(true, "G_switches_list_dark", screenLine = true) { OptionG() }
+    @Test fun optionGLight() = shot(false, "G_switches_list_light", screenLine = true) { OptionG() }
     @Test fun optionD() = shot(true, "D_card_tiles_dark", screenLine = true) { OptionD() }
     @Test fun optionDLight() = shot(false, "D_card_tiles_light", screenLine = true) { OptionD() }
     @Test fun optionE() = shot(true, "E_switches_grid_dark", screenLine = true) { OptionE() }
