@@ -14,7 +14,7 @@ Handled requests are remembered in requests_done.txt (timestamp and sender ID on
 import csv, io, os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brands import FIXES  # noqa: E402
+from brands import FIXES, SPAM  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DONE = os.path.join(HERE, "requests_done.txt")
@@ -43,6 +43,7 @@ def main():
         brand = brand_for(token, prefixes)
         kind = "CORRECTION" if r["Name"].startswith("WRONG:") else "request"
         fix = f"  fix={FIXES[token]!r}" if token in FIXES else ""
+        fix += "  SPAM-LISTED" if token in SPAM else ""
         print(f"{r['Timestamp']}  [{kind}]  {sid}  name={r['Name']!r}  version={r['Yarn Version']}  known={brand or '-'}{fix}")
         if r["Message"]:
             print(f"    message: {r['Message']}")

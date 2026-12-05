@@ -8,13 +8,13 @@ import org.json.JSONObject
  * none), and each logo's SHA-256, so a logo file is only kept if it is exactly the one listed:
  *
  *     {"format": 1, "version": 20261204120000, "brands": [["BBLITZ", "Blitz"], …],
- *      "fixes": {"APLTYR": "Apollo Tyres", "SOMEID": ""}, "logos": {"blitz": "<sha256>", …}}
+ *      "fixes": {"APLTYR": "Apollo Tyres", "SOMEID": ""}, "spam": ["PRDFGG", …], "logos": {"blitz": "<sha256>", …}}
  *
  * Versions of Yarn from before "fixes" existed skip it, so the same file serves every version.
  * Nothing here touches the network or the disk.
  */
 object BrandPackFormat {
-    data class Pack(val version: Long, val brands: List<Pair<String, String>>, val logos: Map<String, String>, val fixes: Map<String, String> = emptyMap())
+    data class Pack(val version: Long, val brands: List<Pair<String, String>>, val logos: Map<String, String>, val fixes: Map<String, String> = emptyMap(), val spam: Set<String> = emptySet())
 
     const val FORMAT = 1
     private const val MAX_BRANDS = 20_000
@@ -47,7 +47,9 @@ object BrandPackFormat {
                 if (PREFIX.matches(id) && name.length <= 60 && name.none { it.isISOControl() }) fixes[id] = name
             }
         }
-        Pack(o.getLong("version"), brands, hashes, fixes)
+        // Sender IDs reported as spam.
+        val spam = o.optJSONArray("spam")?.let { a -> (0 until minOf(a.length(), MAX_BRANDS)).map { a.optString(it) }.filter { PREFIX.matches(it) }.toSet() }.orEmpty()
+        Pack(o.getLong("version"), brands, hashes, fixes, spam)
     }.getOrNull()
 
     /**

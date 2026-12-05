@@ -38,6 +38,11 @@ class BrandPackFormatTest {
         assertThat(BrandPackFormat.parse("""{"format":1,"version":1,"brands":[],"logos":{}}""")!!.fixes).isEmpty()
     }
 
+    @Test fun readsTheSpamList() {
+        val pack = BrandPackFormat.parse("""{"format":1,"version":3,"brands":[],"spam":["PRDFGG","bad id","ab"],"logos":{}}""")!!
+        assertThat(pack.spam).containsExactly("PRDFGG")
+    }
+
     @Test fun refusesWhatIsntAPack() {
         assertThat(BrandPackFormat.parse("not json")).isNull()
         assertThat(BrandPackFormat.parse("""{"format":2,"version":1,"brands":[],"logos":{}}""")).isNull()

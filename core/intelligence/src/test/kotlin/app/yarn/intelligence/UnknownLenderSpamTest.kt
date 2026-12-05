@@ -55,4 +55,41 @@ class UnknownLenderSpamTest {
         assertThat(verdict("VM-FINXYZ-P", "Pre-approved loan offers are now available for our customers. Visit any branch to know more."))
             .isNotIn(junk)
     }
+
+    @Test fun brokersPropertyBlastsAreSpam() {
+        // From the same tester's inbox (numbers made up).
+        assertThat(verdict("VK-OSTVHR-S", "Dear Sir DLF SCO PLOTS FOR SALE BANG ON Dwarka Express Way,Sec 75 GGN 10Mnts Drive From IGI AIRPORT Leasing Assistance Call 9812345678"))
+            .isIn(junk)
+        assertThat(verdict("JM-ANLINF-P", "OC Recieved Ready to Move Shop @45 lakh in Gurgaon Rent 35000/- Monthly 9 Years Lease Call 9812345678 anuinf"))
+            .isIn(junk)
+        assertThat(verdict("JD-PRDFOD-P", "Interiors Done Tenant :AIR INDIA HEADQUATER (TATA) 15 mnts from IGI AIRPORT Fresh lease & Lock-IN Size-550 SQFT Call 9812345678"))
+            .isIn(junk)
+    }
+
+    @Test fun stockTipGroupsAreScams() {
+        assertThat(verdict("CP-FNIODI-S", "Hello Stock Trader Buy(OIVL) @ 12.40, Premium Calll : Buy OneSource Industries 50K Share at rate @12.40 TG:19 MIDCAP 9812345678"))
+            .isEqualTo(SpamVerdict.SCAM)
+        assertThat(verdict("CP-FOGSII-S", "Dearmemberweinviteyoutoparticipateforclickon Join the group to receive top bull shares: chat.whatsapp.com/AbCdEf fogsi"))
+            .isIn(junk)
+    }
+
+    @Test fun aRealBuildersAndYourOwnPropertyNoticesStay() {
+        // A rent or possession notice that's transactional is never a property ad.
+        assertThat(verdict("JM-MYSOCY-T", "Possession of your 3 BHK flat C-1204 is scheduled on 12 Jan. Pay the balance 1,850 sqft dues at https://mysocy.in/p"))
+            .isNotIn(junk)
+        // One property word in an ordinary offer isn't a broker blast.
+        assertThat(verdict("VM-FURNIX-P", "New sofa range for your 2 BHK living room, 20% off this week: https://furnix.in/s"))
+            .isNotIn(junk)
+    }
+
+    @Test fun listedSendersAreSpamButNeverAKnownBrand() {
+        try {
+            KnownSpam.set(listOf("ZQXWVU", "HDFCBK"))
+            assertThat(verdict("VM-ZQXWVU-S", "Hello, a quick update for you.")).isEqualTo(SpamVerdict.SPAM)
+            // A list mistake can't send a bank's alerts to Spam.
+            assertThat(verdict("VM-HDFCBK-S", "Rs 500 debited from a/c XX1234 on 05-Dec.")).isNotIn(junk)
+        } finally {
+            KnownSpam.set(emptyList())
+        }
+    }
 }

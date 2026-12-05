@@ -14,6 +14,20 @@ enum class SpamSensitivity(val spamThreshold: Float, val scamThreshold: Float) {
  * weak hints add up while no single weak hint can condemn a message. Messages from saved
  * contacts are never auto-filtered, only warned about when they carry a dangerous link.
  */
+/**
+ * Sender IDs reported as spam (from people's logo requests and corrections), downloaded with the brand
+ * pack so new ones need no app update. A known brand or a contact is never judged by this list.
+ */
+object KnownSpam {
+    @Volatile private var ids: Set<String> = emptySet()
+
+    fun set(ids: Collection<String>) {
+        this.ids = ids.filter { Regex("[A-Z0-9]{3,8}").matches(it) }.toSet()
+    }
+
+    fun isListed(address: String): Boolean = SenderNames.correctionId(address)?.let { it in ids } == true
+}
+
 class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.MEDIUM) {
 
     private class Signal(val pattern: Regex, val weight: Float, val reason: String, val scam: Boolean, val needsLink: Boolean = false)
@@ -154,6 +168,13 @@ class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.ME
     /** "Work from home" is ordinary in a job site's alerts; with a WhatsApp or Telegram contact or a mobile number it's the scam. */
     private val JOB_WORDS = Regex("(?i)\\b(?:work(?:ing)? (?:from|at) home|home[- ]based (?:job|work)|part[- ]time (?:job|work))")
     private val CHAT_CONTACT = Regex("(?i)wa\\.me/|whatsapp|t\\.me/|telegram")
+    /** Property ads: plots, pre-leased shops, assured rent. Two of these from an unknown sender with a number is a broker blast. */
+    private val PROPERTY = Regex("(?i)\\b(?:(?:sco|resi(?:dential)?\\.?|industrial|commercial|villa) plots?|plots? (?:for sale|@)|lockable shops?|pre-?(?:leased|rented)|" +
+        "assured (?:return|rent(?:al)?)|rent(?:al)? (?:income|returns?|assurance|guarantee)|lease guarantee|lock-?in|rera (?:approved|received|aproved)|\\d ?bhk|" +
+        "sq\\.? ?(?:ft|yds?|mtr)|sqft|sqyds?|ready to move|possession|township|dwarka (?:exp|xway|expressway)|golf course (?:road|ext?)|registry|\\d+ ?(?:years?|yrs?) lease|leasing assistance|oc rec(?:ie|ei)ved|" +
+        "(?:shops?|showrooms?|office space|apts?|apartments?|flats?|floors?|villas?) (?:@|for sale|starting))")
+    /** Stock-tip groups: "Premium Call: Buy X ... TG:", BankNifty, F&O, with a group or a number to join. */
+    private val STOCK_TIP = Regex("(?i)\\b(?:premium call+|recommended call|stock(?:s)? trader|tg ?: ?\\d|tgt ?\\d|target hit|b(?:a)?nk ?n(?:i)?ft(?:y)+|nifty(?:y)?|f&o|option+s? tips|intraday|multibagger|bull shares|forecasting securities)")
     private val BET_LURE = Regex("(?i)\\b(?:(?:credits?|chips|coins|bonus) (?:now )?to play|claim (?:your )?(?:free )?[\\d,]* ?(?:credits?|chips)|bonus chips|" +
         "casino|betting|bet now|teen patti|rummy|real (?:cash|money)|(?:first|welcome) deposit|deposit bonus|aviator|satta|matka)")
     private val PHONE_LIKE = Regex("(?<!\\d)(?:[6-9]\\d[\\d -]{7,12}\\d)(?!\\d)")
@@ -266,7 +287,12 @@ class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.ME
         // and government notices, people the user knows and well-known brands are never judged this way.
         val notice = sender.commercialSuffix == CommercialSuffix.TRANSACTIONAL || sender.commercialSuffix == CommercialSuffix.GOVERNMENT
         val known = brand != null || sender.kind == SenderKind.CONTACT || sender.isStarredContact
+        if (!known && KnownSpam.isListed(sender.address)) hit(0.9f, "Reported as spam by Yarn users", false)
         if (!known && !notice && linked) {
+            if (PROPERTY.findAll(text).map { it.value.lowercase() }.distinct().count() >= 2) hit(0.65f, "Property ad from an unknown sender", false)
+            if (STOCK_TIP.containsMatchIn(text) && (CHAT_CONTACT.containsMatchIn(text) || Regex("(?i)\\bbuy\\b").containsMatchIn(text))) {
+                hit(0.75f, "Stock tips from an unknown sender", true)
+            }
             if (LOAN_LURE.containsMatchIn(text)) hit(0.6f, "Loan offer from a lender Yarn doesn't know", false)
             if (JOB_PAY.containsMatchIn(text) || JOB_WORDS.containsMatchIn(text) && (CHAT_CONTACT.containsMatchIn(text) || MOBILE.containsMatchIn(text))) {
                 hit(0.75f, "Work-from-home or salary offer from an unknown sender", true)
