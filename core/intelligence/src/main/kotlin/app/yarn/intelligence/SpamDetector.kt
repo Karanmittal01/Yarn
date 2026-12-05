@@ -139,6 +139,23 @@ class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.ME
     private val CARD_POINTS = Regex("(?i)(?:credit|debit) card (?:reward )?points|card reward")
     private val REWARD_EXPIRY = Regex("(?i)(?:reward|loyalty)? ?points?(?:[^.]|\\.(?=\\d)){0,40}(?:expir|lapse)[\\s\\S]{0,70}?(?:redeem|claim|click|using|here)")
     private val MOBILE = Regex("(?<![\\dA-Za-z])(?:\\+?91[- ]?)?[6-9]\\d{4} ?\\d{5}(?!\\d)")
+
+    /*
+     * Lures that only count from a sender Yarn doesn't know (real lenders, employers and game apps send
+     * from their own known IDs), with a link or number to act on. Offer wording, not loan or salary
+     * notices: "loan of Rs ... credited" or "salary credited" never match.
+     */
+    private val LOAN_LURE = Regex("(?i)\\b(?:pre-?approved (?:\\w+ )?loan|instant (?:personal |cash )?loan|same[- ]day (?:credit|disbursal|disbursement|approval)|" +
+        "loan (?:is )?ready|loan (?:up ?to|upto) (?:rs\\.?|inr|₹)|(?:get|avail|apply for) (?:an? |your )?(?:instant |personal |quick )?loan (?:of|up ?to|upto|in)|" +
+        "no (?:documents?|paperwork|cibil|credit score) (?:required|needed|check))")
+    /** Salary or earnings promised outright: a lure whatever the link. */
+    private val JOB_PAY = Regex("(?i)\\b(?:cash salary|earn (?:up ?to )?(?:rs\\.?|inr|₹) ?[\\d,]+ (?:daily|per day|a day|weekly|per week|monthly|per month)|" +
+        "(?:daily|weekly) (?:income|earning|payout))")
+    /** "Work from home" is ordinary in a job site's alerts; with a WhatsApp or Telegram contact or a mobile number it's the scam. */
+    private val JOB_WORDS = Regex("(?i)\\b(?:work(?:ing)? (?:from|at) home|home[- ]based (?:job|work)|part[- ]time (?:job|work))")
+    private val CHAT_CONTACT = Regex("(?i)wa\\.me/|whatsapp|t\\.me/|telegram")
+    private val BET_LURE = Regex("(?i)\\b(?:(?:credits?|chips|coins|bonus) (?:now )?to play|claim (?:your )?(?:free )?[\\d,]* ?(?:credits?|chips)|bonus chips|" +
+        "casino|betting|bet now|teen patti|rummy|real (?:cash|money)|(?:first|welcome) deposit|deposit bonus|aviator|satta|matka)")
     private val PHONE_LIKE = Regex("(?<!\\d)(?:[6-9]\\d[\\d -]{7,12}\\d)(?!\\d)")
 
     fun assess(input: MessageInput, entities: List<Entity>): SpamAssessment {
@@ -242,6 +259,19 @@ class SpamDetector(private val sensitivity: SpamSensitivity = SpamSensitivity.ME
             // A DLT-registered header (-P/-S) is a verified business: marketing pressure ("apply now",
             // "pre-approved loan") makes it an offer, not junk. Scam wording still counts in full.
             notSpam = 1f - (1f - notSpam) * 0.5f
+        }
+
+        // A registered header proves who sent it, not that the offer is real: loan, job and betting lures
+        // from a sender Yarn doesn't know, with a link or number to act on, count in full. Transactional
+        // and government notices, people the user knows and well-known brands are never judged this way.
+        val notice = sender.commercialSuffix == CommercialSuffix.TRANSACTIONAL || sender.commercialSuffix == CommercialSuffix.GOVERNMENT
+        val known = brand != null || sender.kind == SenderKind.CONTACT || sender.isStarredContact
+        if (!known && !notice && linked) {
+            if (LOAN_LURE.containsMatchIn(text)) hit(0.6f, "Loan offer from a lender Yarn doesn't know", false)
+            if (JOB_PAY.containsMatchIn(text) || JOB_WORDS.containsMatchIn(text) && (CHAT_CONTACT.containsMatchIn(text) || MOBILE.containsMatchIn(text))) {
+                hit(0.75f, "Work-from-home or salary offer from an unknown sender", true)
+            }
+            if (BET_LURE.containsMatchIn(text)) hit(0.6f, "Betting or gaming credits from an unknown sender", false)
         }
 
         var spamScore = 1f - notSpam
