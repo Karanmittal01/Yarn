@@ -1,6 +1,7 @@
 package app.yarn.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -77,6 +78,17 @@ import app.yarn.data.repo.Cleaner
 
 private val PRO_GRADIENT = Brush.linearGradient(listOf(Color(0xFF1466F0), Color(0xFF7C5CFF)))
 
+/**
+ * How the settings home draws its icons and Yarn Pro: [COLOUR] (a coloured tile per line), [PLAIN] (icons in
+ * the text colour, as on every settings page), [ACCENT] (icons in the app's accent) or [SOFT] (grey tiles).
+ */
+enum class HomeLook { COLOUR, PLAIN, ACCENT, SOFT }
+
+/** The settings home's look, and whether its lines sit closer together. */
+data class HomeStyle(val look: HomeLook = HomeLook.COLOUR, val dense: Boolean = false)
+
+val LocalHomeStyle = androidx.compose.runtime.staticCompositionLocalOf { HomeStyle() }
+
 /** Yarn Pro on top: the trial's days left, how it was bought, or an invitation on the free plan. */
 @Composable
 fun ProBanner(plan: Access?, onClick: () -> Unit) {
@@ -91,18 +103,29 @@ fun ProBanner(plan: Access?, onClick: () -> Unit) {
         is Access.Free -> if (plan.pending) stringResource(R.string.plan_pending_title) to stringResource(R.string.plan_pending_sub)
             else stringResource(R.string.pro_get) to stringResource(R.string.pro_banner_free)
     }
+    val style = LocalHomeStyle.current
+    val scheme = MaterialTheme.colorScheme
+    // Gradient and white text when colourful; otherwise a quiet card with Pro's badge in the accent.
+    val (bg, fg, iconTint) = when (style.look) {
+        HomeLook.COLOUR -> Triple(null, Color.White, Color.White)
+        HomeLook.ACCENT -> Triple(scheme.primaryContainer, scheme.onPrimaryContainer, scheme.onPrimaryContainer)
+        HomeLook.PLAIN, HomeLook.SOFT -> Triple(settingsCardColor(), scheme.onSurface, scheme.primary)
+    }
+    val shape = RoundedCornerShape(20.dp)
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(PRO_GRADIENT)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clip(shape)
+            .then(if (bg == null) Modifier.background(PRO_GRADIENT) else Modifier.background(bg))
+            .then(if (style.look == HomeLook.SOFT) Modifier.border(1.dp, scheme.primary.copy(alpha = 0.5f), shape) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = if (style.dense) 8.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(22.dp), tint = Color.White)
+        Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(22.dp), tint = iconTint)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Color.White)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.88f), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = fg)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.8f), maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        Icon(Icons.Outlined.ChevronRight, null, tint = Color.White)
+        Icon(Icons.Outlined.ChevronRight, null, tint = fg.copy(alpha = if (bg == null) 1f else 0.6f))
     }
 }
 
@@ -110,7 +133,7 @@ fun ProBanner(plan: Access?, onClick: () -> Unit) {
 @Composable
 fun SearchSettingsBox(onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(44.dp).clip(CircleShape).background(settingsCardColor())
+        Modifier.fillMaxWidth().height(if (LocalHomeStyle.current.dense) 40.dp else 44.dp).clip(CircleShape).background(settingsCardColor())
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -127,7 +150,7 @@ enum class Folder { STARRED, ARCHIVED, SPAM, BIN, READ_ALL }
 @Composable
 fun FolderButtons(hasUnread: Boolean, onOpen: (Folder) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = if (LocalHomeStyle.current.dense) 6.dp else 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         FolderButton(Icons.Outlined.StarOutline, stringResource(R.string.starred), Color(0xFFFF9500)) { onOpen(Folder.STARRED) }
@@ -141,26 +164,37 @@ fun FolderButtons(hasUnread: Boolean, onOpen: (Folder) -> Unit) {
 @Composable
 private fun FolderButton(icon: ImageVector, label: String, color: Color, enabled: Boolean = true, onClick: () -> Unit) {
     val alpha = if (enabled) 1f else 0.38f
+    val style = LocalHomeStyle.current
+    val (circle, tint) = when (style.look) {
+        HomeLook.COLOUR -> color.copy(alpha = 0.16f * alpha) to color.copy(alpha = alpha)
+        HomeLook.ACCENT -> MaterialTheme.colorScheme.primary.copy(alpha = 0.12f * alpha) to MaterialTheme.colorScheme.primary.copy(alpha = alpha)
+        HomeLook.PLAIN, HomeLook.SOFT -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f * alpha) to MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f * alpha)
+    }
     Column(
         Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(38.dp).clip(CircleShape).background(color.copy(alpha = 0.16f * alpha)), contentAlignment = Alignment.Center) {
-            Icon(icon, null, Modifier.size(20.dp), tint = color.copy(alpha = alpha))
+        Box(Modifier.size(if (style.dense) 34.dp else 38.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(20.dp), tint = tint)
         }
         Text(
             label, style = MaterialTheme.typography.labelMedium, maxLines = 1,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.padding(top = 4.dp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.padding(top = if (style.dense) 3.dp else 4.dp),
         )
     }
 }
 
 /** A section's name above its card. */
 @Composable
-fun HomeHeader(text: String) = Text(
-    text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary,
-    modifier = Modifier.padding(start = 6.dp, top = 12.dp, bottom = 6.dp).semantics { heading() },
-)
+fun HomeHeader(text: String) {
+    val style = LocalHomeStyle.current
+    val quiet = style.look == HomeLook.PLAIN || style.look == HomeLook.SOFT
+    Text(
+        text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
+        color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 6.dp, top = if (style.dense) 10.dp else 12.dp, bottom = if (style.dense) 4.dp else 6.dp).semantics { heading() },
+    )
+}
 
 @Composable
 fun HomeCard(content: @Composable ColumnScope.() -> Unit) =
@@ -168,19 +202,33 @@ fun HomeCard(content: @Composable ColumnScope.() -> Unit) =
 
 @Composable
 private fun ColourTile(icon: ImageVector, color: Color) {
-    Box(Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)).background(color), contentAlignment = Alignment.Center) {
-        Icon(icon, null, Modifier.size(17.dp), tint = Color.White)
+    val style = LocalHomeStyle.current
+    val size = if (style.dense) 26.dp else 28.dp
+    when (style.look) {
+        HomeLook.COLOUR -> Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(color), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(17.dp), tint = Color.White)
+        }
+        HomeLook.SOFT -> Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+            Icon(icon, null, Modifier.size(17.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f))
+        }
+        HomeLook.PLAIN, HomeLook.ACCENT -> Box(Modifier.size(size), contentAlignment = Alignment.Center) {
+            val tint = if (style.look == HomeLook.ACCENT) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
+            Icon(icon, null, Modifier.size(22.dp), tint = tint)
+        }
     }
 }
 
 @Composable
 private fun HomeDivider() = HorizontalDivider(Modifier.padding(start = 54.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
 
+@Composable
+private fun lineHeight() = if (LocalHomeStyle.current.dense) 42.dp else 46.dp
+
 /** One line per page: a coloured tile, the name, what it's set to, a chevron. */
 @Composable
 fun HomeLine(icon: ImageVector, color: Color, title: String, value: String? = null, divider: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 46.dp).clickable(onClick = onClick).padding(horizontal = 14.dp),
+        Modifier.fillMaxWidth().heightIn(min = lineHeight()).clickable(onClick = onClick).padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ColourTile(icon, color)
@@ -197,7 +245,7 @@ fun HomeLine(icon: ImageVector, color: Color, title: String, value: String? = nu
 private fun QuickSwitch(icon: ImageVector, color: Color, title: String, checked: Boolean, locked: Boolean = false, divider: Boolean = true, onLocked: () -> Unit = {}, onChange: (Boolean) -> Unit) {
     val row = if (locked) Modifier.clickable(role = Role.Button, onClick = onLocked)
     else Modifier.toggleable(checked, role = Role.Switch, onValueChange = onChange)
-    Row(Modifier.fillMaxWidth().heightIn(min = 46.dp).then(row).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = lineHeight()).then(row).padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically) {
         ColourTile(icon, color)
         Spacer(Modifier.width(12.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -249,7 +297,7 @@ fun SettingsList(s: AppSettings, pro: Boolean, onOpen: (SettingsPage) -> Unit, o
         line(SettingsPage.CLEANUP, Icons.Outlined.CleaningServices, Color(0xFF00A86B), if (pro && Cleaner.isAutoCleanOn(s)) stringResource(R.string.auto) else null)
         line(SettingsPage.LOGOS, Icons.Outlined.Storefront, Color(0xFFE8457C), divider = false)
     }
-    Spacer(Modifier.height(8.dp))
+    Spacer(Modifier.height(if (LocalHomeStyle.current.dense) 6.dp else 8.dp))
     HomeCard {
         HomeLine(Icons.AutoMirrored.Outlined.HelpOutline, Color(0xFF0FA3B1), stringResource(R.string.help_feedback), onClick = onHelp)
         HomeLine(Icons.Outlined.Info, Color(0xFF8E8E93), stringResource(R.string.about_yarn), BuildConfig.VERSION_NAME, divider = false) { onOpen(SettingsPage.ABOUT) }

@@ -194,11 +194,12 @@ fun AccountSheetContent(
             }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(24.dp)) }
         }
+        val gap = if (app.yarn.ui.settings.LocalHomeStyle.current.dense) 6.dp else 8.dp
         Spacer(Modifier.height(4.dp))
         app.yarn.ui.settings.ProBanner(plan) { onNavigate(InboxDestination.Plan) }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(gap))
         app.yarn.ui.settings.SearchSettingsBox { searching = true }
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(gap))
         app.yarn.ui.settings.FolderButtons(hasUnread) { folder ->
             when (folder) {
                 app.yarn.ui.settings.Folder.STARRED -> onNavigate(InboxDestination.Starred)
