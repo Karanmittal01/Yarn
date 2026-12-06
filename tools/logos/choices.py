@@ -379,3 +379,5 @@ TUNE["gibsbangalore"] = {"ops": [("crop", 0.08, 0.38, 0.40, 0.62)]}
 TUNE["bimtech"] = {"ops": [("crop", 0.0, 0.0, 0.68, 1.0)]}
 pick(X, "srcc")
 TUNE["bimtech"] = {"ops": [("crop", 0.0, 0.0, 0.76, 1.0)]}
+# Logo requests, 6 Dec: Bajaj General Insurance (formerly Bajaj Allianz General), its own app icon.
+pick(P, "bajajgeneralinsurance")

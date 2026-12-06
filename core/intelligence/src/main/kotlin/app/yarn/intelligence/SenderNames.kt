@@ -1665,6 +1665,7 @@ object SenderNames {
         Brand("IIMKOZ", "IIM CAT"),
         Brand("IIMCJO", "IIM CAT"),
         Brand("WATCHO", "Dish TV"),
+        Brand("ATOSMS", "Akbar Travels"),
         Brand("BAGIC", "Bajaj Allianz"),
         Brand("BALIC", "Bajaj Allianz"),
         Brand("NIACL", "New India Assurance"),
@@ -1746,6 +1747,7 @@ object SenderNames {
         Brand("IBPS", "IBPS"),
         Brand("VLCC", "VLCC"),
         Brand("HRTC", "HRTC"),
+        Brand("BGIL", "Bajaj General Insurance"),
         Brand("NHAI", "NHAI"),
         // The original list, each with the category its messages usually are.
         Brand("JIOMRT", "JioMart", Category.SHOPPING),
