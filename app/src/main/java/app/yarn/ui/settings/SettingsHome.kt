@@ -84,8 +84,11 @@ private val PRO_GRADIENT = Brush.linearGradient(listOf(Color(0xFF1466F0), Color(
  */
 enum class HomeLook { COLOUR, PLAIN, ACCENT, SOFT }
 
+/** Where Yarn Pro sits: a card under your name, a button by the close button, or a tag after your name. */
+enum class ProPlace { CARD, BUTTON, NAME }
+
 /** The settings home's look, and whether its lines sit a little closer together. Yarn uses one accent, a little closer. */
-data class HomeStyle(val look: HomeLook = HomeLook.COLOUR, val dense: Boolean = false)
+data class HomeStyle(val look: HomeLook = HomeLook.COLOUR, val dense: Boolean = false, val pro: ProPlace = ProPlace.NAME, val searchIcon: Boolean = true)
 
 val LocalHomeStyle = androidx.compose.runtime.staticCompositionLocalOf { HomeStyle(HomeLook.ACCENT, dense = true) }
 
@@ -93,6 +96,7 @@ val LocalHomeStyle = androidx.compose.runtime.staticCompositionLocalOf { HomeSty
 @Composable
 fun ProBanner(plan: Access?, onClick: () -> Unit) {
     plan ?: return
+    if (LocalHomeStyle.current.pro != ProPlace.CARD) return
     val (title, sub) = when (plan) {
         is Access.Trial -> stringResource(R.string.pro_row_title) to pluralStringResource(R.plurals.pro_banner_trial, plan.daysLeft, plan.daysLeft)
         is Access.Pro -> stringResource(R.string.pro_row_title) to when {
@@ -129,6 +133,50 @@ fun ProBanner(plan: Access?, onClick: () -> Unit) {
     }
 }
 
+/** What the short Yarn Pro button or tag says: Pro, the trial's days, a payment pending, or Get Pro. */
+@Composable
+private fun proShort(plan: Access): String = when (plan) {
+    is Access.Trial -> pluralStringResource(R.plurals.pro_chip_trial, plan.daysLeft, plan.daysLeft)
+    is Access.Pro -> stringResource(R.string.pro_chip)
+    is Access.Free -> stringResource(if (plan.pending) R.string.pro_chip_pending else R.string.pro_chip_get)
+}
+
+/** Yarn Pro as a small button at the top right, by the close button. A tap opens Yarn Pro. */
+@Composable
+fun ProButton(plan: Access?, onClick: () -> Unit) {
+    plan ?: return
+    val scheme = MaterialTheme.colorScheme
+    // Pro and the trial: quiet. Yarn Free: the accent, as an invitation.
+    val (bg, fg) = if (plan is Access.Free && !plan.pending) scheme.primary to scheme.onPrimary else scheme.primaryContainer to scheme.onPrimaryContainer
+    Row(
+        Modifier.height(32.dp).clip(CircleShape).background(bg)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pro_row_title), onClick = onClick)
+            .padding(start = 10.dp, end = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(16.dp), tint = fg)
+        Spacer(Modifier.width(5.dp))
+        Text(proShort(plan), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = fg, maxLines = 1)
+    }
+}
+
+/** Yarn Pro as a small tag right after your name. A tap opens Yarn Pro. */
+@Composable
+fun ProNameTag(plan: Access?, onClick: () -> Unit) {
+    plan ?: return
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.clip(RoundedCornerShape(6.dp)).background(scheme.primary)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.pro_row_title), onClick = onClick)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(12.dp), tint = scheme.onPrimary)
+        Spacer(Modifier.width(3.dp))
+        Text(proShort(plan).uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = scheme.onPrimary, maxLines = 1)
+    }
+}
+
 /** A search box that isn't one yet: a tap turns the page into settings search. */
 @Composable
 fun SearchSettingsBox(onClick: () -> Unit) {
@@ -150,7 +198,7 @@ enum class Folder { STARRED, ARCHIVED, SPAM, BIN, READ_ALL }
 @Composable
 fun FolderButtons(hasUnread: Boolean, onOpen: (Folder) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = if (LocalHomeStyle.current.dense) 7.dp else 8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = if (LocalHomeStyle.current.dense) 14.dp else 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         FolderButton(Icons.Outlined.StarOutline, stringResource(R.string.starred), Color(0xFFFF9500)) { onOpen(Folder.STARRED) }
@@ -174,12 +222,12 @@ private fun FolderButton(icon: ImageVector, label: String, color: Color, enabled
         Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(if (style.dense) 36.dp else 38.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (style.dense) 40.dp else 38.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(20.dp), tint = tint)
         }
         Text(
             label, style = MaterialTheme.typography.labelMedium, maxLines = 1,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.padding(top = if (style.dense) 3.dp else 4.dp),
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha), modifier = Modifier.padding(top = if (style.dense) 6.dp else 4.dp),
         )
     }
 }
@@ -192,7 +240,7 @@ fun HomeHeader(text: String) {
     Text(
         text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
         color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 6.dp, top = if (style.dense) 11.dp else 12.dp, bottom = if (style.dense) 5.dp else 6.dp).semantics { heading() },
+        modifier = Modifier.padding(start = 6.dp, top = if (style.dense) 18.dp else 12.dp, bottom = if (style.dense) 8.dp else 6.dp).semantics { heading() },
     )
 }
 

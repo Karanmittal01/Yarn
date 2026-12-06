@@ -1042,4 +1042,11 @@
     <string name="home_tabs_hint">छिपे हुए टैब के मैसेज \'सभी\' में रहते हैं।</string>
     <string name="empty_home">होम पर अभी कुछ नहीं</string>
     <string name="empty_home_text">होम पर क्या दिखे, यह चुनने के लिए होम पर तीर दबाएँ। सब कुछ \'सभी\' में है।</string>
+    <string name="pro_chip">Pro</string>
+    <string name="pro_chip_get">Pro लें</string>
+    <string name="pro_chip_pending">बाकी</string>
+    <plurals name="pro_chip_trial">
+        <item quantity="one">ट्रायल · %1$d दिन</item>
+        <item quantity="other">ट्रायल · %1$d दिन</item>
+    </plurals>
 </resources>

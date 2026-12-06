@@ -32,10 +32,10 @@ class SettingsLookMockupsTest {
     private val airtel = app.yarn.telephony.SimInfo(1, 0, "Airtel", "Airtel", null, 0)
     private val jio = app.yarn.telephony.SimInfo(2, 1, "Jio", "Jio", null, 0)
 
-    private fun shot(dark: Boolean, name: String, style: HomeStyle) {
+    private fun shot(dark: Boolean, name: String, style: HomeStyle, plan: app.yarn.billing.Access = app.yarn.billing.Access.Pro(lifetime = true)) {
         compose.setContent {
             YarnTheme(mode = if (dark) ThemeMode.DARK else ThemeMode.LIGHT) {
-                CompositionLocalProvider(LocalHomeStyle provides style) { Page() }
+                CompositionLocalProvider(LocalHomeStyle provides style) { Page(plan) }
             }
         }
         compose.waitForIdle()
@@ -60,23 +60,25 @@ class SettingsLookMockupsTest {
     }
 
     @Composable
-    private fun Page() {
+    private fun Page(plan: app.yarn.billing.Access) {
         Surface(color = app.yarn.ui.settings.settingsPageColor(), contentColor = MaterialTheme.colorScheme.onSurface) {
             app.yarn.ui.inbox.AccountSheetContent(
                 me, listOf(airtel, jio), true, app.yarn.data.prefs.AppSettings(otpAutoDeleteMinutes = 1440, promoAutoDeleteDays = 30),
-                {}, {}, {}, {}, {}, plan = app.yarn.billing.Access.Pro(lifetime = true),
+                {}, {}, {}, {}, {}, plan = plan,
             )
         }
     }
 
-    @Test fun now() = shot(true, "0_before_dark", HomeStyle(HomeLook.COLOUR, dense = false))
-    @Test fun plainDark() = shot(true, "A_plain_dark", HomeStyle(HomeLook.PLAIN, dense = true))
-    @Test fun plainLight() = shot(false, "A_plain_light", HomeStyle(HomeLook.PLAIN, dense = true))
-    @Test fun accentDark() = shot(true, "B_accent_dark", HomeStyle(HomeLook.ACCENT, dense = true))
-    @Test fun accentLight() = shot(false, "B_accent_light", HomeStyle(HomeLook.ACCENT, dense = true))
-    // What Yarn uses: the default style.
+    @Test fun now() = shot(true, "0_before_dark", HomeStyle(HomeLook.COLOUR, dense = false, pro = app.yarn.ui.settings.ProPlace.CARD, searchIcon = false))
+    @Test fun plainDark() = shot(true, "A_plain_dark", HomeStyle(HomeLook.PLAIN, dense = true, pro = app.yarn.ui.settings.ProPlace.CARD, searchIcon = false))
+    @Test fun plainLight() = shot(false, "A_plain_light", HomeStyle(HomeLook.PLAIN, dense = true, pro = app.yarn.ui.settings.ProPlace.CARD, searchIcon = false))
+    @Test fun accentDark() = shot(true, "B_accent_dark", HomeStyle(HomeLook.ACCENT, dense = true, pro = app.yarn.ui.settings.ProPlace.CARD, searchIcon = false))
+    @Test fun accentLight() = shot(false, "B_accent_light", HomeStyle(HomeLook.ACCENT, dense = true, pro = app.yarn.ui.settings.ProPlace.CARD, searchIcon = false))
+    // What Yarn uses: one accent, Pro as a tag after the name, search as a button at the top.
     @Test fun chosenDark() = shot(true, "chosen_dark", LocalHomeStyleDefault)
     @Test fun chosenLight() = shot(false, "chosen_light", LocalHomeStyleDefault)
-    @Test fun softDark() = shot(true, "C_soft_dark", HomeStyle(HomeLook.SOFT, dense = true))
-    @Test fun softLight() = shot(false, "C_soft_light", HomeStyle(HomeLook.SOFT, dense = true))
+    @Test fun chosenTrial() = shot(true, "chosen_trial_dark", LocalHomeStyleDefault, app.yarn.billing.Access.Trial(12))
+    @Test fun chosenFree() = shot(true, "chosen_free_dark", LocalHomeStyleDefault, app.yarn.billing.Access.Free())
+    // The other place for Pro: a button by the search and close buttons.
+    @Test fun proButton() = shot(true, "alt_pro_button_dark", LocalHomeStyleDefault.copy(pro = app.yarn.ui.settings.ProPlace.BUTTON))
 }

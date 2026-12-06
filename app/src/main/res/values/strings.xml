@@ -1044,4 +1044,11 @@
     <string name="home_tabs_hint">Messages in a hidden tab stay in All.</string>
     <string name="empty_home">Nothing on Home yet</string>
     <string name="empty_home_text">Tap the arrow on Home to choose what it shows. Everything is in All.</string>
+    <string name="pro_chip">Pro</string>
+    <string name="pro_chip_get">Get Pro</string>
+    <string name="pro_chip_pending">Pending</string>
+    <plurals name="pro_chip_trial">
+        <item quantity="one">Trial · %1$d day</item>
+        <item quantity="other">Trial · %1$d days</item>
+    </plurals>
 </resources>

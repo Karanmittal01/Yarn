@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -183,7 +184,8 @@ fun AccountSheetContent(
             SettingsSearchResults(query, card) { target -> if (target != null) onNavigate(target) else onFeedback() }
             return@Column
         }
-        // Who you are, in one slim line: a tap changes your name or picture.
+        val style = app.yarn.ui.settings.LocalHomeStyle.current
+        // Who you are, in one slim line: a tap changes your name or picture. Yarn Pro sits beside it.
         Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
@@ -200,12 +202,18 @@ fun AccountSheetContent(
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(
-                        name ?: stringResource(R.string.add_your_name),
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), fontWeight = FontWeight.SemiBold,
-                        color = if (name != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            name ?: stringResource(R.string.add_your_name),
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), fontWeight = FontWeight.SemiBold,
+                            color = if (name != null) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+                        )
+                        if (style.pro == app.yarn.ui.settings.ProPlace.NAME) {
+                            Spacer(Modifier.width(8.dp))
+                            app.yarn.ui.settings.ProNameTag(plan) { onNavigate(InboxDestination.Plan) }
+                        }
+                    }
                     val numbers = sims.mapNotNull { sim -> sim.number?.takeIf { it.isNotBlank() } ?: sim.carrier?.takeIf { it.isNotBlank() } }
                     if (numbers.isNotEmpty()) Text(
                         numbers.joinToString(" · "),
@@ -214,14 +222,26 @@ fun AccountSheetContent(
                     )
                 }
             }
+            if (style.pro == app.yarn.ui.settings.ProPlace.BUTTON) {
+                Spacer(Modifier.width(8.dp))
+                app.yarn.ui.settings.ProButton(plan) { onNavigate(InboxDestination.Plan) }
+            }
+            // Searching settings starts from a small button here, not a whole bar.
+            if (style.searchIcon) IconButton(onClick = { searching = true }) {
+                Icon(Icons.Outlined.Search, stringResource(R.string.search_settings), Modifier.size(24.dp))
+            }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(24.dp)) }
         }
-        val gap = if (app.yarn.ui.settings.LocalHomeStyle.current.dense) 7.dp else 8.dp
+        val gap = if (style.dense) 7.dp else 8.dp
         Spacer(Modifier.height(4.dp))
-        app.yarn.ui.settings.ProBanner(plan) { onNavigate(InboxDestination.Plan) }
-        Spacer(Modifier.height(gap))
-        app.yarn.ui.settings.SearchSettingsBox { searching = true }
-        Spacer(Modifier.height(gap))
+        if (style.pro == app.yarn.ui.settings.ProPlace.CARD) {
+            app.yarn.ui.settings.ProBanner(plan) { onNavigate(InboxDestination.Plan) }
+            Spacer(Modifier.height(gap))
+        }
+        if (!style.searchIcon) {
+            app.yarn.ui.settings.SearchSettingsBox { searching = true }
+            Spacer(Modifier.height(gap))
+        }
         app.yarn.ui.settings.FolderButtons(hasUnread) { folder ->
             when (folder) {
                 app.yarn.ui.settings.Folder.STARRED -> onNavigate(InboxDestination.Starred)
