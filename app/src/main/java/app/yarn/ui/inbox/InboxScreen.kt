@@ -10,10 +10,12 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -277,8 +279,14 @@ fun InboxScreen(
                             GroupChip(
                                 chip, selected = !chip.pro && chip.filter == filter,
                                 onLongClick = if (chip.home) ({ editingHome = true }) else chip.hideKey?.let { { hiding = chip } },
+                                onMenu = if (chip.home) ({ editingHome = true }) else null,
                             ) {
-                                if (chip.pro) context.container.licence.requestPro() else vm.setFilter(chip.filter)
+                                when {
+                                    chip.pro -> context.container.licence.requestPro()
+                                    // Home again, when it's already open: choose what it shows.
+                                    chip.home && chip.filter == filter -> editingHome = true
+                                    else -> vm.setFilter(chip.filter)
+                                }
                             }
                         }
                     }
@@ -537,7 +545,7 @@ private fun CrashBanner(onSend: () -> Unit, onDismiss: () -> Unit) {
 }
 
 @Composable
-internal fun GroupChip(chip: InboxChip, selected: Boolean, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+internal fun GroupChip(chip: InboxChip, selected: Boolean, onLongClick: (() -> Unit)? = null, onMenu: (() -> Unit)? = null, onClick: () -> Unit) {
     val idle = if (app.yarn.ui.theme.LocalDarkTheme.current) Color(0xFF3D3E43) else Color.White
     val label = stringResource(chip.label)
     val selectedDesc = stringResource(R.string.state_selected)
@@ -545,36 +553,50 @@ internal fun GroupChip(chip: InboxChip, selected: Boolean, onLongClick: (() -> U
     val unreadDesc = stringResource(R.string.chip_unread, label, chip.unread)
     val bg by animateColorAsState(if (selected) MaterialTheme.colorScheme.primary else idle, app.yarn.ui.theme.Motion.fade(240), label = "chipBg")
     val fg by animateColorAsState(if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant, app.yarn.ui.theme.Motion.fade(240), label = "chipFg")
-    Row(
-        Modifier
-            .height(36.dp)
-            .clip(CircleShape)
-            .background(bg)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp)
-            .semantics(mergeDescendants = true) {
-                stateDescription = if (selected) selectedDesc else notSelectedDesc
-                if (chip.unread > 0) contentDescription = unreadDesc
-            },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (chip.pro) {
-            Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-            Spacer(Modifier.width(6.dp))
+    Row(Modifier.height(36.dp).clip(CircleShape).background(bg), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxHeight()
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .padding(start = 16.dp, end = if (onMenu != null) 6.dp else 16.dp)
+                .semantics(mergeDescendants = true) {
+                    stateDescription = if (selected) selectedDesc else notSelectedDesc
+                    if (chip.unread > 0) contentDescription = unreadDesc
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (chip.pro) {
+                Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(label, style = MaterialTheme.typography.labelLarge, color = fg, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+            if (chip.pro) {
+                Spacer(Modifier.width(6.dp))
+                app.yarn.ui.paywall.ProBadge()
+            }
+            if (chip.unread > 0) {
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    if (chip.unread > 99) "99+" else chip.unread.toString(),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (selected) fg.copy(alpha = 0.8f) else MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
-        Text(label, style = MaterialTheme.typography.labelLarge, color = fg, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
-        if (chip.pro) {
-            Spacer(Modifier.width(6.dp))
-            app.yarn.ui.paywall.ProBadge()
-        }
-        if (chip.unread > 0) {
-            Spacer(Modifier.width(6.dp))
-            Text(
-                if (chip.unread > 99) "99+" else chip.unread.toString(),
-                style = MaterialTheme.typography.labelMedium,
-                color = if (selected) fg.copy(alpha = 0.8f) else MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-            )
+        // Home's arrow: what Home shows, one tap away (a long press does the same).
+        if (onMenu != null) {
+            val menuDesc = stringResource(R.string.home_sheet_open)
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .clickable(onClickLabel = menuDesc, role = androidx.compose.ui.semantics.Role.Button, onClick = onMenu)
+                    .padding(start = 2.dp, end = 10.dp)
+                    .semantics { contentDescription = menuDesc },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.KeyboardArrowDown, null, Modifier.size(20.dp), tint = fg)
+            }
         }
     }
 }

@@ -108,7 +108,7 @@ class UiSnapshotTest {
                     androidx.compose.foundation.lazy.LazyRow(
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
                         horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-                    ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], selected = chips[i] == shown) {} } }
+                    ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], onMenu = if (chips[i].home) ({}) else null, selected = chips[i] == shown) {} } }
                 }
             },
             floatingActionButton = {
@@ -155,7 +155,7 @@ class UiSnapshotTest {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = chips.indexOfFirst { it.group == selected }.coerceAtLeast(1) - 1),
-            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], selected = chips[i].group == selected) {} } }
+            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], onMenu = if (chips[i].home) ({}) else null, selected = chips[i].group == selected) {} } }
             Column(
                 Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(MaterialTheme.colorScheme.surface).padding(top = 10.dp),
@@ -181,7 +181,7 @@ class UiSnapshotTest {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = firstChip),
-            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], selected = selected(chips[i])) {} } }
+            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], onMenu = if (chips[i].home) ({}) else null, selected = selected(chips[i])) {} } }
             Column(
                 Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(MaterialTheme.colorScheme.surface).padding(top = 10.dp),
@@ -268,7 +268,7 @@ class UiSnapshotTest {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = chips.size - 3),
-            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], selected = i == chips.size - 1) {} } }
+            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], onMenu = if (chips[i].home) ({}) else null, selected = i == chips.size - 1) {} } }
             Column(
                 Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(MaterialTheme.colorScheme.surface).padding(top = 10.dp),
@@ -999,7 +999,7 @@ class UiSnapshotTest {
                 Modifier.padding(horizontal = 16.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-            ) { chips.forEach { c -> app.yarn.ui.inbox.GroupChip(c, selected = c == allChip) {} } }
+            ) { chips.forEach { c -> app.yarn.ui.inbox.GroupChip(c, onMenu = if (c.home) ({}) else null, selected = c == allChip) {} } }
             androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
             travel.forEach { ConversationRow(it, false, false, {}, {}) }
         }
@@ -1169,7 +1169,7 @@ class UiSnapshotTest {
             androidx.compose.foundation.lazy.LazyRow(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], selected = i == 0) {} } }
+            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], onMenu = if (chips[i].home) ({}) else null, selected = i == 0) {} } }
             Column(
                 Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(MaterialTheme.colorScheme.surface).padding(top = 10.dp),
@@ -1190,7 +1190,7 @@ class UiSnapshotTest {
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 2.dp, bottom = 14.dp),
                 horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
                 state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = firstChip),
-            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], selected = selected(chips[i])) {} } }
+            ) { items(chips.size) { i -> app.yarn.ui.inbox.GroupChip(chips[i], onMenu = if (chips[i].home) ({}) else null, selected = selected(chips[i])) {} } }
             Column(
                 Modifier.fillMaxSize().clip(androidx.compose.foundation.shape.RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .background(MaterialTheme.colorScheme.surface).padding(top = 10.dp),

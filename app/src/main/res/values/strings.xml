@@ -963,7 +963,7 @@
     <string name="kind_other_updates">Other updates</string>
     <string name="done">Done</string>
     <string name="hide_tab_title">Hide the “%1$s” tab?</string>
-    <string name="hide_tab_text">Its messages stay in All. Long-press Home to turn it back on.</string>
+    <string name="hide_tab_text">Its messages stay in All. Tap the arrow on Home to turn it back on.</string>
     <string name="hide_tab">Hide</string>
     <string name="notify_mixed">Mixed</string>
     <string name="notify_tabs_off_hint">Tabs you\'ve turned off keep their last setting.</string>
@@ -1033,7 +1033,8 @@
     <string name="group_money">Money</string>
     <string name="group_other">Everything else</string>
     <string name="home_sheet_title">Show on Home</string>
-    <string name="home_sheet_hint">Long-press Home to change this anytime.</string>
+    <string name="home_sheet_open">Choose what Home shows</string>
+    <string name="home_sheet_hint">Tap the arrow on Home to change this anytime.</string>
     <string name="home_personal_sub">People and new numbers</string>
     <string name="home_otp_sub">One-time codes</string>
     <string name="home_money_sub">Debits, credits, UPI, cards, bills</string>
@@ -1042,5 +1043,5 @@
     <string name="home_tabs">Tabs</string>
     <string name="home_tabs_hint">Messages in a hidden tab stay in All.</string>
     <string name="empty_home">Nothing on Home yet</string>
-    <string name="empty_home_text">Long-press Home to choose what it shows. Everything is in All.</string>
+    <string name="empty_home_text">Tap the arrow on Home to choose what it shows. Everything is in All.</string>
 </resources>

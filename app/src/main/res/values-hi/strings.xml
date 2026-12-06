@@ -961,7 +961,7 @@
     <string name="kind_other_updates">अन्य अपडेट</string>
     <string name="done">हो गया</string>
     <string name="hide_tab_title">“%1$s” टैब छिपाएं?</string>
-    <string name="hide_tab_text">इसके मैसेज \'सभी\' में रहेंगे। इसे फिर चालू करने के लिए होम को दबाकर रखें।</string>
+    <string name="hide_tab_text">इसके मैसेज \'सभी\' में रहेंगे। इसे फिर चालू करने के लिए होम पर तीर दबाएँ।</string>
     <string name="hide_tab">छिपाएं</string>
     <string name="notify_mixed">अलग-अलग</string>
     <string name="notify_tabs_off_hint">बंद किए गए टैब अपनी पिछली सेटिंग रखते हैं।</string>
@@ -1031,7 +1031,8 @@
     <string name="group_money">पैसे</string>
     <string name="group_other">बाकी सब</string>
     <string name="home_sheet_title">होम पर दिखाएँ</string>
-    <string name="home_sheet_hint">इसे कभी भी बदलने के लिए होम को दबाकर रखें।</string>
+    <string name="home_sheet_open">होम पर क्या दिखे, चुनें</string>
+    <string name="home_sheet_hint">इसे कभी भी बदलने के लिए होम पर तीर दबाएँ।</string>
     <string name="home_personal_sub">लोग और नए नंबर</string>
     <string name="home_otp_sub">वन-टाइम कोड</string>
     <string name="home_money_sub">डेबिट, क्रेडिट, UPI, कार्ड, बिल</string>
@@ -1040,5 +1041,5 @@
     <string name="home_tabs">टैब</string>
     <string name="home_tabs_hint">छिपे हुए टैब के मैसेज \'सभी\' में रहते हैं।</string>
     <string name="empty_home">होम पर अभी कुछ नहीं</string>
-    <string name="empty_home_text">होम पर क्या दिखे, यह चुनने के लिए होम को दबाकर रखें। सब कुछ \'सभी\' में है।</string>
+    <string name="empty_home_text">होम पर क्या दिखे, यह चुनने के लिए होम पर तीर दबाएँ। सब कुछ \'सभी\' में है।</string>
 </resources>
