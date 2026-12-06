@@ -124,7 +124,7 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
 
     val items: StateFlow<List<InboxItem>?> = combine(_filter, tabs) { f, t -> shows(f, t) to resolve(f, t) }
         .distinctUntilChanged()
-        .flatMapLatest { (f, r) -> c.conversations.observe(r).map { sectionOf(f) to it } }
+        .flatMapLatest { (f, r) -> c.conversations.observe(r).map { Triple(sectionOf(f), showsCodes(r), it) } }
         .combine(c.contacts.version) { list, _ -> list }
         // Logos that arrived from Yarn's website show at once.
         .combine(app.yarn.ui.common.BrandLogos.revision) { list, _ -> list }
@@ -132,16 +132,19 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
         .combine(c.sims.sims) { (pair, codes), sims -> Triple(pair, codes, sims) }
         // Logos come and go with Pro.
         .combine(c.licence.access.map { it.isPro }.distinctUntilChanged()) { (pair, codes, sims), pro ->
-            val (section, list) = pair
-            list.map { toItem(it, sims, section, codes[it.id], pro) }
+            val (section, codesShown, list) = pair
+            list.map { toItem(it, sims, section, if (codesShown) codes[it.id] else null, pro, codesShown) }
         }
         .flowOn(Dispatchers.IO)
         .stateIn(safeScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** Whether [r] lists OTPs, so its rows may offer a fresh code: not Home without OTPs, nor Money or Offers. */
+    private fun showsCodes(r: InboxFilter): Boolean = r.view != InboxView.CATEGORY || Category.OTP in r.categories
+
     private fun codeIn(body: String, date: Long): String? =
         c.engine.extract(body, date).firstOrNull { it.type == EntityType.OTP }?.value
 
-    private fun toItem(c0: ConversationEntity, sims: List<SimInfo>, section: InboxGroup?, fresh: Pair<String, Long>?, pro: Boolean): InboxItem {
+    private fun toItem(c0: ConversationEntity, sims: List<SimInfo>, section: InboxGroup?, fresh: Pair<String, Long>?, pro: Boolean, codesShown: Boolean = true): InboxItem {
         val address = c0.addresses.firstOrNull().orEmpty()
         val category = Category.fromName(c0.category)
         val business = !c0.isGroup && SenderNames.isBusiness(address)
@@ -150,8 +153,8 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
             InboxGroup.OTP -> if (System.currentTimeMillis() - c0.lastMessageAt < app.yarn.data.repo.FRESH_CODE_MS) {
                 codeIn(c0.snippet, c0.lastMessageAt)?.let { it to c0.lastMessageAt }
             } else null
-            // Other sections show only their own kind of message.
-            null -> fresh ?: if (category == Category.OTP && !c0.snippetFromMe &&
+            // A list without OTPs (Home with them unticked) shows no codes.
+            null -> if (!codesShown) null else fresh ?: if (category == Category.OTP && !c0.snippetFromMe &&
                 System.currentTimeMillis() - c0.lastMessageAt < app.yarn.data.repo.FRESH_CODE_MS
             ) codeIn(c0.snippet, c0.lastMessageAt)?.let { it to c0.lastMessageAt } else null
             else -> null
