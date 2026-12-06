@@ -767,6 +767,9 @@ class UiSnapshotTest {
     @Test fun planLifetime() = shot(false, "68b_pro_trial_lifetime_light") { Paywall(app.yarn.billing.Access.Trial(12), app.yarn.billing.ProPlan.LIFETIME) }
     @Test fun planPending() = shot(false, "69_pro_payment_pending") { Paywall(app.yarn.billing.Access.Free(pending = true)) }
     @Test fun planSubscribed() = shot(false, "70_pro_subscribed") { Paywall(app.yarn.billing.Access.Pro()) }
+    @Test @Config(qualifiers = "w411dp-h1150dp-xxhdpi") fun planLifetimeOwned() = shot(true, "70b_pro_lifetime_owned_dark") { Paywall(app.yarn.billing.Access.Pro(lifetime = true)) }
+    @Test @Config(qualifiers = "w411dp-h1250dp-xxhdpi") fun planFreeFull() = shot(true, "70c_pro_free_full_dark") { Paywall(app.yarn.billing.Access.Free()) }
+    @Test @Config(qualifiers = "hi-w411dp-h1150dp-xxhdpi") fun planLifetimeHindi() = shot(false, "70d_pro_lifetime_hindi") { Paywall(app.yarn.billing.Access.Pro(lifetime = true)) }
     // A year of Pro from a code: its end date, and no subscription to manage.
     private val passEnds = java.util.GregorianCalendar(2027, java.util.Calendar.DECEMBER, 5, 12, 0).timeInMillis
     @Test fun planYearPass() = shot(false, "110_pro_year_code") { Paywall(app.yarn.billing.Access.Pro(until = passEnds)) }

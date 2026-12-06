@@ -901,7 +901,7 @@
     <string name="pro_f_schedule">Scheduled messages</string>
     <string name="pro_f_bin">Keep deleted messages for 30 days or forever</string>
     <string name="pro_f_look">Accent colours and chat wallpapers</string>
-    <string name="pro_free_always">Always free: texting, OTPs, translation, smart replies, app lock and backup when you choose.</string>
+    <string name="pro_free_always">Always free: texting, one-tap OTP copy, translation, smart replies, app lock and manual backup.</string>
     <string name="pro_get">Get Yarn Pro</string>
     <string name="pro_get_yearly">Get Pro for %1$s/year</string>
     <string name="pro_get_lifetime">Get Pro for %1$s</string>
@@ -1051,4 +1051,25 @@
         <item quantity="one">Trial · %1$d day</item>
         <item quantity="other">Trial · %1$d days</item>
     </plurals>
+    <!-- Yarn Pro's list: a title and one line each -->
+    <string name="pro_t_tabs">Smart tabs</string>
+    <string name="pro_d_tabs">Home shows just what you pick. Personal, Money, Offers and Spam sort the rest.</string>
+    <string name="pro_t_spam">Spam and scam protection</string>
+    <string name="pro_d_spam">Fake KYC, loan, job and betting messages go to Spam, and your reports help block them for everyone.</string>
+    <string name="pro_t_logos">Names and logos</string>
+    <string name="pro_d_logos">1,000+ Indian banks, shops and services, with new ones added automatically.</string>
+    <string name="pro_t_backup">Daily backup</string>
+    <string name="pro_d_backup">Encrypted and automatic, to your own Google Drive.</string>
+    <string name="pro_t_ai">AI summaries and rewrite</string>
+    <string name="pro_d_ai">Catch up on long chats in a line, and polish your replies.</string>
+    <string name="pro_t_clean">Auto clean-up</string>
+    <string name="pro_d_clean">Old OTPs and offers clear themselves.</string>
+    <string name="pro_t_notify">Notifications per tab</string>
+    <string name="pro_d_notify">Bank alerts ring while offers stay quiet.</string>
+    <string name="pro_t_schedule">Scheduled messages</string>
+    <string name="pro_d_schedule">Write now, send later.</string>
+    <string name="pro_t_bin">Recycle bin</string>
+    <string name="pro_d_bin">Keep deleted messages for 30 days, or forever.</string>
+    <string name="pro_t_look">Make it yours</string>
+    <string name="pro_d_look">Accent colours and chat wallpapers.</string>
 </resources>

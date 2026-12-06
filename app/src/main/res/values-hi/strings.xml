@@ -899,7 +899,7 @@
     <string name="pro_f_schedule">शेड्यूल किए गए मैसेज</string>
     <string name="pro_f_bin">हटाए गए मैसेज 30 दिन या हमेशा रखें</string>
     <string name="pro_f_look">एक्सेंट रंग और चैट वॉलपेपर</string>
-    <string name="pro_free_always">हमेशा मुफ़्त: मैसेज, OTP, अनुवाद, स्मार्ट जवाब, ऐप लॉक और आपके कहने पर बैकअप।</string>
+    <string name="pro_free_always">हमेशा मुफ़्त: मैसेज, एक टैप में OTP कॉपी, अनुवाद, स्मार्ट जवाब, ऐप लॉक और मैन्युअल बैकअप।</string>
     <string name="pro_get">Yarn Pro लें</string>
     <string name="pro_get_yearly">%1$s/साल में Pro लें</string>
     <string name="pro_get_lifetime">%1$s में Pro लें</string>
@@ -1049,4 +1049,25 @@
         <item quantity="one">ट्रायल · %1$d दिन</item>
         <item quantity="other">ट्रायल · %1$d दिन</item>
     </plurals>
+    <!-- Yarn Pro's list: a title and one line each -->
+    <string name="pro_t_tabs">स्मार्ट टैब</string>
+    <string name="pro_d_tabs">होम पर सिर्फ़ वह जो आप चुनें। बाकी निजी, पैसे, ऑफ़र और स्पैम में।</string>
+    <string name="pro_t_spam">स्पैम और स्कैम से सुरक्षा</string>
+    <string name="pro_d_spam">नकली KYC, लोन, नौकरी और सट्टे के मैसेज स्पैम में, और आपकी रिपोर्ट से ये सबके लिए ब्लॉक होते हैं।</string>
+    <string name="pro_t_logos">नाम और लोगो</string>
+    <string name="pro_d_logos">1,000+ भारतीय बैंक, दुकानें और सेवाएँ, नई अपने-आप जुड़ती हैं।</string>
+    <string name="pro_t_backup">रोज़ बैकअप</string>
+    <string name="pro_d_backup">एन्क्रिप्टेड और अपने-आप, आपकी अपनी Google Drive पर।</string>
+    <string name="pro_t_ai">AI सारांश और दोबारा लिखना</string>
+    <string name="pro_d_ai">लंबी चैट एक लाइन में समझें, और अपने जवाब बेहतर बनाएँ।</string>
+    <string name="pro_t_clean">अपने-आप सफ़ाई</string>
+    <string name="pro_d_clean">पुराने OTP और ऑफ़र खुद हट जाते हैं।</string>
+    <string name="pro_t_notify">हर टैब की सूचना</string>
+    <string name="pro_d_notify">बैंक अलर्ट बजें, ऑफ़र चुप रहें।</string>
+    <string name="pro_t_schedule">शेड्यूल मैसेज</string>
+    <string name="pro_d_schedule">अभी लिखें, बाद में भेजें।</string>
+    <string name="pro_t_bin">रीसायकल बिन</string>
+    <string name="pro_d_bin">हटाए गए मैसेज 30 दिन या हमेशा रखें।</string>
+    <string name="pro_t_look">अपने हिसाब से</string>
+    <string name="pro_d_look">एक्सेंट रंग और चैट वॉलपेपर।</string>
 </resources>

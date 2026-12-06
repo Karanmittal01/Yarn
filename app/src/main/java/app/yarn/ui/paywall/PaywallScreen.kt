@@ -212,16 +212,16 @@ fun PaywallContent(
                 Spacer(Modifier.height(16.dp))
             }
 
-            Feature(Icons.Outlined.Category, stringResource(R.string.pro_f_tabs))
-            Feature(Icons.Outlined.GppGood, stringResource(R.string.pro_f_spam))
-            Feature(Icons.Outlined.Storefront, stringResource(R.string.pro_f_logos))
-            Feature(Icons.Outlined.Backup, stringResource(R.string.pro_f_backup))
-            Feature(Icons.Outlined.AutoAwesome, stringResource(R.string.pro_f_ai))
-            Feature(Icons.Outlined.CleaningServices, stringResource(R.string.pro_f_clean))
-            Feature(Icons.Outlined.NotificationsActive, stringResource(R.string.pro_f_notify))
-            Feature(Icons.Outlined.Schedule, stringResource(R.string.pro_f_schedule))
-            Feature(Icons.Outlined.DeleteOutline, stringResource(R.string.pro_f_bin))
-            Feature(Icons.Outlined.Palette, stringResource(R.string.pro_f_look))
+            Feature(Icons.Outlined.Category, stringResource(R.string.pro_t_tabs), stringResource(R.string.pro_d_tabs))
+            Feature(Icons.Outlined.GppGood, stringResource(R.string.pro_t_spam), stringResource(R.string.pro_d_spam))
+            Feature(Icons.Outlined.Storefront, stringResource(R.string.pro_t_logos), stringResource(R.string.pro_d_logos))
+            Feature(Icons.Outlined.Backup, stringResource(R.string.pro_t_backup), stringResource(R.string.pro_d_backup))
+            Feature(Icons.Outlined.AutoAwesome, stringResource(R.string.pro_t_ai), stringResource(R.string.pro_d_ai))
+            Feature(Icons.Outlined.CleaningServices, stringResource(R.string.pro_t_clean), stringResource(R.string.pro_d_clean))
+            Feature(Icons.Outlined.NotificationsActive, stringResource(R.string.pro_t_notify), stringResource(R.string.pro_d_notify))
+            Feature(Icons.Outlined.Schedule, stringResource(R.string.pro_t_schedule), stringResource(R.string.pro_d_schedule))
+            Feature(Icons.Outlined.DeleteOutline, stringResource(R.string.pro_t_bin), stringResource(R.string.pro_d_bin))
+            Feature(Icons.Outlined.Palette, stringResource(R.string.pro_t_look), stringResource(R.string.pro_d_look))
             Text(
                 stringResource(R.string.pro_free_always),
                 style = MaterialTheme.typography.bodySmall, color = subtle, textAlign = TextAlign.Center,
@@ -328,11 +328,14 @@ fun ProBadge(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Feature(icon: ImageVector, text: String) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, Modifier.size(22.dp), tint = MaterialTheme.colorScheme.primary)
+private fun Feature(icon: ImageVector, title: String, detail: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 7.dp, horizontal = 4.dp), verticalAlignment = Alignment.Top) {
+        Icon(icon, null, Modifier.padding(top = 1.dp).size(22.dp), tint = MaterialTheme.colorScheme.primary)
         Spacer(Modifier.width(14.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
