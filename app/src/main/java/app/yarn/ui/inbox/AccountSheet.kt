@@ -185,8 +185,9 @@ fun AccountSheetContent(
             return@Column
         }
         val style = app.yarn.ui.settings.LocalHomeStyle.current
-        // Who you are, in one slim line: a tap changes your name or picture. Yarn Pro sits beside it.
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        // Who you are, in one slim line: a tap changes your name or picture. Yarn Pro sits beside it. It sits
+        // where the inbox's search bar does (14dp under the status bar, 56dp tall), so opening this page doesn't jump.
+        Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 6.dp).heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier.weight(1f).clip(RoundedCornerShape(18.dp))
                     .clickable(onClickLabel = stringResource(R.string.edit_profile), onClick = onEditProfile)
