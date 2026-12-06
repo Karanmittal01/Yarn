@@ -84,10 +84,10 @@ private val PRO_GRADIENT = Brush.linearGradient(listOf(Color(0xFF1466F0), Color(
  */
 enum class HomeLook { COLOUR, PLAIN, ACCENT, SOFT }
 
-/** The settings home's look, and whether its lines sit closer together. */
+/** The settings home's look, and whether its lines sit a little closer together. Yarn uses one accent, a little closer. */
 data class HomeStyle(val look: HomeLook = HomeLook.COLOUR, val dense: Boolean = false)
 
-val LocalHomeStyle = androidx.compose.runtime.staticCompositionLocalOf { HomeStyle() }
+val LocalHomeStyle = androidx.compose.runtime.staticCompositionLocalOf { HomeStyle(HomeLook.ACCENT, dense = true) }
 
 /** Yarn Pro on top: the trial's days left, how it was bought, or an invitation on the free plan. */
 @Composable
@@ -116,7 +116,7 @@ fun ProBanner(plan: Access?, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clip(shape)
             .then(if (bg == null) Modifier.background(PRO_GRADIENT) else Modifier.background(bg))
             .then(if (style.look == HomeLook.SOFT) Modifier.border(1.dp, scheme.primary.copy(alpha = 0.5f), shape) else Modifier)
-            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = if (style.dense) 8.dp else 10.dp),
+            .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = if (style.dense) 9.dp else 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(22.dp), tint = iconTint)
@@ -133,7 +133,7 @@ fun ProBanner(plan: Access?, onClick: () -> Unit) {
 @Composable
 fun SearchSettingsBox(onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().height(if (LocalHomeStyle.current.dense) 40.dp else 44.dp).clip(CircleShape).background(settingsCardColor())
+        Modifier.fillMaxWidth().height(if (LocalHomeStyle.current.dense) 42.dp else 44.dp).clip(CircleShape).background(settingsCardColor())
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -150,7 +150,7 @@ enum class Folder { STARRED, ARCHIVED, SPAM, BIN, READ_ALL }
 @Composable
 fun FolderButtons(hasUnread: Boolean, onOpen: (Folder) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = if (LocalHomeStyle.current.dense) 6.dp else 8.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(settingsCardColor()).padding(vertical = if (LocalHomeStyle.current.dense) 7.dp else 8.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
     ) {
         FolderButton(Icons.Outlined.StarOutline, stringResource(R.string.starred), Color(0xFFFF9500)) { onOpen(Folder.STARRED) }
@@ -174,7 +174,7 @@ private fun FolderButton(icon: ImageVector, label: String, color: Color, enabled
         Modifier.clip(RoundedCornerShape(16.dp)).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 4.dp, vertical = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(if (style.dense) 34.dp else 38.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(if (style.dense) 36.dp else 38.dp).clip(CircleShape).background(circle), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(20.dp), tint = tint)
         }
         Text(
@@ -192,7 +192,7 @@ fun HomeHeader(text: String) {
     Text(
         text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold,
         color = if (quiet) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(start = 6.dp, top = if (style.dense) 10.dp else 12.dp, bottom = if (style.dense) 4.dp else 6.dp).semantics { heading() },
+        modifier = Modifier.padding(start = 6.dp, top = if (style.dense) 11.dp else 12.dp, bottom = if (style.dense) 5.dp else 6.dp).semantics { heading() },
     )
 }
 
@@ -203,7 +203,7 @@ fun HomeCard(content: @Composable ColumnScope.() -> Unit) =
 @Composable
 private fun ColourTile(icon: ImageVector, color: Color) {
     val style = LocalHomeStyle.current
-    val size = if (style.dense) 26.dp else 28.dp
+    val size = if (style.dense) 27.dp else 28.dp
     when (style.look) {
         HomeLook.COLOUR -> Box(Modifier.size(size).clip(RoundedCornerShape(8.dp)).background(color), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(17.dp), tint = Color.White)
@@ -222,7 +222,7 @@ private fun ColourTile(icon: ImageVector, color: Color) {
 private fun HomeDivider() = HorizontalDivider(Modifier.padding(start = 54.dp), color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
 
 @Composable
-private fun lineHeight() = if (LocalHomeStyle.current.dense) 42.dp else 46.dp
+private fun lineHeight() = if (LocalHomeStyle.current.dense) 44.dp else 46.dp
 
 /** One line per page: a coloured tile, the name, what it's set to, a chevron. */
 @Composable
@@ -297,7 +297,7 @@ fun SettingsList(s: AppSettings, pro: Boolean, onOpen: (SettingsPage) -> Unit, o
         line(SettingsPage.CLEANUP, Icons.Outlined.CleaningServices, Color(0xFF00A86B), if (pro && Cleaner.isAutoCleanOn(s)) stringResource(R.string.auto) else null)
         line(SettingsPage.LOGOS, Icons.Outlined.Storefront, Color(0xFFE8457C), divider = false)
     }
-    Spacer(Modifier.height(if (LocalHomeStyle.current.dense) 6.dp else 8.dp))
+    Spacer(Modifier.height(if (LocalHomeStyle.current.dense) 7.dp else 8.dp))
     HomeCard {
         HomeLine(Icons.AutoMirrored.Outlined.HelpOutline, Color(0xFF0FA3B1), stringResource(R.string.help_feedback), onClick = onHelp)
         HomeLine(Icons.Outlined.Info, Color(0xFF8E8E93), stringResource(R.string.about_yarn), BuildConfig.VERSION_NAME, divider = false) { onOpen(SettingsPage.ABOUT) }

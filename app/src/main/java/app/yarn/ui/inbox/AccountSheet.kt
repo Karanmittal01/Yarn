@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -23,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -73,6 +76,21 @@ fun ProfileButton(me: ContactInfo?, onClick: () -> Unit, size: androidx.compose.
 }
 
 /** Your picture, or your initial, or a plain person outline before you've added a name. */
+/** The little Yarn Pro mark on your picture. */
+@Composable
+private fun ProBadgeDot(modifier: Modifier = Modifier) {
+    val desc = stringResource(R.string.pro_row_title)
+    Box(
+        modifier.offset(x = 3.dp, y = 3.dp).size(18.dp).clip(CircleShape)
+            .background(app.yarn.ui.settings.settingsPageColor())
+            .padding(2.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary)
+            .semantics { contentDescription = desc },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(Icons.Outlined.WorkspacePremium, null, Modifier.size(10.dp), tint = MaterialTheme.colorScheme.onPrimary)
+    }
+}
+
 @Composable
 internal fun MyAvatar(name: String?, photo: String?, size: androidx.compose.ui.unit.Dp) {
     val n = name?.takeIf { it.isNotBlank() }
@@ -173,8 +191,12 @@ fun AccountSheetContent(
                     .padding(vertical = 6.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(42.dp).border(2.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
-                    MyAvatar(name, me?.photoUri, 36.dp)
+                Box {
+                    Box(Modifier.size(42.dp).border(2.dp, ring, CircleShape), contentAlignment = Alignment.Center) {
+                        MyAvatar(name, me?.photoUri, 36.dp)
+                    }
+                    // With Yarn Pro, a small badge on the picture.
+                    if (plan?.isPro ?: app.yarn.ui.settings.rememberPro()) ProBadgeDot(Modifier.align(Alignment.BottomEnd))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -194,7 +216,7 @@ fun AccountSheetContent(
             }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(R.string.close), Modifier.size(24.dp)) }
         }
-        val gap = if (app.yarn.ui.settings.LocalHomeStyle.current.dense) 6.dp else 8.dp
+        val gap = if (app.yarn.ui.settings.LocalHomeStyle.current.dense) 7.dp else 8.dp
         Spacer(Modifier.height(4.dp))
         app.yarn.ui.settings.ProBanner(plan) { onNavigate(InboxDestination.Plan) }
         Spacer(Modifier.height(gap))

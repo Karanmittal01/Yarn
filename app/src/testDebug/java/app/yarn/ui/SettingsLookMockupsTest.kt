@@ -24,6 +24,8 @@ import java.io.File
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], application = android.app.Application::class, qualifiers = "w411dp-h1150dp-xxhdpi")
 class SettingsLookMockupsTest {
+    private val LocalHomeStyleDefault = HomeStyle(HomeLook.ACCENT, dense = true)
+
     @get:Rule val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     private val me = app.yarn.data.contacts.ContactInfo("Karan Mittal", null, null, false)
@@ -67,11 +69,14 @@ class SettingsLookMockupsTest {
         }
     }
 
-    @Test fun now() = shot(true, "0_now_dark", HomeStyle())
+    @Test fun now() = shot(true, "0_before_dark", HomeStyle(HomeLook.COLOUR, dense = false))
     @Test fun plainDark() = shot(true, "A_plain_dark", HomeStyle(HomeLook.PLAIN, dense = true))
     @Test fun plainLight() = shot(false, "A_plain_light", HomeStyle(HomeLook.PLAIN, dense = true))
     @Test fun accentDark() = shot(true, "B_accent_dark", HomeStyle(HomeLook.ACCENT, dense = true))
     @Test fun accentLight() = shot(false, "B_accent_light", HomeStyle(HomeLook.ACCENT, dense = true))
+    // What Yarn uses: the default style.
+    @Test fun chosenDark() = shot(true, "chosen_dark", LocalHomeStyleDefault)
+    @Test fun chosenLight() = shot(false, "chosen_light", LocalHomeStyleDefault)
     @Test fun softDark() = shot(true, "C_soft_dark", HomeStyle(HomeLook.SOFT, dense = true))
     @Test fun softLight() = shot(false, "C_soft_light", HomeStyle(HomeLook.SOFT, dense = true))
 }
