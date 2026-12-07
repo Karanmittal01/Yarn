@@ -1596,6 +1596,7 @@ object SenderNames {
         Brand("ETCLUB", "EatClub"),
         Brand("OTTPLY", "OTTplay"),
         Brand("COLGAT", "Colgate"),
+        Brand("REDIFF", "RediffPay"),
         Brand("XPBEES", "XpressBees"),
         Brand("SLCBNK", "slice"),
         Brand("PHEASY", "PharmEasy"),

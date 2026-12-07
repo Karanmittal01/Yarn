@@ -381,3 +381,6 @@ pick(X, "srcc")
 TUNE["bimtech"] = {"ops": [("crop", 0.0, 0.0, 0.76, 1.0)]}
 # Logo requests, 6 Dec: Bajaj General Insurance (formerly Bajaj Allianz General), its own app icon.
 pick(P, "bajajgeneralinsurance")
+# Logo requests, 7 Dec: RediffPay, its own app icon.
+pick(P, "rediffpay")
+TUNE["rediffpay"] = {"ops": [("crop", 0.14, 0.14, 0.86, 0.86)], "override_bg": (240, 62, 62)}

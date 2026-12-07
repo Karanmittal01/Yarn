@@ -1407,3 +1407,8 @@ NEW += [
     # Bajaj Allianz General Insurance's name since 2025.
     ("Bajaj General Insurance", "bajajgeneral.in", ["BGIL"], "Bajaj General Insurance"),
 ]
+
+# From the app's logo requests, 7 Dec.
+NEW += [
+    ("RediffPay", "rediffpay.com", ["REDIFF"], "RediffPay"),
+]
