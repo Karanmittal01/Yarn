@@ -384,3 +384,5 @@ pick(P, "bajajgeneralinsurance")
 # Logo requests, 7 Dec: RediffPay, its own app icon.
 pick(P, "rediffpay")
 TUNE["rediffpay"] = {"ops": [("crop", 0.14, 0.14, 0.86, 0.86)], "override_bg": (240, 62, 62)}
+# Logo requests, 7 Dec evening: Gap's own mark (white GAP on navy, the same worldwide; the Play hit is Gap Turkey's app).
+pick(P, "gap")

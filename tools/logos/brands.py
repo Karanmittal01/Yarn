@@ -1412,3 +1412,10 @@ NEW += [
 NEW += [
     ("RediffPay", "rediffpay.com", ["REDIFF"], "RediffPay"),
 ]
+
+# From the app's logo requests, 7 Dec evening.
+ALIASES += [("The Bear House", ["IBEARI"])]
+NEW += [
+    # Gap's stores in India, run by Reliance Retail ("GAPRRL").
+    ("Gap", "gap.com", ["GAPRRL"], "Gap"),
+]
