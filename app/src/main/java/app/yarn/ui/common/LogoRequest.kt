@@ -527,17 +527,19 @@ fun reportSpamSenders(c: app.yarn.AppContainer, ids: Collection<Long>) {
 }
 
 /**
- * "Help Yarn grow?", asked once: may Yarn send the sender IDs of businesses that have no logo yet, by
- * itself, so their names and logos can be added for everyone. Says exactly what goes and what never does.
+ * "Help Yarn grow", shown once: Yarn sends the sender IDs of businesses that have no logo yet, by itself,
+ * so their names and logos can be added for everyone, and says exactly what goes and what never does.
+ * Sharing starts only once the user taps OK (a tap outside or Back isn't an answer, so the notice stays);
+ * it can be turned off in Settings, Business logos.
  */
 @Composable
-fun ShareLogosDialog(onAnswer: (Boolean) -> Unit) {
+fun ShareLogosDialog(onOk: () -> Unit) {
     androidx.compose.material3.AlertDialog(
-        onDismissRequest = { onAnswer(false) },
+        onDismissRequest = {},
+        properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         icon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Storefront, null) },
         title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_title)) },
         text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_text)) },
-        confirmButton = { androidx.compose.material3.TextButton(onClick = { onAnswer(true) }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_yes)) } },
-        dismissButton = { androidx.compose.material3.TextButton(onClick = { onAnswer(false) }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.not_now)) } },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onOk) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.ok)) } },
     )
 }

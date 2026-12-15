@@ -111,8 +111,9 @@ data class AppSettings(
     /** When the inbox's "clean up" suggestion was last dismissed. */
     val cleanHintDismissedAt: Long = 0,
     /**
-     * Whether Yarn may send the sender IDs of businesses without a logo, by itself, so logos can be added
-     * for everyone; null until the user is asked (once, in the inbox).
+     * Whether Yarn sends the sender IDs of businesses without a logo, by itself, so logos can be added for
+     * everyone. On by default: null until the user taps OK on the one-time notice in the inbox (nothing is
+     * sent before that), false once they turn it off in Settings, Business logos.
      */
     val shareLogos: Boolean? = null,
     val swipeStart: SwipeAction = SwipeAction.ARCHIVE,

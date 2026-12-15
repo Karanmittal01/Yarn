@@ -419,8 +419,8 @@ fun LogosScreen(onBack: () -> Unit) {
     SettingsScaffold(stringResource(R.string.business_logos), onBack) {
         item {
             SettingsGroup {
-                // Free and Pro alike: it helps everyone get logos.
-                SwitchRow(stringResource(R.string.share_logos_switch), stringResource(R.string.share_logos_switch_sub), s.shareLogos == true, icon = Icons.Outlined.Storefront) { on ->
+                // Free and Pro alike: it helps everyone get logos. On unless turned off here.
+                SwitchRow(stringResource(R.string.share_logos_switch), stringResource(R.string.share_logos_switch_sub), s.shareLogos != false, icon = Icons.Outlined.Storefront) { on ->
                     c.scope.launch {
                         c.settings.update { it.copy(shareLogos = on) }
                         if (on) app.yarn.ui.common.LogoRequests.shareMissing(c.app)

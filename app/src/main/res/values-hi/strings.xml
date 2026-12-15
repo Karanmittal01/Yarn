@@ -1071,9 +1071,8 @@
     <string name="pro_t_look">अपने हिसाब से</string>
     <string name="pro_d_look">एक्सेंट रंग और चैट वॉलपेपर।</string>
     <!-- Sharing missing logos -->
-    <string name="share_logos_title">Yarn को बढ़ाने में मदद करें?</string>
-    <string name="share_logos_text">Yarn उन कंपनियों के सेंडर ID भेज सकता है जो आपको मैसेज करती हैं और जिनका लोगो अभी नहीं है (जैसे VM-ABCDEF-S), ताकि सबके लिए उनके नाम और लोगो जोड़े जा सकें। आपके मैसेज, कॉन्टैक्ट या फ़ोन नंबर कभी नहीं। इसे सेटिंग → बिज़नेस लोगो में बंद कर सकते हैं।</string>
-    <string name="share_logos_yes">हाँ, शेयर करें</string>
+    <string name="share_logos_title">Yarn को बढ़ाने में मदद</string>
+    <string name="share_logos_text">Yarn उन कंपनियों के सेंडर ID शेयर करता है जो आपको मैसेज करती हैं और जिनका लोगो अभी नहीं है (जैसे VM-ABCDEF-S), ताकि सबके लिए उनके नाम और लोगो जोड़े जा सकें। आपके मैसेज, कॉन्टैक्ट या फ़ोन नंबर कभी नहीं। इसे कभी भी सेटिंग → बिज़नेस लोगो में बंद कर सकते हैं।</string>
     <string name="share_logos_switch">गायब लोगो अपने-आप शेयर करें</string>
     <string name="share_logos_switch_sub">सिर्फ़ कंपनियों के सेंडर ID, आपके मैसेज कभी नहीं</string>
 </resources>

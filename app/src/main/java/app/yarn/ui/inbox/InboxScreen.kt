@@ -221,10 +221,10 @@ fun InboxScreen(
         )
     }
 
-    // Asked once, after the first import and never over the default-app prompt: may Yarn share which
-    // businesses have no logo yet?
+    // Shown once, after the first import and never over the default-app prompt: Yarn shares which
+    // businesses have no logo yet, from the moment the user taps OK.
     if (onBack == null && status.isDefault && settings.initialImportDone && settings.shareLogos == null) {
-        app.yarn.ui.common.ShareLogosDialog(onAnswer = { vm.setShareLogos(it) })
+        app.yarn.ui.common.ShareLogosDialog(onOk = { vm.setShareLogos(true) })
     }
 
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
