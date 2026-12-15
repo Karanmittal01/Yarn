@@ -1419,3 +1419,9 @@ NEW += [
     # Gap's stores in India, run by Reliance Retail ("GAPRRL").
     ("Gap", "gap.com", ["GAPRRL"], "Gap"),
 ]
+
+# From the app's logo requests, 15 Dec (the first automatic shares from 6700).
+ALIASES += [("HDFC Bank", ["SMRTBY"])]  # SmartBuy, HDFC Bank's rewards and travel portal
+NEW += [
+    ("SHEIN", "sheinindia.in", ["SHEIN"], "SHEIN"),
+]
