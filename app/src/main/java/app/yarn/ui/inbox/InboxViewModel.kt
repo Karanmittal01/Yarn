@@ -304,6 +304,12 @@ class InboxViewModel(private val c: AppContainer, private val initial: InboxFilt
         if (!shown && showing) setFilter(initial)
     }
 
+    /** The answer to "Help Yarn grow?": on shares missing logos now and from then on. */
+    fun setShareLogos(on: Boolean) = viewModelScope.launch(app.yarn.CrashLog.handler) {
+        c.settings.update { it.copy(shareLogos = on) }
+        if (on) c.scope.launch { app.yarn.ui.common.LogoRequests.shareMissing(c.app) }
+    }
+
     /** What Home shows; at least one section. */
     fun setHomeSections(sections: Set<String>) = viewModelScope.launch(app.yarn.CrashLog.handler) {
         if (sections.isNotEmpty()) c.settings.update { it.copy(homeSections = sections) }

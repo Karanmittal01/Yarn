@@ -26,6 +26,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import app.yarn.data.prefs.AppSettings
+import kotlinx.coroutines.launch
 import app.yarn.data.prefs.NotifyMode
 import app.yarn.data.prefs.notifyFor
 import app.yarn.data.repo.InboxGroup
@@ -412,9 +413,19 @@ fun PrivacyScreen(vm: SettingsViewModel, onBack: () -> Unit) {
 /** Business logos: asking for every missing one at once (the inbox asks for one at a time). */
 @Composable
 fun LogosScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val c = (context.applicationContext as app.yarn.YarnApplication).container
+    val s by c.settings.settings.collectAsStateWithLifecycle(AppSettings())
     SettingsScaffold(stringResource(R.string.business_logos), onBack) {
         item {
             SettingsGroup {
+                // Free and Pro alike: it helps everyone get logos.
+                SwitchRow(stringResource(R.string.share_logos_switch), stringResource(R.string.share_logos_switch_sub), s.shareLogos == true, icon = Icons.Outlined.Storefront) { on ->
+                    c.scope.launch {
+                        c.settings.update { it.copy(shareLogos = on) }
+                        if (on) app.yarn.ui.common.LogoRequests.shareMissing(c.app)
+                    }
+                }
                 // Logos are part of Pro, like asking for one from the inbox.
                 if (rememberPro()) app.yarn.ui.common.MissingLogosRow()
                 else ProLockedRow(stringResource(R.string.logos_request_all), stringResource(R.string.pro_f_logos), Icons.Outlined.Storefront)

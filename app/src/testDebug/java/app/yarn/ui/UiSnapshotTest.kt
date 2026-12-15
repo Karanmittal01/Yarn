@@ -233,6 +233,17 @@ class UiSnapshotTest {
     }
 
     @Test fun homeSheet() = shot(true, "100_home_sheet_dark") { HomeSheetMock() }
+    // Asked once in the inbox: may Yarn share which businesses have no logo yet?
+    @Test fun shareLogosPrompt() = shot(true, "122_share_logos_prompt_dark") {
+        DialogMock(app.yarn.R.string.share_logos_title, app.yarn.R.string.share_logos_yes, app.yarn.R.string.not_now) {
+            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_text), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    @Test @Config(qualifiers = "hi-w411dp-h891dp-xxhdpi") fun shareLogosPromptHindi() = shot(false, "123_share_logos_prompt_hindi") {
+        DialogMock(app.yarn.R.string.share_logos_title, app.yarn.R.string.share_logos_yes, app.yarn.R.string.not_now) {
+            androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_text), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
     @Test fun homeSheetLight() = shot(false, "100b_home_sheet_light") { HomeSheetMock() }
     @Test fun moneyTabRow() = shot(true, "96_money_tab_dark") { RowMock(moneyRows, { it.group == InboxGroup.MONEY }) }
     @Test fun tabRowEnd() = shot(true, "101_tabs_row_end_dark") { RowMock(inbox, { it == allChip }, firstChip = 4) }

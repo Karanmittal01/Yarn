@@ -245,6 +245,8 @@ class MaintenanceWorker(context: Context, params: WorkerParameters) : CoroutineW
         c.sync.sync()
         c.sync.reconcileDeletions()
         c.db.conversations().deleteEmpty()
+        // Businesses without a logo, by sender ID only, when the user agreed to share them.
+        if (s.shareLogos == true && s.initialImportDone) app.yarn.ui.common.LogoRequests.shareMissing(applicationContext)
         app.yarn.messaging.MediaTools.mmsDir(applicationContext).listFiles()?.forEach { f ->
             if (now - f.lastModified() > 86_400_000L) f.delete()
         }

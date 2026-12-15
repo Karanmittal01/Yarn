@@ -1072,4 +1072,10 @@
     <string name="pro_d_bin">Keep deleted messages for 30 days, or forever.</string>
     <string name="pro_t_look">Make it yours</string>
     <string name="pro_d_look">Accent colours and chat wallpapers.</string>
+    <!-- Sharing missing logos -->
+    <string name="share_logos_title">Help Yarn grow?</string>
+    <string name="share_logos_text">Yarn can send the sender IDs of businesses that text you and have no logo yet (like VM-ABCDEF-S), so their names and logos can be added for everyone. Never your messages, contacts or phone number. You can turn this off in Settings → Business logos.</string>
+    <string name="share_logos_yes">Yes, share</string>
+    <string name="share_logos_switch">Share missing logos automatically</string>
+    <string name="share_logos_switch_sub">Business sender IDs only, never your messages</string>
 </resources>

@@ -221,6 +221,12 @@ fun InboxScreen(
         )
     }
 
+    // Asked once, after the first import and never over the default-app prompt: may Yarn share which
+    // businesses have no logo yet?
+    if (onBack == null && status.isDefault && settings.initialImportDone && settings.shareLogos == null) {
+        app.yarn.ui.common.ShareLogosDialog(onAnswer = { vm.setShareLogos(it) })
+    }
+
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0 } }
     // Google Messages-style two-tone layout: a soft header band, the list on a rounded sheet.
     val header = inboxHeaderColor()

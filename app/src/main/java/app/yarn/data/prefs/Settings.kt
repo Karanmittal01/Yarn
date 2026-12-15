@@ -110,6 +110,11 @@ data class AppSettings(
     val autoCleanReport: Int = 0,
     /** When the inbox's "clean up" suggestion was last dismissed. */
     val cleanHintDismissedAt: Long = 0,
+    /**
+     * Whether Yarn may send the sender IDs of businesses without a logo, by itself, so logos can be added
+     * for everyone; null until the user is asked (once, in the inbox).
+     */
+    val shareLogos: Boolean? = null,
     val swipeStart: SwipeAction = SwipeAction.ARCHIVE,
     val swipeEnd: SwipeAction = SwipeAction.READ,
     val dayFirstDates: Boolean = Locale.getDefault().country !in setOf("US", "CA", "PH", "BZ", "FM"),
@@ -181,6 +186,7 @@ class SettingsRepository(private val context: Context) {
         val promoAutoDelete = intPreferencesKey("promo_auto_delete_days")
         val autoCleanReport = intPreferencesKey("auto_clean_report")
         val cleanHintDismissedAt = longPreferencesKey("clean_hint_dismissed_at")
+        val shareLogos = booleanPreferencesKey("share_logos")
         val swipeStart = stringPreferencesKey("swipe_start")
         val swipeEnd = stringPreferencesKey("swipe_end")
         val dayFirst = booleanPreferencesKey("day_first")
@@ -246,6 +252,7 @@ class SettingsRepository(private val context: Context) {
             p[K.promoAutoDelete] = s.promoAutoDeleteDays
             p[K.autoCleanReport] = s.autoCleanReport
             p[K.cleanHintDismissedAt] = s.cleanHintDismissedAt
+            s.shareLogos?.let { p[K.shareLogos] = it } ?: p.remove(K.shareLogos)
             p[K.swipeStart] = s.swipeStart.name
             p[K.swipeEnd] = s.swipeEnd.name
             p[K.dayFirst] = s.dayFirstDates
@@ -314,6 +321,7 @@ class SettingsRepository(private val context: Context) {
         promoAutoDeleteDays = p[K.promoAutoDelete] ?: d.promoAutoDeleteDays,
         autoCleanReport = p[K.autoCleanReport] ?: d.autoCleanReport,
         cleanHintDismissedAt = p[K.cleanHintDismissedAt] ?: d.cleanHintDismissedAt,
+        shareLogos = p[K.shareLogos] ?: d.shareLogos,
         swipeStart = p[K.swipeStart]?.let { runCatching { SwipeAction.valueOf(it) }.getOrNull() } ?: d.swipeStart,
         swipeEnd = p[K.swipeEnd]?.let { runCatching { SwipeAction.valueOf(it) }.getOrNull() } ?: d.swipeEnd,
         dayFirstDates = p[K.dayFirst] ?: d.dayFirstDates,

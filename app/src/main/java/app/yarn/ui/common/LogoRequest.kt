@@ -264,6 +264,13 @@ object LogoRequests {
         sent
     }
 
+    /**
+     * When the user agreed to share missing logos ([app.yarn.data.prefs.AppSettings.shareLogos]): asks for
+     * every business without a logo, by sender ID and the name Yarn shows, never a message. Each is sent
+     * once. Runs after the user agrees and with Yarn's twice-daily housekeeping.
+     */
+    suspend fun shareMissing(context: Context): Int = runCatching { sendAll(context, missing(context), withMessages = false) }.getOrDefault(0)
+
     // ---- Wrong name or logo ---------------------------------------------------------------------
 
     /**
@@ -517,4 +524,20 @@ fun reportSpamSenders(c: app.yarn.AppContainer, ids: Collection<Long>) {
             if (LogoRequests.isBusinessId(address)) LogoRequests.reportSpam(c.app, address)
         }
     }
+}
+
+/**
+ * "Help Yarn grow?", asked once: may Yarn send the sender IDs of businesses that have no logo yet, by
+ * itself, so their names and logos can be added for everyone. Says exactly what goes and what never does.
+ */
+@Composable
+fun ShareLogosDialog(onAnswer: (Boolean) -> Unit) {
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { onAnswer(false) },
+        icon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Storefront, null) },
+        title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_title)) },
+        text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_text)) },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = { onAnswer(true) }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_yes)) } },
+        dismissButton = { androidx.compose.material3.TextButton(onClick = { onAnswer(false) }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.not_now)) } },
+    )
 }
