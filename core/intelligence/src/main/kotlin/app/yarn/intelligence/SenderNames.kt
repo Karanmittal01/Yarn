@@ -2056,7 +2056,7 @@ object SenderNames {
 
     private fun known(address: String): Brand? {
         val a = address.trim()
-        rcsAgent(a)?.let { return agentBrand(it) }
+        rcsAgent(a)?.let { return agentBrand(it) ?: rcsShownName(a)?.let(::brandNamed) }
         if (a.contains('@')) return null
         if (a.none { it.isLetter() }) return if (a.startsWith("+")) null else a.filter(Char::isDigit).let { d -> SHORT_CODES[d]?.takeIf { d !in fixes } }
         val token = SenderAnalyzer.brandToken(a)
@@ -2161,7 +2161,7 @@ object SenderNames {
     /** Readable name for an alphanumeric sender, or null when [address] isn't one. */
     fun pretty(address: String): String? {
         val a = address.trim()
-        rcsAgent(a)?.let { id -> return agentBrand(id)?.name ?: agentName(id) }
+        rcsAgent(a)?.let { id -> return (agentBrand(id) ?: rcsShownName(a)?.let(::brandNamed))?.name ?: rcsShownName(a) ?: agentName(id) }
         if (a.contains('@')) return null
         // Hidden or corrected to none: a letter ID shows itself; a short code shows as its number.
         shownCorrection(a)?.let { return if (it !== NONE) it.name else if (a.none { c -> c.isLetter() }) null else SenderAnalyzer.brandToken(a) }
@@ -2213,8 +2213,10 @@ object SenderNames {
         val run = local.takeWhile { it in 'a'..'z' || it in '2'..'7' }
         if (run.length < 16) return null
         val (decoded, complete) = base32(run)
-        var id = decoded.removePrefix("sip:").substringBefore('@').lowercase().takeWhile(::isAgentChar)
-        val cut = !complete || id.length < decoded.removePrefix("sip:").substringBefore('@').length
+        // Google's own form writes the "@" as "__AT__" ("foot_locker_qg9wyyny_agent__AT__rbm.goog_;_Foot Locker_;_#400202").
+        val agent = decoded.removePrefix("sip:").substringBefore('@').substringBefore("__AT__").substringBefore("__at__")
+        var id = agent.lowercase().takeWhile(::isAgentChar)
+        val cut = !complete || id.length < agent.length
         // Cut short: the last word may be a fragment ("woxsen_university_mb…"); keep whole words.
         if (cut && id.count { it == '_' || it == '-' || it == '.' } >= 1) id = id.substring(0, id.indexOfLast { it == '_' || it == '-' || it == '.' })
         id = id.trimEnd { !it.isLetterOrDigit() }
@@ -2222,6 +2224,21 @@ object SenderNames {
     }
 
     private fun isAgentChar(c: Char) = c in 'a'..'z' || c in '0'..'9' || c == '_' || c == '-' || c == '.'
+
+    /**
+     * The name a business gave its RCS chat, when its address carries it: Google's form puts it after the
+     * agent ID, between "_;_" marks ("…agent__AT__rbm.goog_;_Foot Locker_;_#400202" is "Foot Locker").
+     */
+    fun rcsShownName(address: String): String? {
+        val local = address.filterNot { Character.getType(it) == Character.FORMAT.toInt() }.trim()
+            .trimStart { !it.isLetterOrDigit() }.lowercase().removePrefix("sip:").removePrefix("tel:").substringBefore('@').substringBefore("%40")
+        val run = local.takeWhile { it in 'a'..'z' || it in '2'..'7' }
+        if (run.length < 16) return null
+        val parts = base32(run).first.split("_;_")
+        if (parts.size < 2) return null
+        val name = parts[1].trim()
+        return name.takeIf { it.length in 2..40 && it.any(Char::isLetter) && it.all { c -> c.isLetterOrDigit() || c in " &'.-+" } }
+    }
 
     /** "jiosphere_ab12_agent" becomes "JioSphere": no hash-like parts, no "agent" or "bot". */
     fun agentName(id: String): String {
@@ -2234,11 +2251,18 @@ object SenderNames {
 
     /** A known brand behind an agent ID, so it gets the brand's name and logo. */
     private fun agentBrand(id: String): Brand? {
-        val compact = agentName(id).lowercase().filter { it.isLetterOrDigit() }
+        val compact = agentName(id.substringBefore("__at__")).lowercase().filter { it.isLetterOrDigit() }
         if (compact.isEmpty()) return null
         fun norm(b: Brand) = b.name.lowercase().filter { it.isLetterOrDigit() }
         return KNOWN.firstOrNull { norm(it) == compact }
             ?: KNOWN.firstOrNull { norm(it).length >= 5 && compact.startsWith(norm(it)) }
+    }
+
+    /** A known brand by its exact name, ignoring case and spaces ("FootLocker" and "Foot Locker" alike). */
+    private fun brandNamed(name: String): Brand? {
+        val compact = name.lowercase().filter { it.isLetterOrDigit() }
+        if (compact.length < 3) return null
+        return KNOWN.firstOrNull { it.name.lowercase().filter { c -> c.isLetterOrDigit() } == compact }
     }
 
     private val AGENT_NOISE = setOf("agent", "bot", "chatbot", "rbm", "rcs", "prod", "production", "test", "dev", "official", "msg", "messaging")

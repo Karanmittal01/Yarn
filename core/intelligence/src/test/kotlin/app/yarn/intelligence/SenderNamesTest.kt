@@ -128,6 +128,22 @@ class SenderNamesTest {
         assertThat(SenderNames.pretty(encode("woxen_university_7k2p") + "@rbm.goog")).isEqualTo("Woxen University")
     }
 
+    @Test fun businessChatsCarryingTheirShownName() {
+        // A tester's Foot Locker chat read "Foot Locker At Goog": Google's form writes "@" as "__AT__" and
+        // carries the name the business chose. The address as the phone stored it:
+        val footLocker = "MZXW65C7NRXWG23FOJPXCZZZO54XS3TZL5QWOZLOORPV6QKUL5PXEYTNFZTW633HL45V6RTPN52CATDPMNVWK4S7HNPSGNBQGAZDAMQ=@BOT.RCS.GOOGLE.COM"
+        assertThat(SenderNames.rcsAgent(footLocker)).isEqualTo("foot_locker_qg9wyyny_agent")
+        assertThat(SenderNames.rcsShownName(footLocker)).isEqualTo("Foot Locker")
+        assertThat(SenderNames.pretty(footLocker)).isEqualTo("Foot Locker")
+        assertThat(SenderNames.isBusiness(footLocker)).isTrue()
+        // A shown name that is a brand Yarn knows gets that brand, logo included.
+        val hdfc = encode("hd_bank_offers_9x2k_agent__AT__rbm.goog_;_HDFC Bank_;_#400202") + "@bot.rcs.google.com"
+        assertThat(SenderNames.pretty(hdfc)).isEqualTo("HDFC Bank")
+        assertThat(SenderNames.brandKey(hdfc)).isEqualTo("hdfcbank")
+        // Without a shown name, the agent ID alone still drops the "__AT__" part.
+        assertThat(SenderNames.pretty(encode("acme_shoes_x7k2_agent__AT__rbm.goog") + "@bot.rcs.google.com")).isEqualTo("Acme Shoes")
+    }
+
     @Test fun businessChatsWhoseAddressCarriesTheirDomain() {
         // A second tester's inbox: the whole agent address, domain included, encoded ("tata_aig_car_in…").
         assertThat(SenderNames.pretty("orqxiyk7mfuwox3dmfzf62loon2xeylomnsv66dlgnvdsx3bm5sw45caojrg2lthn5xwo@rbm.goog")).isEqualTo("Tata AIG")

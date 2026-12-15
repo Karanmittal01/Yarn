@@ -293,7 +293,8 @@ fun ConversationScreen(
                                     conv.isGroup -> pluralStringResource(R.plurals.n_people, conv.addresses.size, conv.addresses.size)
                                     conv.displayName != conv.addresses.firstOrNull() && PhoneNumbers.isDialable(conv.addresses.first()) -> PhoneNumbers.format(conv.addresses.first(), PhoneNumbers.countryIso(context))
                                     // Business senders show their short brand name in the list; here, the full sender ID (e.g. AD-SBIOTP-S).
-                                    conv.addresses.firstOrNull()?.let { it.any(Char::isLetter) && it != conv.title } == true -> conv.addresses.first().uppercase()
+                                    // Not an RCS business chat's address, though: it's a long code nobody should have to read.
+                                    conv.addresses.firstOrNull()?.let { it.any(Char::isLetter) && it != conv.title && '@' !in it && app.yarn.intelligence.SenderNames.rcsAgent(it) == null } == true -> conv.addresses.first().uppercase()
                                     else -> Category.fromName(conv.category)?.let { CategoryUi.label(it) }
                                 }
                                 sub?.let { Text(it, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
