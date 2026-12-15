@@ -529,14 +529,13 @@ fun reportSpamSenders(c: app.yarn.AppContainer, ids: Collection<Long>) {
 /**
  * "Help Yarn grow", shown once: Yarn sends the sender IDs of businesses that have no logo yet, by itself,
  * so their names and logos can be added for everyone, and says exactly what goes and what never does.
- * Sharing starts only once the user taps OK (a tap outside or Back isn't an answer, so the notice stays);
- * it can be turned off in Settings, Business logos.
+ * Sharing starts when the notice is closed, by OK, a tap outside or Back; turning it off is in Settings,
+ * Business logos.
  */
 @Composable
 fun ShareLogosDialog(onOk: () -> Unit) {
     androidx.compose.material3.AlertDialog(
-        onDismissRequest = {},
-        properties = androidx.compose.ui.window.DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        onDismissRequest = onOk,
         icon = { androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Outlined.Storefront, null) },
         title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_title)) },
         text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(app.yarn.R.string.share_logos_text)) },

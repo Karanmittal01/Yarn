@@ -112,7 +112,7 @@ data class AppSettings(
     val cleanHintDismissedAt: Long = 0,
     /**
      * Whether Yarn sends the sender IDs of businesses without a logo, by itself, so logos can be added for
-     * everyone. On by default: null until the user taps OK on the one-time notice in the inbox (nothing is
+     * everyone. On by default: null until the user closes the one-time notice in the inbox (nothing is
      * sent before that), false once they turn it off in Settings, Business logos.
      */
     val shareLogos: Boolean? = null,
