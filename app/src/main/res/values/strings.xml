@@ -1074,7 +1074,7 @@
     <string name="pro_d_look">Accent colours and chat wallpapers.</string>
     <!-- Sharing missing logos -->
     <string name="share_logos_title">Help Yarn grow</string>
-    <string name="share_logos_text">Yarn shares the sender IDs of businesses that text you and have no logo yet (like VM-ABCDEF-S), so their names and logos can be added for everyone. Never your messages, contacts or phone number. You can turn this off anytime in Settings → Business logos.</string>
+    <string name="share_logos_text">Yarn shares the sender IDs of businesses that text you and have no logo yet (like VM-ABCDEF-S), with a masked sample of their latest message: digits, links, emails, codes and names are hidden. This helps add their names and logos for everyone. Messages from people, your contacts and your phone number are never shared. You can turn this off anytime in Settings → Business logos.</string>
     <string name="share_logos_switch">Share missing logos automatically</string>
-    <string name="share_logos_switch_sub">Business sender IDs only, never your messages</string>
+    <string name="share_logos_switch_sub">Business sender IDs with a masked sample of their latest message. Never messages from people.</string>
 </resources>

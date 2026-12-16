@@ -422,8 +422,9 @@ fun LogosScreen(onBack: () -> Unit) {
                 // Free and Pro alike: it helps everyone get logos. On unless turned off here.
                 SwitchRow(stringResource(R.string.share_logos_switch), stringResource(R.string.share_logos_switch_sub), s.shareLogos != false, icon = Icons.Outlined.Storefront) { on ->
                     c.scope.launch {
-                        c.settings.update { it.copy(shareLogos = on) }
-                        if (on) app.yarn.ui.common.LogoRequests.shareMissing(c.app)
+                        // The switch sits under its own description of what goes, so turning it on counts as seeing it.
+                        c.settings.update { it.copy(shareLogos = on, shareLogosNotice = if (on) app.yarn.ui.common.LogoRequests.SHARE_NOTICE else it.shareLogosNotice) }
+                        if (on) app.yarn.ui.common.LogoRequests.shareMissing(c.app, withSamples = true)
                     }
                 }
                 // Logos are part of Pro, like asking for one from the inbox.

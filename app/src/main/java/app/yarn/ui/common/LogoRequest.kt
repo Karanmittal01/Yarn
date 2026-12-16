@@ -269,7 +269,11 @@ object LogoRequests {
      * every business without a logo, by sender ID and the name Yarn shows, never a message. Each is sent
      * once. Runs after the user agrees and with Yarn's twice-daily housekeeping.
      */
-    suspend fun shareMissing(context: Context): Int = runCatching { sendAll(context, missing(context), withMessages = false) }.getOrDefault(0)
+    suspend fun shareMissing(context: Context, withSamples: Boolean = false): Int =
+        runCatching { sendAll(context, missing(context), withMessages = withSamples) }.getOrDefault(0)
+
+    /** The "Help Yarn grow" notice's current version: 2 says a masked message sample goes with each ID. */
+    const val SHARE_NOTICE = 2
 
     // ---- Wrong name or logo ---------------------------------------------------------------------
 

@@ -1,2 +1,2 @@
-Business chats over RCS now show just the business's name, without the long code under it, including chats you already have.
-Help Yarn grow: Yarn shares which businesses have no logo yet (sender IDs only, never your messages). Turn it off in Settings → Business logos.
+Business chats over RCS now show just the business's name, without the long code under it.
+Help Yarn grow now includes a masked sample of each business's latest message (digits, links and names hidden) so its logo can be added. Never messages from people. Turn it off in Settings → Business logos.

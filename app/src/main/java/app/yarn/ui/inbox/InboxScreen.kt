@@ -223,7 +223,10 @@ fun InboxScreen(
 
     // Shown once, after the first import and never over the default-app prompt: Yarn shares which
     // businesses have no logo yet, from the moment the user taps OK.
-    if (onBack == null && status.isDefault && settings.initialImportDone && settings.shareLogos == null) {
+    if (onBack == null && status.isDefault && settings.initialImportDone &&
+        // Not asked yet, or agreed to an older notice that didn't mention message samples.
+        (settings.shareLogos == null || (settings.shareLogos == true && settings.shareLogosNotice < app.yarn.ui.common.LogoRequests.SHARE_NOTICE))
+    ) {
         app.yarn.ui.common.ShareLogosDialog(onOk = { vm.setShareLogos(true) })
     }
 
