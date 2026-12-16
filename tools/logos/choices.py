@@ -388,3 +388,7 @@ TUNE["rediffpay"] = {"ops": [("crop", 0.14, 0.14, 0.86, 0.86)], "override_bg": (
 pick(P, "gap")
 # Logo requests, 15 Dec: SHEIN India, its own app icon.
 pick(P, "shein")
+# Automatic logo sharing, 16 Dec: Foot Locker's own app icon; Bisleri's website wordmark (Play has only its
+# doorstep-delivery sub-app).
+pick(P, "footlocker")
+pick(W, "bisleri")

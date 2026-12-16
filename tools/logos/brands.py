@@ -1398,7 +1398,7 @@ PRDPSC FDMPTT CLMEDA ROTSWN PRDYPP PRDIGR AASEST ORGLLP PRDFOD AXMLPL NATULP YZN
 WOWRES ERNHIG INVDEL JETALD INPRPS DLFINO RISEPR LOHALB GCHOMZ LOMALB ANADAN ANSTAT SIGHOM INVSTD IAKNSS SKYFOR SKYINK
 RBFPLT LAONDR TBSKMS CRKLIK ETHFRA NWDLFH JDAREG INHOMS EMENCE JDAAPR SAITMG GHARHE INGLOU AIRAIN HOFLTD GMMMKT ECOHON
 JDASCH ANNDAN ADAPKR FACTRY PHOMEZ KRISPR VSPROP ROOEDU OISNNL ISCOMV UIWHSH DVINNE PKRADA BJGSCP CONCSR FLLOOR MMECLS
-ARTRAV PMGCLS EDUSGO RKSHAQ ZENITG EDUVVA TOPRKS SWSTIN AYRVDD TEKIDS ACHVIA CALYFX BSAADM AYRRVD
+ARTRAV PMGCLS EDUSGO RKSHAQ ZENITG EDUVVA TOPRKS SWSTIN AYRVDD TEKIDS ACHVIA CALYFX BSAADM AYRRVD HOABNE
 """.split()
 
 # From the app's logo requests, 6 Dec.
@@ -1425,3 +1425,18 @@ ALIASES += [("HDFC Bank", ["SMRTBY"])]  # SmartBuy, HDFC Bank's rewards and trav
 NEW += [
     ("SHEIN", "sheinindia.in", ["SHEIN"], "SHEIN"),
 ]
+
+# From the app's automatic logo sharing, 16 Dec (sender IDs only, no messages): IDs of brands Yarn knows.
+ALIASES += [
+    # Airtel's service senders: bills, dues, roaming, DTH, Airtel Black, self-care, spam complaints (UCC).
+    ("Airtel", ["AIRBIL", "AIRDUE", "AIROAM", "AIRDTH", "AIRBLK", "AIRSLF", "AIRUCC"]),
+    ("Air India Express", ["FLYAIX"]), ("SBI", ["SBYONO"]), ("CheQ", ["CHEQMS"]), ("Decathlon", ["DCTHLN"]),
+    ("EaseMyTrip", ["EASEMY"]), ("Parivahan", ["ECHALN"]), ("Exide", ["EXIDEC", "EXICEV"]), ("Shadowfax", ["SFXDEL"]),
+    ("Amazon", ["QCAMZN"]), ("Policybazaar", ["POLBAZ"]), ("Wakefit", ["WKEFTT"]), ("PVR INOX", ["INOXMO"]),
+    ("Cashfree", ["CSHFRE"]), ("Scapia", ["FEDSCP"]), ("Bajaj Allianz", ["BAJLIF"]),
+]
+NEW += [
+    ("Foot Locker", "footlocker.co.in", ["FTLCKR"], "Foot Locker"),
+    ("Bisleri", "bisleri.com", ["BSLERI"], "Bisleri"),
+]
+ALIASES += [("quant Mutual Fund", ["QNTAMC"]), ("Digit Insurance", ["GDIGIT"])]
