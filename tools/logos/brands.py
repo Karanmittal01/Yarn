@@ -1440,3 +1440,6 @@ NEW += [
     ("Bisleri", "bisleri.com", ["BSLERI"], "Bisleri"),
 ]
 ALIASES += [("quant Mutual Fund", ["QNTAMC"]), ("Digit Insurance", ["GDIGIT"])]
+
+# From the app's logo requests, 17 Dec.
+ALIASES += [("OLX", ["OLXTXN"]), ("Titan", ["TITANS"])]

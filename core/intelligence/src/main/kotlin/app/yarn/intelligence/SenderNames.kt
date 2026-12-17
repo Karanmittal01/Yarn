@@ -1697,6 +1697,8 @@ object SenderNames {
         Brand("BAJLIF", "Bajaj Allianz"),
         Brand("QNTAMC", "quant Mutual Fund"),
         Brand("GDIGIT", "Digit Insurance"),
+        Brand("OLXTXN", "OLX"),
+        Brand("TITANS", "Titan"),
         Brand("BAGIC", "Bajaj Allianz"),
         Brand("BALIC", "Bajaj Allianz"),
         Brand("NIACL", "New India Assurance"),
