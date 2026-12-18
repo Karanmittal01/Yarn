@@ -1446,3 +1446,4 @@ ALIASES += [("OLX", ["OLXTXN"]), ("Titan", ["TITANS"])]
 
 # Automatic logo sharing, 18 Dec (sender IDs only): IDs of brands Yarn knows.
 ALIASES += [("Paytm", ["PYTMPS"]), ("Tata AIG", ["TAGINS"]), ("Bajaj Allianz", ["BJAZGI"])]
+ALIASES += [("Unacademy", ["UNCDMY"]), ("Titan", ["NEUTTN"])]

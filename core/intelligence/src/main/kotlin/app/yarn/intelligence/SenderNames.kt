@@ -1702,6 +1702,8 @@ object SenderNames {
         Brand("PYTMPS", "Paytm"),
         Brand("TAGINS", "Tata AIG"),
         Brand("BJAZGI", "Bajaj Allianz"),
+        Brand("UNCDMY", "Unacademy"),
+        Brand("NEUTTN", "Titan"),
         Brand("BAGIC", "Bajaj Allianz"),
         Brand("BALIC", "Bajaj Allianz"),
         Brand("NIACL", "New India Assurance"),
