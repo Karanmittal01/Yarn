@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<script src="vendor/gsap.min.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+@font-face{font-family:GS;src:url(fonts/google_sans_medium.ttf);font-weight:500}
+@font-face{font-family:GS;src:url(fonts/google_sans_semibold.ttf);font-weight:600}
+@font-face{font-family:GS;src:url(fonts/google_sans_bold.ttf);font-weight:700}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#040a22;font-family:GS,sans-serif}
+#root{position:absolute;inset:0;overflow:hidden}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#bg{background:radial-gradient(120% 70% at 50% 35%,#123a86 0%,#081a4d 45%,#040a22 100%)}
+#gl{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.kt{position:absolute;left:0;width:1080px;text-align:center;color:#fff;font-weight:700;letter-spacing:-.02em;line-height:1.02;opacity:0;text-shadow:0 4px 18px rgba(2,8,30,.85),0 10px 60px rgba(2,8,30,.9)}
+.amber{color:#ffb300}
+#ui{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden;opacity:0;border-radius:0;box-shadow:0 40px 120px rgba(0,0,0,.55);background:#fff}
+#ui img{position:absolute;left:0;width:1080px;opacity:0}
+.ring{position:absolute;z-index:10;border:6px solid #ffb300;border-radius:26px;box-shadow:0 0 0 6px rgba(255,179,0,.22),0 0 36px rgba(255,179,0,.6);opacity:0}
+.tap{position:absolute;z-index:11;width:96px;height:96px;opacity:0}
+.tap i{position:absolute;left:20px;top:20px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.8);border:3px solid rgba(20,40,90,.55)}
+.tap b{position:absolute;left:0;top:0;width:96px;height:96px;border-radius:50%;background:rgba(110,150,230,.5)}
+.toast{position:absolute;z-index:12;left:0;right:0;margin:0 auto;width:max-content;background:#303134;color:#fff;font:500 36px GS;padding:22px 44px;border-radius:44px;opacity:0}
+.chip{position:absolute;left:0;right:0;margin:0 auto;width:max-content;font:700 50px GS;padding:20px 44px;border-radius:60px;opacity:0;white-space:nowrap}
+#code{background:rgba(255,255,255,.12);color:#c4daff;border:2px solid rgba(196,218,255,.35)}
+#name{background:#fff;color:#0b3a8c;box-shadow:0 16px 50px rgba(0,0,0,.4)}
+#strike{position:absolute;height:6px;background:#ff5a5a;border-radius:3px;opacity:0}
+#endc{opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#endc img{width:330px;height:330px;border-radius:78px;box-shadow:0 40px 100px rgba(0,0,0,.5)}
+#endc .n{color:#fff;font:700 170px GS;margin-top:46px;letter-spacing:-.03em}
+#endc .t{color:#fff;font:600 62px/1.15 GS;text-align:center;margin-top:14px}
+#endc .cta{margin-top:80px;background:#fff;color:#0b3a8c;font:700 40px GS;padding:26px 50px;border-radius:60px}
+#endc .note{color:#9cc8ff;font:500 36px GS;margin-top:34px}
+#flash{background:#fff;opacity:0}
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="41.0" data-width="1080" data-height="1920">
+ <div id="bg" class="full clip" data-start="0" data-duration="41.0"></div>
+ <canvas id="gl" class="clip" data-start="0" data-duration="41.0" width="1080" height="1920"></canvas>
+ <div id="layer" class="full clip" data-start="0" data-duration="41.0">
+  <div id="k1" class="kt" style="top:250px;font-size:112px">Your code<br>just landed.</div>
+  <div id="k2" class="kt" style="top:1500px;font-size:96px">Somewhere<br><span class="amber">in here.</span></div>
+  <div id="k3" class="kt" style="top:1560px;font-size:84px">Yarn sorts the chaos.</div>
+  <div id="k4" class="kt" style="top:1440px;font-size:124px">Find what<br><span class="amber">matters.</span></div>
+  <div id="ui">
+   <img id="u08" src="shots/video_08_inbox.png" alt="">
+   <img id="u09" src="shots/video_09_tab_otp.png" alt="">
+   <img id="u10" src="shots/video_10_tab_all.png" alt="">
+   <img id="u13" src="shots/video_13_tab_offers.png" alt="">
+   <img id="usp" src="shots/promo_spam_tab.png" alt="">
+   <div id="r1" class="ring" style="left:180.9px;top:407.4px;width:273.6px;height:82.1px"></div>
+   <div id="t1" class="tap" style="left:267.3px;top:398.1px"><i></i><b></b></div>
+   <div id="toast" class="toast" style="top:1010px">Code copied</div>
+   <div id="r2" class="ring" style="left:12.7px;top:395.8px;width:934.6px;height:194.2px"></div>
+   <div id="r3" class="ring" style="left:764.8px;top:185.5px;width:156.8px;height:96.1px"></div>
+   <div id="r4" class="ring" style="left:461.2px;top:185.5px;width:184.8px;height:96.1px"></div>
+   <div id="r5" class="ring" style="left:554.6px;top:185.5px;width:208.2px;height:96.1px"></div>
+  </div>
+  <div id="w1a" class="kt" style="top:190px;font-size:150px"><span class="amber">OTP?</span></div>
+  <div id="w1b" class="kt" style="top:360px;font-size:110px">Right on top.</div>
+  <div id="w2a" class="kt" style="top:150px;font-size:112px">Names. Logos.</div>
+  <div id="code" class="chip" style="top:330px">VM-HDFCBK-S</div>
+  <div id="strike" style="left:330px;top:368px;width:420px"></div>
+  <div id="name" class="chip" style="top:440px">HDFC Bank</div>
+  <div id="w3a" class="kt" style="top:220px;font-size:116px">Updates,<br><span class="amber">in view.</span></div>
+  <div id="w3b" class="kt" style="top:220px;font-size:116px">Offers,<br><span class="amber">aside.</span></div>
+  <div id="w3c" class="kt" style="top:220px;font-size:116px">Scams,<br><span class="amber">in Spam.</span></div>
+  <div id="flash" class="full"></div>
+  <div id="endc" class="full"><img src="icon.png" alt=""><div class="n">Yarn</div><div class="t">Find what matters<br>in your messages.</div>
+   <div class="cta">Learn more: karanmittal01.github.io/Yarn</div><div class="note">For Android · now in closed testing</div></div>
+ </div>
+</div>
+<script>
+window.__timelines = window.__timelines || {};
+const tl = gsap.timeline({paused:true});
+window.__proxy = {t:0};
+tl.to(window.__proxy,{t:41.0,duration:41.0,ease:"none",onUpdate:()=>window.__render&&window.__render(window.__proxy.t)},0);
+const pop = (sel, at, out, from={y:60,scale:0.9}) => {
+  tl.fromTo(sel,{opacity:0,...from},{opacity:1,y:0,x:0,scale:1,duration:0.45,ease:"back.out(1.7)"},at);
+  if (out) tl.to(sel,{opacity:0,y:-40,duration:0.3,ease:"power2.in"},out);
+};
+// Hook
+pop("#k1",0.4,4.3); pop("#k2",2.2,4.3);
+// Organize
+pop("#k3",5.2,8.7,{y:-40,scale:1});
+tl.fromTo("#k4",{opacity:0,scale:1.25,filter:"blur(12px)"},{opacity:1,scale:1,filter:"blur(0px)",duration:0.6,ease:"power3.out"},9.0);
+tl.to("#k4",{opacity:0,scale:0.92,duration:0.35},11.8);
+// Into the real UI: full-bleed inbox matched to the 3D screen
+tl.set("#ui",{opacity:0},0);
+tl.set("#u08",{opacity:1,top:-207.6},0);
+tl.to("#ui",{opacity:1,duration:0.35,ease:"power1.inOut"},13.25);
+// tap OTPs chip, switch to the OTP tab
+tl.set("#u09",{top:-207.6},0);
+tl.to("#u09",{opacity:1,duration:0.25},13.75);
+// settle into the panel
+tl.to("#ui",{left:60,top:600,width:960,height:1180,borderRadius:52,duration:0.9,ease:"power3.inOut"},14.1);
+tl.to("#ui img",{width:960,top:0,duration:0.9,ease:"power3.inOut"},14.1);
+pop("#w1a",14.5,19.65); pop("#w1b",15.1,19.65);
+tl.fromTo("#r1",{opacity:0,scale:1.15},{opacity:1,scale:1,duration:0.4,ease:"back.out(2)"},15.6);
+tl.fromTo("#t1",{opacity:0},{opacity:1,duration:0.08},16.9);
+tl.fromTo("#t1 i",{scale:1.5,opacity:0},{scale:1,opacity:1,duration:0.18},16.9);
+tl.fromTo("#t1 b",{scale:0.3,opacity:0.7},{scale:2.2,opacity:0,duration:0.6},17.08);
+tl.to("#t1",{opacity:0,duration:0.2},17.55);
+tl.fromTo("#toast",{opacity:0,y:20},{opacity:1,y:0,duration:0.25},17.2);
+tl.to(["#toast","#r1"],{opacity:0,duration:0.3},19.6);
+// Win 2: names and logos
+tl.set("#u08",{top:-327.0},19.7);
+tl.set("#u08",{zIndex:3},19.7);
+tl.fromTo("#u08",{opacity:0},{opacity:1,duration:0.35},19.7);
+pop("#w2a",20.2,26.25);
+tl.fromTo("#code",{opacity:0,y:30},{opacity:1,y:0,duration:0.4},20.9);
+tl.fromTo("#strike",{opacity:1,scaleX:0,transformOrigin:"0 50%"},{scaleX:1,duration:0.35,ease:"power2.out"},22.0);
+tl.to("#code",{opacity:0.45,duration:0.3},22.1);
+tl.fromTo("#name",{opacity:0,y:-30,scale:0.85},{opacity:1,y:0,scale:1,duration:0.5,ease:"back.out(2)"},22.4);
+tl.fromTo("#r2",{opacity:0,scale:1.12},{opacity:1,scale:1,duration:0.45,ease:"back.out(2)"},22.5);
+tl.to("#ui",{scale:1.06,transformOrigin:"50% 35%",duration:3.2,ease:"sine.inOut"},20.3);
+tl.to(["#code","#strike","#name","#r2"],{opacity:0,duration:0.3},26.200000000000003);
+tl.to("#ui",{scale:1,duration:0.5,ease:"power2.inOut"},26.1);
+// Win 3: updates in view, noise out of the way
+tl.set(["#u10","#u13","#usp"],{zIndex:4},0);
+tl.fromTo("#u10",{opacity:0,x:120},{opacity:1,x:0,duration:0.4,ease:"power3.out"},26.400000000000002);
+pop("#w3a",26.8,28.900000000000002);
+tl.fromTo("#r3",{opacity:0},{opacity:1,duration:0.3},27.1); tl.to("#r3",{opacity:0,duration:0.2},28.900000000000002);
+tl.set("#u13",{zIndex:5},0);
+tl.fromTo("#u13",{opacity:0,x:-120},{opacity:1,x:0,duration:0.4,ease:"power3.out"},29.0);
+pop("#w3b",29.1,31.0);
+tl.fromTo("#r4",{opacity:0},{opacity:1,duration:0.3},29.400000000000002); tl.to("#r4",{opacity:0,duration:0.2},31.0);
+tl.set("#usp",{zIndex:6},0);
+tl.fromTo("#usp",{opacity:0,x:120},{opacity:1,x:0,duration:0.4,ease:"power3.out"},31.1);
+pop("#w3c",31.200000000000003,33.1);
+tl.fromTo("#r5",{opacity:0},{opacity:1,duration:0.3},31.5);
+// End card
+tl.to("#ui",{opacity:0,scale:0.9,y:80,duration:0.5,ease:"power2.in"},33.1);
+tl.fromTo("#endc",{opacity:0},{opacity:1,duration:0.4},33.5);
+tl.fromTo("#endc img",{scale:0.6,rotation:-10,opacity:0},{scale:1,rotation:0,opacity:1,duration:0.9,ease:"back.out(1.7)"},33.6);
+tl.fromTo("#endc .n",{y:60,opacity:0},{y:0,opacity:1,duration:0.6,ease:"power3.out"},33.949999999999996);
+tl.fromTo("#endc .t",{y:50,opacity:0},{y:0,opacity:1,duration:0.6,ease:"power3.out"},34.199999999999996);
+tl.fromTo("#endc .cta",{y:40,opacity:0,scale:0.9},{y:0,opacity:1,scale:1,duration:0.6,ease:"back.out(1.6)"},35.0);
+tl.fromTo("#endc .note",{opacity:0},{opacity:1,duration:0.6},35.4);
+tl.set({},{},41.0);
+window.__timelines["main"] = tl;
+</script>
+<script type="module" src="scene.js"></script>
+</body></html>

@@ -1,0 +1,161 @@
+"""Yarn walkthrough: every scene, its real screen, narration and on-screen help.
+
+Coordinates are in a 411 x 891 screen (the 1233 x 2673 renders divided by 3).
+  say   : what the narrator speaks (spelled for the voice)
+  sub   : the same words as on-screen subtitles
+  label : the short callout shown above the phone
+  zoom  : (cx, cy, scale) gentle push-in on that point
+  hl    : (x, y, w, h) a highlight ring on the screen
+  taps  : [(x, y, when)] when = seconds into the scene, or "end" (just before the next screen)
+  toast : (text, seconds in)
+"""
+
+INTRO = dict(
+    say="Hi! This is Yarn, an S M S app for Android that sorts your messages for you, privately, on your phone. "
+        "Let's set it up, then take a tour.",
+    sub="Hi! This is Yarn, an SMS app for Android that sorts your messages for you, privately, on your phone. "
+        "Let's set it up, then take a tour.",
+)
+
+OUTRO = dict(
+    say="That's Yarn. Find what matters in your messages.",
+    sub="That's Yarn. Find what matters in your messages.",
+)
+
+CHAPTERS = [
+    ("Getting started", [
+        dict(img="video_01_welcome", label="Pick a language",
+             say="When you first open Yarn, choose English or Hindi, then tap Get started.",
+             hl=(25, 320, 362, 56), taps=[(112, 348, 1.6), (205, 802, "end")]),
+        dict(img="video_02_default", label="Make Yarn your SMS app",
+             say="Android lets only your default S M S app send and receive texts. Tap Set as default S M S app, then confirm in Android's prompt.",
+             sub="Android lets only your default SMS app send and receive texts. Tap Set as default SMS app, then confirm in Android's prompt.",
+             hl=(25, 775, 362, 56), zoom=(205, 580, 1.12), taps=[(205, 802, "end")]),
+        dict(img="video_04_backup", label="Restore a backup",
+             say="If you've backed up Yarn before, it finds your backup in Google Drive. Tap Restore, or Start fresh.",
+             hl=(18, 335, 375, 100), zoom=(205, 380, 1.18), taps=[(205, 802, "end")]),
+        dict(img="video_05_you", label="Add your name",
+             say="Add your name. A photo is optional, and your name stays on this phone.",
+             hl=(18, 292, 375, 60), taps=[(205, 802, "end")]),
+        dict(img="video_06_clean", label="Keep your inbox clean",
+             say="Choose whether Yarn clears old codes, offers and spam by itself. Starred messages and chats with people are never touched.",
+             hl=(20, 320, 372, 190), zoom=(205, 410, 1.15), taps=[(205, 802, "end")]),
+        dict(img="video_07_inbox_welcome", label="Yarn Pro, free for 30 days",
+             say="And you're in. Every new install gets Yarn Pro free for thirty days.",
+             hl=(12, 150, 388, 100), zoom=(205, 210, 1.3)),
+    ]),
+    ("Your inbox", [
+        dict(img="video_08_inbox", label="Home: people, OTPs and money",
+             say="Yarn opens on Home. Out of the box, it shows people, O T Ps and money, so chats with friends aren't buried under alerts.",
+             sub="Yarn opens on Home. Out of the box, it shows people, OTPs and money, so chats with friends aren't buried under alerts.",
+             hl=(30, 80, 85, 38), zoom=(205, 280, 1.12), taps=[(100, 99, "end")]),
+        dict(img="video_12_home_sheet", label="Choose what Home shows",
+             say="Tap the arrow on Home to choose what it shows, and which tabs you see.",
+             hl=(0, 375, 411, 230), zoom=(205, 540, 1.12)),
+        dict(img="video_09_tab_otp", label="OTPs tab",
+             say="Every kind of message has its own tab. O T Ps keeps one-time codes together.",
+             sub="Every kind of message has its own tab. OTPs keeps one-time codes together.",
+             hl=(125, 82, 80, 36), taps=[(165, 99, 0.3)]),
+        dict(img="video_11_tab_bank", label="Money tab",
+             say="Money holds bank alerts, card spends, U P I payments and bills.",
+             sub="Money holds bank alerts, card spends, UPI payments and bills.",
+             hl=(533 - 431, 82, 90, 36), taps=[(147, 99, 0.3)]),
+        dict(img="video_13_tab_offers", label="Offers tab",
+             say="Offers collects sales and promotions, out of your way.",
+             hl=(632 - 431 - 1, 82, 82, 36), taps=[(237, 99, 0.3)]),
+        dict(img="video_10_tab_all", label="All: everything else too",
+             say="And All has everything, including orders, deliveries and trips.",
+             hl=(332, 82, 58, 36), taps=[(361, 99, 0.3)]),
+    ]),
+    ("Find and use an OTP", [
+        dict(img="video_09_tab_otp", label="Tap a code to copy it",
+             say="Need a code? Open the O T Ps tab. Yarn lifts the code out of the message, so you can read it at a glance. Tap it to copy, then paste it where you need it.",
+             sub="Need a code? Open the OTPs tab. Yarn lifts the code out of the message, so you can read it at a glance. Tap it to copy, then paste it where you need it.",
+             hl=(80, 177, 112, 30), zoom=(150, 240, 1.45), taps=[(135, 191, 5.2)], toast=("Code copied", 5.5)),
+        dict(img="promo_otp_chat", label="Copy code, inside the chat",
+             say="Inside a message, the Copy code button does the same.",
+             hl=(18, 146, 180, 38), zoom=(170, 110, 1.7), taps=[(100, 165, 2.2)], toast=("Code copied", 2.5)),
+    ]),
+    ("Recognize a business", [
+        dict(img="video_08_inbox", label="Names, not sender codes",
+             say="Businesses text from codes like V M, H D F C B K. Yarn shows the real name instead, and with Pro, the logo too.",
+             sub="Businesses text from codes like VM-HDFCBK. Yarn shows the real name instead, and with Pro, the logo too.",
+             hl=(10, 310, 395, 80), zoom=(205, 310, 1.5), chip="VM-HDFCBK-S  →  HDFC Bank"),
+        dict(img="109_logo_request_no_message_light", label="Missing a logo? Ask for it",
+             say="If a business has no logo yet, long-press its picture to ask for one, with Pro. Digits and links in the message are hidden.",
+             hl=(10, -10, 390, 200), zoom=(205, 100, 1.35)),
+    ]),
+    ("Check an update", [
+        dict(img="video_10_tab_all", label="Orders, deliveries and trips",
+             say="Order, delivery and travel updates sit in All, so you can check them without crowding Home.",
+             hl=(0, 140, 411, 330), zoom=(205, 300, 1.2)),
+        dict(img="promo_track_chat", label="Quick actions",
+             say="Open one, and Yarn offers quick actions, like copying a tracking number.",
+             hl=(18, 146, 240, 38), zoom=(190, 120, 1.6), taps=[(100, 165, 2.4)]),
+    ]),
+    ("Handle spam", [
+        dict(img="promo_spam_tab", label="Spam tab",
+             say="Fake prizes, K Y C alerts, loan bait and parcel-fee tricks go to Spam. Nothing is ever deleted silently.",
+             sub="Fake prizes, KYC alerts, loan bait and parcel-fee tricks go to Spam. Nothing is ever deleted silently.",
+             hl=(240, 82, 84, 36), zoom=(205, 330, 1.15), taps=[(282, 100, 0.4)]),
+        dict(img="promo_scam_chat", label="Risky links are struck out",
+             say="Dangerous links are marked in red, and Yarn warns you before you open one.",
+             hl=(10, 36, 310, 90), zoom=(170, 90, 1.7)),
+    ]),
+    ("Chats", [
+        dict(img="video_14_chat", label="Translate in one tap",
+             say="In a chat, tap the translate icon to read Hindi, or Hinglish, in English.",
+             hl=(445 - 431, 330, 330, 75), zoom=(205, 370, 1.3), taps=[(310, 405, 1.0)]),
+        dict(img="video_14_chat", label="Smart replies",
+             say="Smart replies wait above the keyboard. Tap one to use it.",
+             hl=(10, 777, 300, 34), zoom=(160, 780, 1.35), taps=[(72, 792, 2.6)]),
+        dict(img="15_chat_dual_sim_translate_light", label="Dual SIM",
+             say="On a dual-SIM phone, pick the SIM for each message. Each bubble shows which one was used.",
+             hl=(360, 825, 50, 44), zoom=(300, 680, 1.25)),
+        dict(img="95_send_menu_dark", label="Schedule a message",
+             say="Long-press Send to schedule a message for later.",
+             hl=(1450 - 1294, 678, 238, 118), zoom=(300, 740, 1.4)),
+        dict(img="92_reaction_tray_dark", label="React to a message",
+             say="And react to any message. Reactions go as a text, so everyone sees them, on any phone.",
+             hl=(55, 812, 300, 70), zoom=(205, 680, 1.2)),
+    ]),
+    ("AI and Yarn Pro", [
+        dict(img="119_chats_replies_translation_light", label="Smart replies and translation",
+             say="Smart replies and translation are free. Translation works offline for many languages, and you choose whether hard ones can go online.",
+             hl=(16, 202, 380, 220), zoom=(205, 300, 1.2)),
+        dict(img="video_20_private", label="Runs on your phone",
+             say="Sorting and smart features run on your phone. Yarn learns when you move a message or mark spam, and you can make it forget.",
+             hl=(16, 475, 380, 145), zoom=(205, 430, 1.15)),
+        dict(img="video_22_pro", label="What Yarn Pro adds",
+             say="Pro adds smart tabs, spam protection, names and logos, daily backup, and A I summaries and rewrite on supported phones. After the trial, Yarn stays free with the All and O T P tabs.",
+             sub="Pro adds smart tabs, spam protection, names and logos, daily backup, and AI summaries and rewrite on supported phones. After the trial, Yarn stays free with the All and OTP tabs.",
+             hl=(10, 435, 390, 340), zoom=(205, 540, 1.18)),
+    ]),
+    ("Settings and tools", [
+        dict(img="store_5_profile", label="Quick switches",
+             say="Tap your picture for quick switches, like dark theme, app lock, smart sorting and auto clean-up, plus every setting.",
+             hl=(18, 217, 378, 180), zoom=(205, 360, 1.2)),
+        dict(img="104_settings_search_lock_dark", label="Search settings",
+             say="Looking for something? Search settings to jump straight to it.",
+             hl=(10, 90, 390, 160), zoom=(205, 140, 1.3)),
+        dict(img="37_notifications_per_tab_dark", label="Notifications for each tab",
+             say="Choose how each tab notifies you, so bank alerts ring while offers stay quiet.",
+             hl=(16, 410, 380, 290), zoom=(205, 540, 1.15)),
+        dict(img="video_18_clean", label="Clean up",
+             say="Clean up finds thousands of old codes, offers and spam, and clears them in one tap.",
+             hl=(16, 673, 380, 56), zoom=(205, 500, 1.12), taps=[(205, 701, "end")]),
+        dict(img="store_6_bin", label="Recycle bin",
+             say="Deleted something by mistake? It waits in the recycle bin, and you can search it.",
+             hl=(10, 65, 390, 50), zoom=(205, 180, 1.3)),
+        dict(img="video_19_backup", label="Backup to your Google Drive",
+             say="Back up your messages, encrypted, to your own Google Drive, and restore them on a new phone.",
+             hl=(16, 248, 395, 50), zoom=(205, 310, 1.2)),
+        dict(img="video_16_look", label="Accent colours and wallpapers",
+             say="And make it yours, with accent colours and chat wallpapers.",
+             hl=(1029 - 862, 252, 30, 34), zoom=(205, 330, 1.25), taps=[(1044 - 862, 269, 1.2), (1222 - 862, 426, 2.4)]),
+        dict(img="video_17_look_chat", label="Your look, in every chat",
+             say="Here's a chat in violet, with the sunset wallpaper.", zoom=(205, 380, 1.08)),
+        dict(img="video_21_hindi", label="English and Hindi",
+             say="And Yarn works in Hindi too, from the first screen to every setting.", zoom=(205, 280, 1.1)),
+    ]),
+]

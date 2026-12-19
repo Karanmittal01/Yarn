@@ -1,0 +1,158 @@
+[
+ {
+  "id": "intro",
+  "say": "Hi! This is Yarn, an S M S app for Android that sorts your messages for you, privately, on your phone. Let's set it up, then take a tour."
+ },
+ {
+  "id": "s01",
+  "say": "When you first open Yarn, choose English or Hindi, then tap Get started."
+ },
+ {
+  "id": "s02",
+  "say": "Android lets only your default S M S app send and receive texts. Tap Set as default S M S app, then confirm in Android's prompt."
+ },
+ {
+  "id": "s03",
+  "say": "If you've backed up Yarn before, it finds your backup in Google Drive. Tap Restore, or Start fresh."
+ },
+ {
+  "id": "s04",
+  "say": "Add your name. A photo is optional, and your name stays on this phone."
+ },
+ {
+  "id": "s05",
+  "say": "Choose whether Yarn clears old codes, offers and spam by itself. Starred messages and chats with people are never touched."
+ },
+ {
+  "id": "s06",
+  "say": "And you're in. Every new install gets Yarn Pro free for thirty days."
+ },
+ {
+  "id": "s07",
+  "say": "Yarn opens on Home. Out of the box, it shows people, O T Ps and money, so chats with friends aren't buried under alerts."
+ },
+ {
+  "id": "s08",
+  "say": "Tap the arrow on Home to choose what it shows, and which tabs you see."
+ },
+ {
+  "id": "s09",
+  "say": "Every kind of message has its own tab. O T Ps keeps one-time codes together."
+ },
+ {
+  "id": "s10",
+  "say": "Money holds bank alerts, card spends, U P I payments and bills."
+ },
+ {
+  "id": "s11",
+  "say": "Offers collects sales and promotions, out of your way."
+ },
+ {
+  "id": "s12",
+  "say": "And All has everything, including orders, deliveries and trips."
+ },
+ {
+  "id": "s13",
+  "say": "Need a code? Open the O T Ps tab. Yarn lifts the code out of the message, so you can read it at a glance. Tap it to copy, then paste it where you need it."
+ },
+ {
+  "id": "s14",
+  "say": "Inside a message, the Copy code button does the same."
+ },
+ {
+  "id": "s15",
+  "say": "Businesses text from codes like V M, H D F C B K. Yarn shows the real name instead, and with Pro, the logo too."
+ },
+ {
+  "id": "s16",
+  "say": "If a business has no logo yet, long-press its picture to ask for one, with Pro. Digits and links in the message are hidden."
+ },
+ {
+  "id": "s17",
+  "say": "Order, delivery and travel updates sit in All, so you can check them without crowding Home."
+ },
+ {
+  "id": "s18",
+  "say": "Open one, and Yarn offers quick actions, like copying a tracking number."
+ },
+ {
+  "id": "s19",
+  "say": "Fake prizes, K Y C alerts, loan bait and parcel-fee tricks go to Spam. Nothing is ever deleted silently."
+ },
+ {
+  "id": "s20",
+  "say": "Dangerous links are marked in red, and Yarn warns you before you open one."
+ },
+ {
+  "id": "s21",
+  "say": "In a chat, tap the translate icon to read Hindi, or Hinglish, in English."
+ },
+ {
+  "id": "s22",
+  "say": "Smart replies wait above the keyboard. Tap one to use it."
+ },
+ {
+  "id": "s23",
+  "say": "On a dual-SIM phone, pick the SIM for each message. Each bubble shows which one was used."
+ },
+ {
+  "id": "s24",
+  "say": "Long-press Send to schedule a message for later."
+ },
+ {
+  "id": "s25",
+  "say": "And react to any message. Reactions go as a text, so everyone sees them, on any phone."
+ },
+ {
+  "id": "s26",
+  "say": "Smart replies and translation are free. Translation works offline for many languages, and you choose whether hard ones can go online."
+ },
+ {
+  "id": "s27",
+  "say": "Sorting and smart features run on your phone. Yarn learns when you move a message or mark spam, and you can make it forget."
+ },
+ {
+  "id": "s28",
+  "say": "Pro adds smart tabs, spam protection, names and logos, daily backup, and A I summaries and rewrite on supported phones. After the trial, Yarn stays free with the All and O T P tabs."
+ },
+ {
+  "id": "s29",
+  "say": "Tap your picture for quick switches, like dark theme, app lock, smart sorting and auto clean-up, plus every setting."
+ },
+ {
+  "id": "s30",
+  "say": "Looking for something? Search settings to jump straight to it."
+ },
+ {
+  "id": "s31",
+  "say": "Choose how each tab notifies you, so bank alerts ring while offers stay quiet."
+ },
+ {
+  "id": "s32",
+  "say": "Clean up finds thousands of old codes, offers and spam, and clears them in one tap."
+ },
+ {
+  "id": "s33",
+  "say": "Deleted something by mistake? It waits in the recycle bin, and you can search it."
+ },
+ {
+  "id": "s34",
+  "say": "Back up your messages, encrypted, to your own Google Drive, and restore them on a new phone."
+ },
+ {
+  "id": "s35",
+  "say": "And make it yours, with accent colours and chat wallpapers."
+ },
+ {
+  "id": "s36",
+  "say": "Here's a chat in violet, with the sunset wallpaper."
+ },
+ {
+  "id": "s37",
+  "say": "And Yarn works in Hindi too, from the first screen to every setting."
+ },
+ {
+  "id": "outro",
+  "say": "That's Yarn. Find what matters in your messages."
+ }
+]

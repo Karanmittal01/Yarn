@@ -1,0 +1,7 @@
+allprojects {
+    afterEvaluate { p ->
+        if (p.path == ':app') {
+            p.android.sourceSets.testDebug.java.srcDir('/home/user/promo/snapshots')
+        }
+    }
+}
